@@ -66,6 +66,9 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgres://shop:shop@localhost:5432/shop_test
+      # Kueri diperiksa dari data `.sqlx/` (dijaga gate-migrations); DATABASE_URL hanya untuk
+      # `#[sqlx::test]` saat uji berjalan.
+      SQLX_OFFLINE: "true"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -262,20 +265,79 @@ jobs:
     steps:
       - run: echo "Dilewati sampai SPEC-013 (k6 ringkas)"
 
+  # Migrasi dari database kosong dan data kueri offline SQLx (SPEC-004, Req 8.3 dan 8.4).
+  # "Migrasi dari rilis sebelumnya" baru bermakna setelah ada rilis (SPEC-041) dan masih ditunda.
   gate-migrations:
-    name: gate-migrations (dilewati; diaktifkan SPEC-002)
-    if: false
+    name: gate-migrations (dari nol; dari rilis sebelumnya menunggu SPEC-041)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: shop
+          POSTGRES_PASSWORD: shop
+          POSTGRES_DB: shop_migrate
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shop -d shop_migrate"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://shop:shop@localhost:5432/shop_migrate
+      # Versi dikunci; harus sama dengan versi `sqlx` di Cargo.lock (0.9.x).
+      SQLX_CLI_VERSION: "0.9.1"
     steps:
-      - run: echo "Dilewati sampai SPEC-002 (migrasi dari nol dan dari rilis sebelumnya)"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: backend
+      - run: cargo fetch --locked || cargo fetch --locked
+      - name: Pasang sqlx-cli (versi dikunci)
+        run: |
+          if ! sqlx --version 2>/dev/null | grep -q "${SQLX_CLI_VERSION}"; then
+            cargo install sqlx-cli --version "${SQLX_CLI_VERSION}" --locked \
+              --no-default-features --features rustls,postgres,sqlx-toml
+          fi
+      - name: Terapkan semua migrasi dari database kosong
+        run: sqlx migrate run
+      - name: Migrasi bisa dijalankan ulang tanpa perubahan
+        run: sqlx migrate run
+      - name: Data kueri offline (.sqlx) mutakhir
+        run: cargo sqlx prepare --workspace --check -- --workspace --all-targets
 
-  # Ketahanan (ADR-014, SPEC-003): uji `resilience_*` di supervisor dan app-worker, waktu virtual.
+  # Ketahanan (ADR-014, SPEC-003, SPEC-004): uji `resilience_*` di supervisor dan app-worker (waktu virtual; TC-030 dengan PostgreSQL).
   gate-resilience:
     name: gate-resilience
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: backend
+    # app-worker sekarang memakai database (SPEC-004): proses worker dan TC-030 membutuhkannya.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: shop
+          POSTGRES_PASSWORD: shop
+          POSTGRES_DB: shop_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shop -d shop_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://shop:shop@localhost:5432/shop_test
+      SQLX_OFFLINE: "true"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -300,6 +362,7 @@ jobs:
       - rust-test
       - rust-arch
       - rust-security
+      - gate-migrations
       - gate-resilience
       - frontend-check
       - frontend-test

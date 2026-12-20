@@ -21,7 +21,8 @@ tools/      Skrip pemeriksaan lokal dan pendukung CI
 | Rust | 1.100.0 | Dikunci di `backend/rust-toolchain.toml`; pasang lewat [rustup](https://rustup.rs) |
 | Node.js | 26 | Dikunci di `frontend/.nvmrc` |
 | pnpm | 12.30.1 | Dikunci di `frontend/package.json` (`packageManager`); aktifkan dengan `corepack enable` |
-| PostgreSQL | 18 | Belum dipakai oleh uji pada SPEC-001 |
+| PostgreSQL | 18 | Dipakai uji backend (SPEC-004): atur `DATABASE_URL`, mis. `postgres://shop:shop@localhost:5432/shop_test`; pengguna harus boleh membuat database (`#[sqlx::test]`) |
+| sqlx-cli | 0.9.1 | Untuk migrasi dan data `.sqlx/`: `cargo install sqlx-cli --version 0.9.1 --locked --no-default-features --features rustls,postgres,sqlx-toml`; setelah mengubah kueri jalankan `cargo sqlx prepare --workspace -- --workspace --all-targets` di `backend/` |
 | cargo-nextest, cargo-deny | terbaru | `cargo install --locked cargo-nextest cargo-deny` |
 | gitleaks, lefthook | terbaru | Untuk hook lokal; lefthook juga tersedia lewat `pnpm --dir frontend exec lefthook` |
 | Python | 3.11+ | Hanya untuk `tools/check_workspace_deps.py` |

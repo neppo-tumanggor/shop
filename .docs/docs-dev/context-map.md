@@ -157,9 +157,9 @@ trait PaymentProvider {
 
 ### R12 dan R14 Event → Notifikasi dan Audit (PL)
 Lihat katalog event di bagian 4. Pengiriman event: pola **transactional outbox**.
-- Tabel `outbox_events (id, type, version, payload jsonb, occurred_at, processed_at)`.
-- Pekerja latar membaca event yang belum diproses secara berurutan, menandai selesai, dan mencoba ulang dengan jeda bertambah bila gagal.
-- Konsumen harus **idempoten** (memakai `event.id`).
+- Tabel `outbox_events`: definisi lengkap (kolom, indeks, batasan) ada di `specs/SPEC-004-outbox/design.md` bagian Data Models dan migrasi `backend/migrations/*_outbox_create_events.sql`; di sini hanya amplop event (bagian 4) yang menjadi kontrak antar konteks.
+- Pekerja latar (`outbox_dispatch`) meminjam (Lease) event yang jatuh tempo, memanggil konsumen di luar transaksi, mencatat konsumen yang sudah berhasil (`delivered_to`), dan mencoba ulang dengan jeda `min(2 detik × 2^(n−1), 15 menit)` sampai usia event 72 jam, lalu event ditandai mati.
+- Konsumen harus **idempoten** (memakai `event.id`); pengiriman minimal sekali.
 
 ### R13 Notifikasi → SMTP (ACL)
 - Adaptor `Mailer` dengan satu operasi `send(EmailMessage)`. Detail SMTP (host, port, TLS) tersembunyi di adaptor.
@@ -273,3 +273,4 @@ notification, domain-audit ──► outbox (membaca event)
 | 0.1 | 2026-12-20 | Dibuat | Neppo, Claude |
 | 0.2 | 2026-12-20 | Tambah crate infrastruktur outbox ke graf dependensi (dari module map) | Neppo, Claude |
 | 0.3 | 2026-12-20 | Isolasi kegagalan ala Erlang/OTP (ADR-014) | Neppo, Claude |
+| 0.4 | 2026-12-20 | R12: definisi tabel outbox diganti rujukan ke SPEC-004 (selaras implementasi) | Claude |

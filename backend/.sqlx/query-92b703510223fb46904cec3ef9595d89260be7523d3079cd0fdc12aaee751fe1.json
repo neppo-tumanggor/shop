@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT pg_notify('outbox_events', '')::text AS \"signal!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "signal!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "92b703510223fb46904cec3ef9595d89260be7523d3079cd0fdc12aaee751fe1"
+}

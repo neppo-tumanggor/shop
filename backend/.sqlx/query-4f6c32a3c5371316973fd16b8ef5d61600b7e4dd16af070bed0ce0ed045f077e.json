@@ -1,0 +1,100 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT processed_at, dead_at, attempts AS \"attempts!\", next_attempt_at AS \"next_attempt_at!\",\n                  locked_until, delivered_to AS \"delivered_to!\", last_error_code\n             FROM outbox_events WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "processed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "processed_at"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "dead_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "dead_at"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "attempts!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "attempts"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "next_attempt_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "next_attempt_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "locked_until",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "locked_until"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "delivered_to!",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "delivered_to"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "last_error_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "last_error_code"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "4f6c32a3c5371316973fd16b8ef5d61600b7e4dd16af070bed0ce0ed045f077e"
+}

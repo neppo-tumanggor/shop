@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE outbox_events\n                        SET processed_at = $2, delivered_to = $3, locked_until = NULL, updated_at = $2\n                      WHERE id = $1 AND locked_until = $4",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "TextArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "084b81b0c5bebc11b2632cc2a80be951dfb3d671f957a52336053ddff0fc6fc3"
+}

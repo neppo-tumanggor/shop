@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "ALTER TABLE outbox_events DROP CONSTRAINT outbox_events_event_version_check",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "28b170590dc7a62fe5a1c4685f551bbea3d931a39e1f21262f624e9bd6708068"
+}

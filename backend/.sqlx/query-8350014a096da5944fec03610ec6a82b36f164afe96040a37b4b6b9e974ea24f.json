@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO outbox_events\n                (id, event_type, event_version, occurred_at, actor_kind, payload, next_attempt_at,\n                 processed_at, created_at, updated_at)\n             VALUES ($2, 'OrderPlaced', 1, $1, 'system', '{}'::jsonb, $1, $1, $1, $1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8350014a096da5944fec03610ec6a82b36f164afe96040a37b4b6b9e974ea24f"
+}
