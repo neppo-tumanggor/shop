@@ -164,6 +164,7 @@ Penyimpangan kecil yang ditemukan saat implementasi; menunggu tinjauan Neppo di 
 7. **Pemeriksaan `workspace = true`** ditulis sebagai `tools/check_workspace_deps.py` (Python 3.11+, tersedia di runner GitHub).
 8. **gitleaks** dipasang di CI dari rilis resmi dengan verifikasi SHA-256 (bukan `gitleaks-action`, yang memerlukan lisensi untuk organisasi). Pemeriksaan commit-msg ada di `tools/check-commit-msg.sh`.
 9. **Pemindaian SQL** memakai tokenisasi sederhana (bukan parser SQL penuh): cukup untuk `FROM`, `JOIN`, `INTO`, `UPDATE`, `CREATE TABLE`, `ALTER TABLE`; crate `reporting` boleh membaca tabel mana saja tetapi hanya menulis ke `report_*`.
+10. **Proteksi branch ditunda (C6, Req 8.1–8.3).** Repositori privat di paket GitHub gratis tidak mendapat ruleset. Keputusan Neppo 2026-12-20: berjalan tanpa proteksi; upgrade ke GitHub Pro direncanakan menjelang rilis.
 
 ## Riwayat perubahan
 

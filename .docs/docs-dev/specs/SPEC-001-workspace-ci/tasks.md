@@ -89,7 +89,7 @@
     - Hasil: total satu run 143 detik (< 10 menit). Per job: rust-test 44 s, frontend-check 33 s, frontend-test 32 s, rust-check 23 s, rust-security 22 s, rust-arch 22 s, frontend-security 14 s, secrets 6 s.
     - _Requirements: 7.4_
   - [ ] 8.4 Uji push langsung ke `main` ditolak
-    - **Tertahan:** repositori privat di paket GitHub gratis tidak dapat memakai ruleset atau proteksi branch (API menjawab "Upgrade to GitHub Pro or make this repository public"). Task 7.2 dan 8.4 menunggu keputusan Neppo (upgrade paket atau jadikan repositori publik).
+    - **Tertahan:** repositori privat di paket GitHub gratis tidak dapat memakai ruleset atau proteksi branch (API menjawab "Upgrade to GitHub Pro or make this repository public"). **Keputusan Neppo (2026-12-20): tanpa proteksi branch untuk sementara (opsi 3).** Task 7.2 dan 8.4 ditunda; aturan wajib PR dan `ci-ok` dijaga lewat disiplin, dan AI agent tetap tidak boleh merge sendiri. Rencana: upgrade ke GitHub Pro menjelang rilis, lalu aktifkan ruleset (langkah ada di PR #1) dan jalankan 8.4.
     - _Requirements: 8.1_
 
 - [ ] 9. Tutup spec
