@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-20 | Neppo | Ditinjau |
+| 0.2 | 2026-12-20 | Neppo | Disetujui |
 
 ## Overview
 
@@ -39,10 +39,10 @@ Struktur domain/application/infrastructure dari `module-map.md` 2.1 **tidak** di
 | `uuid` | `v7`, `serde` | ID UUID v7 |
 | `thiserror` 2.x | — | Error bertipe |
 | `serde` | `derive` | Serialisasi JSON (fitur `serde`, bawaan) |
-| `chrono` | `serde`, tanpa `clock` di `domain` kecuali `SystemClock` | Waktu UTC; lihat Keputusan terbuka 2 |
+| `chrono` | `serde`, `clock` | Waktu UTC (keputusan 2) |
 | `chrono-tz` | — | Konversi ke `Asia/Jakarta` |
 | `base64` | — | Kursor paginasi |
-| `sqlx` | `postgres`, `uuid`, `chrono` (fitur opsional `sqlx`) | Lihat Keputusan terbuka 3 |
+| `sqlx` | `postgres`, `uuid`, `chrono` (fitur opsional `sqlx`) | Keputusan 3 |
 | `proptest` | dev-dependency | Uji berbasis properti |
 
 Architecture_Test (SPEC-001 C3) ditambah satu aturan: daftar dependensi normal `shared-kernel` harus subset tabel di atas, dan tidak boleh ada dependensi ke crate workspace. Pesan gagal: `shared-kernel hanya boleh bergantung pada daftar izin SPEC-002 (context-map R19)`.
@@ -138,7 +138,7 @@ impl Address { pub fn region_key(&self) -> RegionKey; /* getter per kolom */ }
 | `notes` | Tidak | 200 | kosong setelah dipangkas → `None` |
 
 - Validasi mengumpulkan **semua** kesalahan sekaligus ke satu `ValidationError` (kode `ADDRESS_INVALID`), agar formulir bisa menandai semua kolom dalam satu kali kirim (fastpath, `ui-ux-design.md`).
-- `RegionKey`: huruf kecil, spasi tunggal, tanpa spasi tepi. Pencocokan dengan tarif ongkir dilakukan konteks Pengiriman memakai kunci ini. Daftar master wilayah ada di luar spec ini (Keputusan terbuka 4).
+- `RegionKey`: huruf kecil, spasi tunggal, tanpa spasi tepi. Pencocokan dengan tarif ongkir dilakukan konteks Pengiriman memakai kunci ini. Daftar master wilayah ada di luar spec ini (keputusan 4).
 - `Debug` untuk `Address` dan `Phone` menyamarkan ponsel; `Display` untuk `Phone` utuh (dipakai label kirim).
 
 ### C5. `text` (Req 6)
@@ -230,15 +230,15 @@ Setiap properti diuji dengan `proptest` (minimal 1.000 kasus per properti di CI)
 
 ## Keputusan terbuka
 
-Harus dijawab sebelum status **Disetujui**:
-
-1. **ADR-010 (UUID v7 sebagai kunci utama)** masih berstatus Diusulkan. Spec ini bergantung padanya. Usulan: **setujui ADR-010** sekarang.
-2. **Pustaka waktu:** `chrono` (didukung langsung oleh SQLx 0.9 dan paling umum) atau `jiff` (API lebih modern dan aman zona waktu, tetapi butuh crate pembungkus `jiff-sqlx` untuk SQLx). Usulan: **`chrono`**, karena dukungan langsung SQLx mengurangi satu dependensi dan risiko.
-3. **Dukungan SQLx di shared kernel:** implementasi `sqlx::Type/Encode/Decode` untuk `Rupiah` dan `XxxId` di balik fitur opsional `sqlx` (fitur bawaan tetap tanpa SQLx), atau pemetaan manual di setiap repositori. Usulan: **fitur opsional `sqlx`**. Hanya lapisan `infrastructure` yang mengaktifkannya, sehingga `domain/` tetap bebas SQLx dan kode repositori tidak berulang.
-4. **Kolom wilayah di `Address`:** teks bebas yang dinormalkan (provinsi, kota/kabupaten, kecamatan) atau kode wilayah resmi (Kemendagri). Usulan: **teks bebas yang dinormalkan untuk v1.0** dengan `RegionKey`. Admin mengatur tarif per provinsi/kota dengan teks yang sama, dan pembeli memilihnya dari daftar wilayah yang punya tarif. Kode resmi bisa ditambah nanti tanpa mengubah tipe lain.
+Tidak ada. Semua keputusan dijawab Neppo pada 2026-12-20:
+1. **ADR-010 (UUID v7)** disetujui dan dicatat di `../../../04-arsitektur.md` bagian 5.
+2. **Pustaka waktu:** **`chrono`** (didukung langsung SQLx 0.9).
+3. **Dukungan SQLx:** **fitur opsional `sqlx`**, hanya diaktifkan lapisan `infrastructure`.
+4. **Wilayah di `Address`:** **teks bebas yang dinormalkan** dengan `RegionKey` untuk v1.0.
 
 ## Riwayat perubahan
 
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-20 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-20 | Disetujui Neppo; keputusan terbuka ditutup | Neppo |

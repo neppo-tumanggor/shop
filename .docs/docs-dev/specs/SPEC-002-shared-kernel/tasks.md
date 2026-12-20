@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-20 | Neppo | Ditinjau |
+| 0.2 | 2026-12-20 | Neppo | Disetujui |
 
 > `- [ ]` belum, `- [x]` selesai. `*` setelah kotak = sub-tugas opsional (tidak menahan induk). Tugas dalam satu **wave** tidak saling bergantung dan boleh paralel; wave dikerjakan berurutan. Rujukan `2.3` = Requirement 2, kriteria 3. Jangan mulai sebelum spec **Disetujui** dan SPEC-001 sudah di-merge.
 
@@ -62,7 +62,7 @@
   - [ ] 8.3 Uji PBT P8–P10 dan tabel contoh TC-041
     - _Requirements: 9.2_
 
-- [ ] 9. Fitur opsional `sqlx`: `Type/Encode/Decode` untuk `Rupiah` dan semua `XxxId` (jika Keputusan terbuka 3 disetujui)
+- [ ] 9. Fitur opsional `sqlx`: `Type/Encode/Decode` untuk `Rupiah` dan semua `XxxId`
   - [ ]* 9.1 Uji integrasi bolak-balik dengan PostgreSQL 18 di CI
   - _Requirements: 1.2_
 
@@ -86,3 +86,4 @@
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-20 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-20 | Disetujui Neppo | Neppo |
