@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-20 | Neppo | Ditinjau |
+| 0.2 | 2026-12-20 | Neppo | Disetujui |
 
 ## Overview
 
@@ -272,18 +272,18 @@ Kegagalan di luar jangkauan spec ini (kehabisan memori, stack overflow, `abort`)
 | TC-053 | `snapshot()` konsisten (P9), ringkasan Healthy/Degraded/Stopped, `Clock` simulasi menentukan cap waktu | Unit + integrasi | Req 4 |
 | TC-054 | Cakupan ≥ 90 %, skor mutasi ≥ 80 % pada `supervisor`; semua item publik berdokumen | CI | Req 8.4, 8.5 |
 
-TC-029 (panic di handler HTTP) dan TC-031 (`kill -9` proses di staging) tetap berlaku sebagai bukti ADR-014 tetapi membutuhkan `app-api` dan systemd; keduanya dipindahkan ke SPEC-005 dan SPEC-040 (Keputusan terbuka 1).
+TC-029 (panic di handler HTTP) dan TC-031 (`kill -9` proses di staging) tetap berlaku sebagai bukti ADR-014 tetapi membutuhkan `app-api` dan systemd; keduanya dipindahkan ke SPEC-005 dan SPEC-040 (keputusan Neppo).
 
 ## Keputusan terbuka
 
-Harus dijawab sebelum status **Disetujui**:
-
-1. **Pembagian TC-029 dan TC-031.** Indeks lama menaruh TC-029 sampai TC-031 di SPEC-003, padahal TC-029 butuh `CatchPanicLayer` di `app-api` dan TC-031 butuh unit systemd dan staging. Usulan: **TC-029 pindah ke SPEC-005** (fondasi API), **TC-031 pindah ke SPEC-040** (deploy ke staging); SPEC-003 memegang TC-030 dan TC-045 sampai TC-054. Gate `gate-resilience` diaktifkan SPEC-003 dengan TC-030 dan TC-046–TC-053, lalu SPEC-005 menambah TC-029.
-2. **Watchdog systemd (`WatchdogSec`).** Mengirim `sd_notify(WATCHDOG=1)` butuh crate `sd-notify` dan unit systemd yang belum ada. Usulan: **ditunda ke SPEC-040**; SPEC-003 hanya menyediakan `HealthRegistry::summary()` yang nanti dibaca loop watchdog (watchdog berhenti mengirim detak bila Worker `Degraded` karena Broken lebih dari batas waktu tertentu, bila itu diputuskan).
-3. **Jenis restart.** OTP punya tiga: permanent, transient, temporary. Usulan: **hanya dua** (`Always`, `OnFailure`) karena `temporary` (jangan pernah restart) tidak punya pemakai nyata; bisa ditambah tanpa mengubah API lama.
+Tidak ada. Semua keputusan dijawab Neppo pada 2026-12-20:
+1. **TC-029 pindah ke SPEC-005, TC-031 pindah ke SPEC-040.** SPEC-003 memegang TC-030 dan TC-045 sampai TC-054; gate `gate-resilience` diaktifkan di sini dan SPEC-005 menambah TC-029.
+2. **Watchdog systemd ditunda ke SPEC-040.** SPEC-003 hanya menyediakan `HealthRegistry::summary()`.
+3. **Dua jenis restart:** `Always` dan `OnFailure`.
 
 ## Riwayat perubahan
 
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-20 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-20 | Disetujui Neppo; keputusan terbuka ditutup | Neppo |
