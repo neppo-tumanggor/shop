@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-20 | Neppo | Ditinjau |
+| 0.2 | 2026-12-20 | Neppo | Disetujui |
 
 ## Overview
 
@@ -35,7 +35,7 @@ backend/crates/domain-admin-access/src/
 └── infrastructure/
     ├── repo.rs             # repositori SQLx (query! terperiksa)                          (Req 12.1)
     ├── password_hasher.rs  # Argon2id + spawn_blocking + semafor 2                        (Req 3)
-    └── secret_box.rs       # AES-256-GCM (lihat Keputusan terbuka 3)                      (Req 4.10)
+    └── secret_box.rs       # AES-256-GCM (crate `secret-box`, ADR-015)                      (Req 4.10)
 
 backend/crates/app-api/src/
 ├── auth/
@@ -86,7 +86,7 @@ Posisi dalam peta: R15 (`authenticate`, `authorize`), `../../module-map.md` 2.2 
 | `unicode-normalization` | — | domain | NFKC untuk kata sandi |
 | `sqlx`, `tokio`, `tracing`, `thiserror`, `serde` | seperti crate lain | infrastruktur/aplikasi | Akses DB, `spawn_blocking`, log |
 
-TOTP ditulis sendiri (±40 baris di atas `hmac` dan `sha1`) dan dibuktikan dengan vektor RFC 6238; tidak memakai crate TOTP lengkap yang menarik dependensi tambahan (Keputusan terbuka 4). Versi dikonfirmasi saat implementasi. Uji arsitektur SPEC-001/002 diperbarui: daftar izin dependensi `domain-admin-access` di atas, dan `app-worker → domain-admin-access`.
+TOTP ditulis sendiri (±40 baris di atas `hmac` dan `sha1`) dan dibuktikan dengan vektor RFC 6238; tidak memakai crate TOTP lengkap yang menarik dependensi tambahan. Versi dikonfirmasi saat implementasi. Uji arsitektur SPEC-001/002 diperbarui: daftar izin dependensi `domain-admin-access` di atas, dan `app-worker → domain-admin-access`.
 
 ### C1. Peran dan izin: `domain/role.rs` (Req 2)
 
@@ -175,7 +175,7 @@ pub fn issue_token() -> IssuedToken;                               // 256-bit da
 ```
 
 - **Cookie**: `__Host-admin_session=<token>; Path=/; Secure; HttpOnly; SameSite=Strict` (tanpa `Max-Age`, jadi cookie sesi browser; kedaluwarsa dijaga server). Logout mengirim `Max-Age=0`. Awalan `__Host-` memaksa `Secure`, `Path=/`, dan tanpa `Domain`.
-- **CSRF**: CSRF_Token dibuat bersama Session, disimpan di kolom `csrf_token_hash`, dan dikembalikan sekali di badan respons akhir login dan di `GET /admin/me` (Principal sah dapat meminta lagi; yang disimpan adalah hash, jadi `GET /admin/me` memutar token: membuat token baru, mengganti hash, dan mengembalikannya; Keputusan terbuka 5 untuk alternatifnya). Klien mengirim `X-CSRF-Token`; server membandingkan hash dengan waktu-konstan. Bersama `SameSite=Strict` dan pemeriksaan `Origin`, ini pertahanan berlapis untuk RISK-004.
+- **CSRF**: CSRF_Token dibuat bersama Session, disimpan di kolom `csrf_token_hash`, dan dikembalikan sekali di badan respons akhir login dan di `GET /admin/me` (Principal sah dapat meminta lagi; yang disimpan adalah hash, jadi `GET /admin/me` memutar token: membuat token baru, mengganti hash, dan mengembalikannya). Klien mengirim `X-CSRF-Token`; server membandingkan hash dengan waktu-konstan. Bersama `SameSite=Strict` dan pemeriksaan `Origin`, ini pertahanan berlapis untuk RISK-004.
 - **Batas sesi per akun**: saat membuat Session ke-6, hapus yang `last_seen_at` terlama (satu pernyataan SQL dalam transaksi yang sama).
 
 ### C5. Pembatasan percobaan: `domain/throttle.rs` (Req 7)
@@ -248,7 +248,7 @@ pub struct SecretBox { /* aes-gcm key */ }
 impl SecretBox { pub fn from_env_value(b64: &str) -> Result<Self, SecretBoxError>; pub fn seal(&self, plaintext: &[u8], aad: &[u8]) -> Vec<u8>; pub fn open(&self, sealed: &[u8], aad: &[u8]) -> Result<Vec<u8>, SecretBoxError>; }
 ```
 
-Format tersimpan: `versi (1 byte) | nonce (12 byte acak) | ciphertext+tag`; AAD = `admin_user_id`, sehingga ciphertext tidak bisa dipindah ke akun lain. Byte versi memungkinkan rotasi kunci kelak. Tempat modul ini berada diputuskan di Keputusan terbuka 3.
+Format tersimpan: `versi (1 byte) | nonce (12 byte acak) | ciphertext+tag`; AAD = `admin_user_id`, sehingga ciphertext tidak bisa dipindah ke akun lain. Byte versi memungkinkan rotasi kunci kelak. Modul ini berada di crate `secret-box` (ADR-015), bukan di `domain-admin-access`.
 
 ### C10. CLI dan job (Req 12)
 
@@ -400,17 +400,18 @@ Prinsip: gagal tertutup. Setiap ketidakpastian (token tak terbaca, waktu tak mas
 
 ## Keputusan terbuka
 
-Harus dijawab sebelum status **Disetujui**:
+Tidak ada. Keenam keputusan disetujui Neppo sesuai usulan pada 2026-12-20:
 
-1. **Matriks izin.** Tabel di C1: Staf hanya melihat dan memproses pesanan (tanpa konfirmasi pembayaran, pembatalan, atau ubah produk); Admin mengelola semuanya kecuali pengguna, audit, dan pengaturan toko/tema/pembayaran/SMTP yang hanya Pemilik. Usulan: **setujui matriks ini** sebagai awal; mengubahnya nanti cukup lewat PR kecil yang memperbarui tabel dan uji.
-2. **Ketahanan akun Pemilik.** Pemilik yang kehilangan ponsel (2FA) tidak bisa masuk. Usulan: **tanpa kode cadangan di v1.0**; pemulihan lewat `app-cli reset-2fa` oleh pemilik platform di VPS (SPEC-040), dan Pemilik lain atau Pemilik platform dapat mereset lewat `POST /admin/users/{id}/totp/reset`. Kode cadangan sekali pakai bisa ditambah di rilis 1.x tanpa mengubah desain ini.
-3. **Letak enkripsi rahasia.** AES-GCM dibutuhkan juga oleh SMTP (`domain-store`, SPEC-033), padahal `shared-kernel` hanya boleh memuat dependensi tertentu dan domain lain tidak boleh bergantung pada `domain-admin-access`. Usulan: **crate infrastruktur baru `secret-box`** (hanya bergantung pada `shared-kernel`, memuat `SecretBox` dari C9), diizinkan untuk `domain-admin-access` dan `domain-store`; `module-map.md` 2.2, `context-map.md` 5.1, dan uji arsitektur diperbarui saat spec disetujui. Alternatif: menaruhnya di `shared-kernel` dengan menambah `aes-gcm` ke daftar izin R19 (perubahan besar, lebih berisiko).
-4. **TOTP buatan sendiri.** Usulan: **ditulis sendiri** di atas `hmac` dan `sha1` (±40 baris, dibuktikan vektor RFC 6238 dan PBT) dibanding crate TOTP lengkap. Mengurangi dependensi rantai pasok (RISK-009).
-5. **Pemutaran CSRF_Token di `GET /admin/me`.** Karena hanya hash yang disimpan, `GET /admin/me` memutar token tiap dipanggil. Usulan: **terima**, klien menyimpan token terbaru; panggilan serentak berisiko saling menimpa, jadi frontend memanggilnya sekali saat dimuat. Alternatif: menyimpan token mentah di baris sesi (pencurian DB membocorkan CSRF_Token, tetapi tanpa cookie sesi tidak berguna) agar `me` tidak memutar. Pilih alternatif bila SPEC-007 menemukan masalah.
-6. **Kata sandi awal untuk pengguna baru.** Pemilik memilih kata sandi awal dan menyampaikannya sendiri (tanpa email undangan, karena SMTP baru ada di SPEC-034). Usulan: **terima untuk v1.0**; pengguna dipaksa menggantinya saat login pertama. Undangan lewat email ditambah setelah SPEC-034.
+1. **Matriks izin:** sesuai tabel C1.
+2. **Ketahanan akun Pemilik:** tanpa kode cadangan di v1.0; pemulihan lewat reset 2FA oleh Pemilik atau `app-cli` (SPEC-040).
+3. **Enkripsi rahasia:** crate infrastruktur baru `secret-box` (ADR-015).
+4. **TOTP:** ditulis sendiri di atas `hmac` dan `sha1`.
+5. **CSRF_Token:** diputar tiap `GET /admin/me`; klien memanggilnya sekali saat dimuat.
+6. **Kata sandi awal:** dipilih dan disampaikan Pemilik, wajib diganti saat login pertama.
 
 ## Riwayat perubahan
 
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-20 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-20 | Disetujui Neppo | Neppo |
