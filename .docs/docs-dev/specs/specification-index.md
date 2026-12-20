@@ -108,7 +108,8 @@ Kata kunci EARS dalam bahasa Inggris, isi dalam bahasa Indonesia. Setiap kriteri
 | ID | Judul | Modul | Rujukan | Bergantung pada | Status |
 |----|-------|-------|---------|-----------------|--------|
 | [SPEC-001](SPEC-001-workspace-ci/) | Workspace, CI, dan gerbang kualitas | repo, `.github/workflows` | Q-21–Q-23, `engineering-standards` 8, TC-032–TC-035 | — | **Selesai** (7.2 dan 8.4 ditunda sampai upgrade GitHub Pro) |
-| [SPEC-002](SPEC-002-shared-kernel/) | Shared kernel: Rupiah, ID bertipe, Clock, Address, error | `shared-kernel` | BR-004, ADR-010, TC-036–TC-044 XX | Supervisor dan isolasi kegagalan | `supervisor`, `app-worker` | ADR-014, QS-8, QS-9, TC-029–TC-031 | SPEC-001 | Belum ditulis |
+| [SPEC-002](SPEC-002-shared-kernel/) | Shared kernel: Rupiah, ID bertipe, Clock, Address, error | `shared-kernel` | BR-004, ADR-010, TC-036–TC-044 | SPEC-001 | **Selesai** (menunggu merge) |
+| SPEC-003 | Supervisor dan isolasi kegagalan | `supervisor`, `app-worker` | ADR-014, QS-8, QS-9, TC-029–TC-031 | SPEC-001 | Belum ditulis |
 | SPEC-004 | Transactional outbox dan amplop event | `outbox` | ADR-009, `context-map` 4 | SPEC-002, SPEC-003 | Belum ditulis |
 | SPEC-005 | Fondasi API: middleware, format error, OpenAPI, health | `app-api` | ADR-013, `sad` 8.3, 8.10, Q-11 | SPEC-002 | Belum ditulis |
 | SPEC-006 | Akses admin: login, 2FA, peran, izin | `domain-admin-access` | FR-035, FR-038, US-26, RISK-001, TC-013, TC-014, TC-016 | SPEC-005 | Belum ditulis |
