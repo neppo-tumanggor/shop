@@ -80,16 +80,19 @@
 ## Wave 4 — Verifikasi
 
 - [ ] 8. Buktikan semua gate bekerja
-  - [ ] 8.1 Buka PR percobaan untuk S2 (`unwrap`), S4 (`tokio::spawn`), S5 (lisensi GPL), S6 (rahasia), S7 (`any`); catat tautan run yang gagal di PR SPEC-001, lalu tutup PR percobaan (TC-034)
+  - [x] 8.1 Buka PR percobaan untuk S2 (`unwrap`), S4 (`tokio::spawn`), S5 (lisensi GPL), S6 (rahasia), S7 (`any`); catat tautan run yang gagal di PR SPEC-001, lalu tutup PR percobaan (TC-034)
+    - Hasil (TC-034, PR percobaan #7–#11, semua ditutup): S2 `unwrap` gagal di `rust-check` ([run](https://github.com/neppo-tumanggor/shop/actions/runs/50610597034)); S4 `tokio::spawn` gagal di `rust-check` dengan pesan disallowed method ([run](https://github.com/neppo-tumanggor/shop/actions/runs/50610600895)); S5 lisensi GPL-3.0 (`rustscan`) gagal di `rust-security` ([run](https://github.com/neppo-tumanggor/shop/actions/runs/50610604565)); S6 rahasia palsu gagal di `secrets` ([run](https://github.com/neppo-tumanggor/shop/actions/runs/50610608005)); S7 `any` gagal di `frontend-check` ([run](https://github.com/neppo-tumanggor/shop/actions/runs/50610611222)). Job lain pada tiap PR lulus, dan `ci-ok` gagal pada kelimanya.
     - _Requirements: 3.4, 3.5, 4.1, 4.3, 5.3_
   - [x] 8.2 Build dari klon baru tanpa cache (TC-035) — lulus lokal pada klon bersih (`cargo build --workspace --locked`, `pnpm build`, tanpa peringatan kompilator); ulangi di CI pada PR ini
     - _Requirements: 1.3_
-  - [ ] 8.3 Pastikan total waktu CI pada PR SPEC-001 < 10 menit; catat waktu tiap job
+  - [x] 8.3 Pastikan total waktu CI pada PR SPEC-001 < 10 menit; catat waktu tiap job
+    - Hasil: total satu run 143 detik (< 10 menit). Per job: rust-test 44 s, frontend-check 33 s, frontend-test 32 s, rust-check 23 s, rust-security 22 s, rust-arch 22 s, frontend-security 14 s, secrets 6 s.
     - _Requirements: 7.4_
   - [ ] 8.4 Uji push langsung ke `main` ditolak
+    - **Tertahan:** repositori privat di paket GitHub gratis tidak dapat memakai ruleset atau proteksi branch (API menjawab "Upgrade to GitHub Pro or make this repository public"). **Keputusan Neppo (2026-12-20): tanpa proteksi branch untuk sementara (opsi 3).** Task 7.2 dan 8.4 ditunda; aturan wajib PR dan `ci-ok` dijaga lewat disiplin, dan AI agent tetap tidak boleh merge sendiri. Rencana: upgrade ke GitHub Pro menjelang rilis, lalu aktifkan ruleset (langkah ada di PR #1) dan jalankan 8.4.
     - _Requirements: 8.1_
 
-- [ ] 9. Tutup spec
+- [x] 9. Tutup spec (Selesai atas persetujuan Neppo; 7.2 dan 8.4 dikecualikan sampai upgrade)
   - Perbarui `../specification-index.md` (status **Selesai**) dan `../../../05-rencana-uji.md` bila ada kasus uji baru
   - Pastikan Definition of Done (`../../engineering-standards.md` bagian 12) terpenuhi
   - _Requirements: semua_
