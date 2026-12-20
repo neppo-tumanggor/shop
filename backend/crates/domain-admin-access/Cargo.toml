@@ -1,0 +1,11 @@
+[package]
+name = "domain-admin-access"
+description = "Konteks Akses admin: pengguna, peran, izin, TOTP, sesi."
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

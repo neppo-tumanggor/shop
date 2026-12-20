@@ -1,0 +1,11 @@
+[package]
+name = "shared-kernel"
+description = "Tipe dasar bersama (Rupiah, ID, Clock, alamat, error, paginasi)."
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,67 @@
+{
+  "packages": [
+    {
+      "name": "shared-kernel",
+      "manifest_path": "/x/backend/crates/shared-kernel/Cargo.toml",
+      "dependencies": []
+    },
+    {
+      "name": "domain-catalog",
+      "manifest_path": "/x/backend/crates/domain-catalog/Cargo.toml",
+      "dependencies": [
+        {
+          "name": "domain-sales",
+          "kind": null
+        },
+        {
+          "name": "axum",
+          "kind": null
+        },
+        {
+          "name": "shared-kernel",
+          "kind": null
+        }
+      ]
+    },
+    {
+      "name": "domain-payment",
+      "manifest_path": "/x/backend/crates/domain-payment/Cargo.toml",
+      "dependencies": [
+        {
+          "name": "app-api",
+          "kind": null
+        }
+      ]
+    },
+    {
+      "name": "domain-shipping",
+      "manifest_path": "/x/backend/crates/domain-shipping/Cargo.toml",
+      "dependencies": [
+        {
+          "name": "domain-sales",
+          "kind": "dev"
+        }
+      ]
+    },
+    {
+      "name": "domain-sales",
+      "manifest_path": "/x/backend/crates/domain-sales/Cargo.toml",
+      "dependencies": []
+    },
+    {
+      "name": "app-api",
+      "manifest_path": "/x/backend/crates/app-api/Cargo.toml",
+      "dependencies": []
+    },
+    {
+      "name": "shop-backend",
+      "manifest_path": "/x/backend/Cargo.toml",
+      "dependencies": [
+        {
+          "name": "domain-sales",
+          "kind": null
+        }
+      ]
+    }
+  ]
+}

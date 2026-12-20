@@ -1,0 +1,811 @@
+//! Uji arsitektur (SPEC-001, Requirement 6).
+//!
+//! Menjaga dua hal secara otomatis:
+//! 1. arah dependensi antar crate sesuai graf yang diizinkan di `context-map.md` bagian 5.1;
+//! 2. kueri SQL hanya menyebut tabel berawalan konteks pemilik crate (`context-map.md` 5.2).
+//!
+//! Logika pemeriksaan ada di fungsi murni (`check_dependency_graph`, `check_sql_prefixes`)
+//! agar bisa diuji dengan data palsu. Perubahan graf yang diizinkan wajib lewat ADR baru
+//! (`context-map.md` 5.3).
+
+// Kode uji boleh memakai `unwrap` dan `expect` (engineering-standards 2.1).
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+/// Graf dependensi: nama crate → nama dependensi langsung (build dan normal, bukan dev).
+type Graph = BTreeMap<String, BTreeSet<String>>;
+
+/// Satu pelanggaran aturan arsitektur, dengan pesan yang menunjuk aturan sumbernya.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+struct Violation(String);
+
+impl fmt::Display for Violation {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+/// Dependensi pihak ketiga yang dilarang untuk crate `domain-*` (context-map 5.2).
+const FORBIDDEN_FOR_DOMAIN: &[&str] = &["axum", "tower", "hyper"];
+
+/// Crate yang boleh dipakai oleh setiap crate lain.
+const SHARED_KERNEL: &str = "shared-kernel";
+
+/// Crate domain (konteks) yang menulis event ke `outbox`.
+const DOMAIN_CRATES: &[&str] = &[
+    "domain-catalog",
+    "domain-inventory",
+    "domain-cart",
+    "domain-sales",
+    "domain-payment",
+    "domain-shipping",
+    "domain-customer",
+    "domain-promotion",
+    "domain-review",
+    "domain-store",
+    "domain-admin-access",
+    "domain-audit",
+];
+
+/// Semua crate di workspace (module-map 2.2).
+const ALL_CRATES: &[&str] = &[
+    "shared-kernel",
+    "domain-catalog",
+    "domain-inventory",
+    "domain-cart",
+    "domain-sales",
+    "domain-payment",
+    "payment-manual",
+    "domain-shipping",
+    "domain-customer",
+    "domain-promotion",
+    "domain-review",
+    "domain-store",
+    "domain-admin-access",
+    "domain-audit",
+    "supervisor",
+    "outbox",
+    "notification",
+    "reporting",
+    "app-api",
+    "app-worker",
+    "app-cli",
+];
+
+/// Membangun daftar izin dari `context-map.md` bagian 5.1.
+fn allowed_graph() -> Graph {
+    let mut allowed: Graph = ALL_CRATES
+        .iter()
+        .filter(|name| **name != SHARED_KERNEL)
+        .map(|name| {
+            (
+                (*name).to_owned(),
+                BTreeSet::from([SHARED_KERNEL.to_owned()]),
+            )
+        })
+        .chain([(SHARED_KERNEL.to_owned(), BTreeSet::new())])
+        .collect();
+
+    let mut allow = |from: &str, to: &[&str]| {
+        let entry = allowed.entry(from.to_owned()).or_default();
+        entry.extend(to.iter().map(|name| (*name).to_owned()));
+    };
+
+    // app-api → semua crate domain + notification + reporting (+ crate infrastruktur dan plugin).
+    let mut api: Vec<&str> = DOMAIN_CRATES.to_vec();
+    api.extend([
+        "payment-manual",
+        "notification",
+        "reporting",
+        "supervisor",
+        "outbox",
+    ]);
+    allow("app-api", &api);
+    allow(
+        "app-worker",
+        &[
+            "domain-sales",
+            "domain-inventory",
+            "domain-payment",
+            "notification",
+            "domain-audit",
+            "supervisor",
+            "outbox",
+        ],
+    );
+    allow(
+        "domain-sales",
+        &[
+            "domain-catalog",
+            "domain-inventory",
+            "domain-cart",
+            "domain-shipping",
+            "domain-promotion",
+            "domain-customer",
+            "domain-payment",
+        ],
+    );
+    allow("domain-cart", &["domain-catalog"]);
+    allow("domain-inventory", &["domain-catalog"]);
+    allow("payment-manual", &["domain-payment"]);
+    // semua crate domain → outbox (hanya untuk menulis event); notification dan audit membacanya.
+    for name in DOMAIN_CRATES.iter().chain(&["notification"]) {
+        allow(name, &["outbox"]);
+    }
+    allowed
+}
+
+/// Memeriksa graf dependensi terhadap daftar izin.
+///
+/// Sebuah sisi internal (crate → crate lain di `graph`) harus ada di `allowed`. Crate `domain-*`
+/// juga tidak boleh memakai `axum`, `tower`, atau `hyper`. Semua pelanggaran dikumpulkan.
+fn check_dependency_graph(graph: &Graph, allowed: &Graph) -> Vec<Violation> {
+    let mut violations = Vec::new();
+    for (krate, deps) in graph {
+        for dep in deps {
+            if graph.contains_key(dep) {
+                let permitted = allowed.get(krate).is_some_and(|set| set.contains(dep));
+                if !permitted {
+                    violations.push(Violation(format!(
+                        "crate {krate} tidak boleh bergantung pada crate {dep} (context-map 5.2)"
+                    )));
+                }
+            } else if krate.starts_with("domain-") && FORBIDDEN_FOR_DOMAIN.contains(&dep.as_str()) {
+                violations.push(Violation(format!(
+                    "crate {krate} tidak boleh bergantung pada {dep}: crate domain bebas HTTP \
+                     (context-map 5.2)"
+                )));
+            }
+        }
+    }
+    violations.sort();
+    violations
+}
+
+/// Aturan awalan tabel untuk satu crate.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct PrefixRule {
+    /// Awalan tabel yang dimiliki crate (mis. `sales_`); kosong bila crate tidak punya tabel.
+    prefixes: Vec<&'static str>,
+    /// `true` bila crate hanya membaca (mis. `reporting`): `FROM`/`JOIN` boleh ke tabel mana saja.
+    read_any: bool,
+}
+
+/// Pemetaan crate → awalan tabel (module-map 2.2, kolom "Tabel milik").
+fn prefix_map() -> BTreeMap<String, PrefixRule> {
+    let owned: &[(&str, &[&str])] = &[
+        ("domain-catalog", &["catalog_"]),
+        ("domain-inventory", &["inventory_"]),
+        ("domain-cart", &["cart_"]),
+        ("domain-sales", &["sales_"]),
+        ("domain-payment", &["payment_"]),
+        ("domain-shipping", &["shipping_"]),
+        ("domain-customer", &["customer_"]),
+        ("domain-promotion", &["promotion_"]),
+        ("domain-review", &["review_"]),
+        ("domain-store", &["store_"]),
+        ("domain-admin-access", &["admin_"]),
+        ("domain-audit", &["audit_"]),
+        ("outbox", &["outbox_"]),
+        ("notification", &["notification_"]),
+    ];
+    let mut map: BTreeMap<String, PrefixRule> = ALL_CRATES
+        .iter()
+        .map(|name| {
+            (
+                (*name).to_owned(),
+                PrefixRule {
+                    prefixes: Vec::new(),
+                    read_any: false,
+                },
+            )
+        })
+        .collect();
+    for (name, prefixes) in owned {
+        map.insert(
+            (*name).to_owned(),
+            PrefixRule {
+                prefixes: prefixes.to_vec(),
+                read_any: false,
+            },
+        );
+    }
+    map.insert(
+        "reporting".to_owned(),
+        PrefixRule {
+            prefixes: vec!["report_"],
+            read_any: true,
+        },
+    );
+    map
+}
+
+/// Nama konteks pada nama berkas migrasi → crate pemilik.
+fn migration_context_map() -> BTreeMap<&'static str, &'static str> {
+    BTreeMap::from([
+        ("catalog", "domain-catalog"),
+        ("inventory", "domain-inventory"),
+        ("cart", "domain-cart"),
+        ("sales", "domain-sales"),
+        ("payment", "domain-payment"),
+        ("shipping", "domain-shipping"),
+        ("customer", "domain-customer"),
+        ("promotion", "domain-promotion"),
+        ("review", "domain-review"),
+        ("store", "domain-store"),
+        ("admin", "domain-admin-access"),
+        ("audit", "domain-audit"),
+        ("outbox", "outbox"),
+        ("notification", "notification"),
+        ("report", "reporting"),
+    ])
+}
+
+/// Cara tabel disebut dalam SQL.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TableUse {
+    /// `FROM` atau `JOIN`: hanya membaca.
+    Read,
+    /// `INTO`, `UPDATE`, `CREATE TABLE`, `ALTER TABLE`: mengubah.
+    Write,
+}
+
+/// Memecah SQL menjadi token huruf kecil (kata, angka, tanda baca satu karakter).
+fn tokenize_sql(sql: &str) -> Vec<String> {
+    let mut cleaned = String::with_capacity(sql.len());
+    for line in sql.lines() {
+        cleaned.push_str(line.split("--").next().unwrap_or(""));
+        cleaned.push('\n');
+    }
+    let mut tokens = Vec::new();
+    let mut word = String::new();
+    for ch in cleaned.chars() {
+        if ch.is_alphanumeric() || matches!(ch, '_' | '.' | '"') {
+            word.push(ch.to_ascii_lowercase());
+        } else {
+            if !word.is_empty() {
+                tokens.push(std::mem::take(&mut word));
+            }
+            if !ch.is_whitespace() {
+                tokens.push(ch.to_string());
+            }
+        }
+    }
+    if !word.is_empty() {
+        tokens.push(word);
+    }
+    tokens
+}
+
+/// Membersihkan nama tabel: buang tanda kutip dan awalan skema (`public.`).
+fn normalize_table(token: &str) -> String {
+    let unquoted = token.replace('"', "");
+    unquoted.rsplit('.').next().unwrap_or("").to_owned()
+}
+
+/// Mengambil semua nama tabel yang disebut dalam teks SQL beserta cara pemakaiannya.
+///
+/// Pendekatan token sederhana (bukan parser SQL penuh): cukup untuk pola `FROM`, `JOIN`, `INTO`,
+/// `UPDATE`, `CREATE TABLE`, dan `ALTER TABLE`. Nama CTE (`WITH x AS (...)`) diabaikan.
+fn extract_tables(sql: &str) -> Vec<(String, TableUse)> {
+    let tokens = tokenize_sql(sql);
+    let ctes: BTreeSet<&str> = tokens
+        .windows(3)
+        .filter(|w| w[1] == "as" && w[2] == "(")
+        .map(|w| w[0].as_str())
+        .collect();
+    let skip_words = [
+        "only", "lateral", "if", "not", "exists", "select", "set", "(", ";", ")",
+    ];
+
+    let mut found = Vec::new();
+    for (index, token) in tokens.iter().enumerate() {
+        let previous = index.checked_sub(1).map(|i| tokens[i].as_str());
+        let (usage, start) = match token.as_str() {
+            "from" if previous != Some("distinct") => (TableUse::Read, index + 1),
+            "join" => (TableUse::Read, index + 1),
+            "into" => (TableUse::Write, index + 1),
+            // `ON UPDATE CASCADE` dan `FOR UPDATE` bukan penyebutan tabel.
+            "update" if !matches!(previous, Some("on" | "for")) => (TableUse::Write, index + 1),
+            "table" if matches!(previous, Some("create" | "alter")) => (TableUse::Write, index + 1),
+            _ => continue,
+        };
+        let name = tokens[start..]
+            .iter()
+            .find(|candidate| !matches!(candidate.as_str(), "only" | "if" | "not" | "exists"));
+        if let Some(name) = name {
+            if skip_words.contains(&name.as_str()) || ctes.contains(name.as_str()) {
+                continue;
+            }
+            let table = normalize_table(name);
+            if !table.is_empty() {
+                found.push((table, usage));
+            }
+        }
+    }
+    found
+}
+
+/// Satu berkas sumber (atau migrasi) yang diperiksa.
+#[derive(Debug, Clone)]
+struct SqlFile {
+    /// Crate pemilik berkas ini.
+    krate: String,
+    /// Jalur berkas, hanya untuk pesan galat.
+    path: String,
+    /// Potongan SQL yang ada di dalam berkas.
+    statements: Vec<String>,
+}
+
+/// Memeriksa bahwa setiap tabel yang disebut berawalan konteks pemilik crate.
+fn check_sql_prefixes(
+    files: &[SqlFile],
+    prefix_map: &BTreeMap<String, PrefixRule>,
+) -> Vec<Violation> {
+    let mut violations = Vec::new();
+    for file in files {
+        let Some(rule) = prefix_map.get(&file.krate) else {
+            violations.push(Violation(format!(
+                "{}: crate {} tidak ada di pemetaan awalan tabel",
+                file.path, file.krate
+            )));
+            continue;
+        };
+        for statement in &file.statements {
+            for (table, usage) in extract_tables(statement) {
+                let owned = rule.prefixes.iter().any(|prefix| table.starts_with(prefix));
+                if owned || (rule.read_any && usage == TableUse::Read) {
+                    continue;
+                }
+                violations.push(Violation(format!(
+                    "{}: tabel `{table}` tidak berawalan konteks crate {} \
+                     (context-map 5.2, engineering-standards 2.5)",
+                    file.path, file.krate
+                )));
+            }
+        }
+    }
+    violations.sort();
+    violations
+}
+
+// ---------------------------------------------------------------------------------------------
+// Membaca data nyata
+// ---------------------------------------------------------------------------------------------
+
+fn backend_dir() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+/// Mengubah keluaran `cargo metadata --no-deps` menjadi graf. Hanya paket di bawah `crates/`.
+fn graph_from_metadata(json: &str) -> Graph {
+    let value: serde_json::Value = serde_json::from_str(json).expect("metadata bukan JSON valid");
+    let mut graph = Graph::new();
+    for package in value["packages"]
+        .as_array()
+        .expect("metadata tanpa packages")
+    {
+        let manifest = package["manifest_path"].as_str().unwrap_or("");
+        if !manifest.contains("/crates/") {
+            continue;
+        }
+        let name = package["name"]
+            .as_str()
+            .expect("paket tanpa nama")
+            .to_owned();
+        let deps = package["dependencies"]
+            .as_array()
+            .map_or(&[][..], Vec::as_slice)
+            .iter()
+            // `kind` null = dependensi normal; "build" ikut dihitung; "dev" diabaikan.
+            .filter(|dep| dep["kind"].as_str() != Some("dev"))
+            .filter_map(|dep| dep["name"].as_str().map(str::to_owned))
+            .collect();
+        graph.insert(name, deps);
+    }
+    graph
+}
+
+fn real_graph() -> Graph {
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
+    let output = Command::new(cargo)
+        .args([
+            "metadata",
+            "--format-version",
+            "1",
+            "--no-deps",
+            "--manifest-path",
+        ])
+        .arg(backend_dir().join("Cargo.toml"))
+        .output()
+        .expect("gagal menjalankan cargo metadata");
+    assert!(
+        output.status.success(),
+        "cargo metadata gagal: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    graph_from_metadata(&String::from_utf8(output.stdout).expect("keluaran bukan UTF-8"))
+}
+
+/// Mengumpulkan semua berkas dengan ekstensi tertentu di bawah `dir`.
+fn files_with_extension(dir: &Path, extension: &str) -> Vec<PathBuf> {
+    let mut found = Vec::new();
+    let Ok(entries) = fs::read_dir(dir) else {
+        return found;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            found.extend(files_with_extension(&path, extension));
+        } else if path.extension().is_some_and(|ext| ext == extension) {
+            found.push(path);
+        }
+    }
+    found.sort();
+    found
+}
+
+/// Mengambil isi semua literal string dari kode Rust (biasa, mentah `r#"..."#`).
+fn string_literals(source: &str) -> Vec<String> {
+    let chars: Vec<char> = source.chars().collect();
+    let mut literals = Vec::new();
+    let mut i = 0;
+    while i < chars.len() {
+        match chars[i] {
+            // Komentar baris: lewati sampai akhir baris.
+            '/' if chars.get(i + 1) == Some(&'/') => {
+                while i < chars.len() && chars[i] != '\n' {
+                    i += 1;
+                }
+            }
+            'r' if matches!(chars.get(i + 1), Some('"' | '#'))
+                && (i == 0 || !(chars[i - 1].is_alphanumeric() || chars[i - 1] == '_')) =>
+            {
+                let mut j = i + 1;
+                let mut hashes = 0;
+                while chars.get(j) == Some(&'#') {
+                    hashes += 1;
+                    j += 1;
+                }
+                if chars.get(j) != Some(&'"') {
+                    i += 1;
+                    continue;
+                }
+                j += 1;
+                let start = j;
+                let closing: String = std::iter::once('"')
+                    .chain(std::iter::repeat_n('#', hashes))
+                    .collect();
+                let closing: Vec<char> = closing.chars().collect();
+                while j < chars.len() && chars[j..].get(..closing.len()) != Some(closing.as_slice())
+                {
+                    j += 1;
+                }
+                literals.push(chars[start..j.min(chars.len())].iter().collect());
+                i = j + closing.len();
+            }
+            '"' => {
+                let mut j = i + 1;
+                let mut text = String::new();
+                while j < chars.len() && chars[j] != '"' {
+                    if chars[j] == '\\' {
+                        j += 1;
+                    }
+                    if let Some(ch) = chars.get(j) {
+                        text.push(*ch);
+                    }
+                    j += 1;
+                }
+                literals.push(text);
+                i = j + 1;
+            }
+            _ => i += 1,
+        }
+    }
+    literals
+}
+
+/// Apakah literal ini tampak seperti pernyataan SQL (bukan teks biasa)?
+fn looks_like_sql(text: &str) -> bool {
+    let first = text
+        .split_whitespace()
+        .next()
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    matches!(
+        first.as_str(),
+        "select" | "insert" | "update" | "delete" | "with" | "create" | "alter"
+    ) && text.split_whitespace().count() > 1
+}
+
+fn real_source_files() -> Vec<SqlFile> {
+    let mut files = Vec::new();
+    let crates_dir = backend_dir().join("crates");
+    let Ok(entries) = fs::read_dir(&crates_dir) else {
+        return files;
+    };
+    for entry in entries.flatten() {
+        let krate = entry.file_name().to_string_lossy().into_owned();
+        for path in files_with_extension(&entry.path().join("src"), "rs") {
+            let source = fs::read_to_string(&path).expect("gagal membaca berkas Rust");
+            let statements: Vec<String> = string_literals(&source)
+                .into_iter()
+                .filter(|text| looks_like_sql(text))
+                .collect();
+            if !statements.is_empty() {
+                files.push(SqlFile {
+                    krate: krate.clone(),
+                    path: path.display().to_string(),
+                    statements,
+                });
+            }
+        }
+    }
+    files
+}
+
+/// Menentukan crate pemilik migrasi dari nama berkas `YYYYMMDDHHMMSS_<konteks>_<deskripsi>.sql`.
+fn migration_owner(file_name: &str) -> Option<&'static str> {
+    let context = file_name.split('_').nth(1)?;
+    migration_context_map().get(context).copied()
+}
+
+fn real_migrations() -> (Vec<SqlFile>, Vec<Violation>) {
+    let mut files = Vec::new();
+    let mut violations = Vec::new();
+    for path in files_with_extension(&backend_dir().join("migrations"), "sql") {
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        match migration_owner(&name) {
+            Some(owner) => {
+                let sql = fs::read_to_string(&path).expect("gagal membaca migrasi");
+                files.push(SqlFile {
+                    krate: owner.to_owned(),
+                    path: name,
+                    statements: vec![sql],
+                });
+            }
+            None => violations.push(Violation(format!(
+                "{name}: nama migrasi harus `YYYYMMDDHHMMSS_<konteks>_<deskripsi>.sql` dengan \
+                 konteks yang dikenal (engineering-standards 2.5)"
+            ))),
+        }
+    }
+    (files, violations)
+}
+
+/// Gagal dengan **semua** pelanggaran sekaligus, bukan hanya yang pertama.
+fn assert_no_violations(violations: &[Violation]) {
+    assert!(
+        violations.is_empty(),
+        "{} pelanggaran arsitektur:\n  - {}",
+        violations.len(),
+        violations
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join("\n  - ")
+    );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Uji pada data nyata repositori
+// ---------------------------------------------------------------------------------------------
+
+#[test]
+fn real_workspace_follows_dependency_graph() {
+    let graph = real_graph();
+    for name in ALL_CRATES {
+        assert!(
+            graph.contains_key(*name),
+            "crate {name} (module-map 2.2) belum ada di workspace"
+        );
+    }
+    assert_no_violations(&check_dependency_graph(&graph, &allowed_graph()));
+}
+
+#[test]
+fn real_sql_uses_owner_prefixes() {
+    let map = prefix_map();
+    let mut files = real_source_files();
+    let (migrations, mut violations) = real_migrations();
+    files.extend(migrations);
+    violations.extend(check_sql_prefixes(&files, &map));
+    assert_no_violations(&violations);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Uji negatif dengan fixture (TC-032, TC-033)
+// ---------------------------------------------------------------------------------------------
+
+fn fixture(name: &str) -> String {
+    fs::read_to_string(backend_dir().join("tests/fixtures").join(name))
+        .expect("fixture tidak terbaca")
+}
+
+#[test]
+fn fixture_valid_graph_is_accepted() {
+    let graph = graph_from_metadata(&fixture("metadata_valid.json"));
+    assert_eq!(check_dependency_graph(&graph, &allowed_graph()), Vec::new());
+}
+
+#[test]
+fn fixture_forbidden_graph_is_rejected_with_all_violations() {
+    let graph = graph_from_metadata(&fixture("metadata_forbidden.json"));
+    let violations: Vec<String> = check_dependency_graph(&graph, &allowed_graph())
+        .iter()
+        .map(ToString::to_string)
+        .collect();
+    assert_eq!(
+        violations,
+        vec![
+            "crate domain-catalog tidak boleh bergantung pada axum: crate domain bebas HTTP \
+             (context-map 5.2)",
+            "crate domain-catalog tidak boleh bergantung pada crate domain-sales (context-map 5.2)",
+            "crate domain-payment tidak boleh bergantung pada crate app-api (context-map 5.2)",
+        ]
+    );
+}
+
+#[test]
+fn fixture_dev_dependencies_are_ignored() {
+    let graph = graph_from_metadata(&fixture("metadata_forbidden.json"));
+    assert!(!graph["domain-shipping"].contains("domain-sales"));
+}
+
+fn sql_fixture(krate: &str, name: &str) -> SqlFile {
+    let sql = fixture(&format!("sql/{name}"));
+    SqlFile {
+        krate: krate.to_owned(),
+        path: name.to_owned(),
+        statements: vec![sql],
+    }
+}
+
+#[test]
+fn fixture_valid_sql_is_accepted() {
+    let files = [sql_fixture("domain-sales", "sales_good.sql")];
+    assert_eq!(check_sql_prefixes(&files, &prefix_map()), Vec::new());
+}
+
+#[test]
+fn fixture_sql_without_context_prefix_is_rejected() {
+    let files = [sql_fixture("domain-sales", "sales_bad.sql")];
+    let violations: Vec<String> = check_sql_prefixes(&files, &prefix_map())
+        .iter()
+        .map(ToString::to_string)
+        .collect();
+    assert_eq!(violations.len(), 3, "{violations:#?}");
+    assert!(violations.iter().any(|v| v.contains("`catalog_products`")));
+    assert!(violations.iter().any(|v| v.contains("`orders`")));
+    assert!(violations.iter().any(|v| v.contains("`inventory_stock`")));
+}
+
+#[test]
+fn reporting_may_read_any_table_but_not_write() {
+    let files = [sql_fixture("reporting", "reporting_reads.sql")];
+    let violations = check_sql_prefixes(&files, &prefix_map());
+    assert_eq!(violations.len(), 1, "{violations:#?}");
+    assert!(violations[0].to_string().contains("`sales_orders`"));
+}
+
+#[test]
+fn migration_names_map_to_owner_crates() {
+    assert_eq!(
+        migration_owner("20261220120000_sales_create_orders.sql"),
+        Some("domain-sales")
+    );
+    assert_eq!(migration_owner("20261220120000_unknown_thing.sql"), None);
+    assert_eq!(migration_owner("bukan-migrasi.sql"), None);
+}
+
+#[test]
+fn string_literals_finds_normal_and_raw_strings() {
+    let source = "let a = \"SELECT 1\"; // \"komentar\"\nlet b = r#\"UPDATE x SET a = \"b\"\"#;";
+    assert_eq!(
+        string_literals(source),
+        vec!["SELECT 1", "UPDATE x SET a = \"b\""]
+    );
+}
+
+#[test]
+fn sql_edge_cases_are_not_flagged_as_tables() {
+    let sql = "WITH recent AS (SELECT id FROM sales_orders) SELECT * FROM recent \
+               WHERE a IS DISTINCT FROM b FOR UPDATE; \
+               INSERT INTO sales_orders (id) VALUES (1) ON CONFLICT (id) DO UPDATE SET id = 2; \
+               CREATE TABLE sales_items (o uuid REFERENCES sales_orders ON UPDATE CASCADE);";
+    let tables: Vec<String> = extract_tables(sql)
+        .into_iter()
+        .map(|(table, _)| table)
+        .collect();
+    assert!(
+        tables.iter().all(|table| table.starts_with("sales_")),
+        "{tables:?}"
+    );
+    assert!(tables.contains(&"sales_items".to_owned()));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Uji berbasis properti (P1 dan P2)
+// ---------------------------------------------------------------------------------------------
+
+mod properties {
+    use super::{
+        ALL_CRATES, BTreeSet, Graph, PrefixRule, SqlFile, allowed_graph, check_dependency_graph,
+        check_sql_prefixes,
+    };
+    use proptest::prelude::*;
+    use std::collections::BTreeMap;
+
+    fn graph_strategy() -> impl Strategy<Value = Graph> {
+        let names: Vec<&'static str> = ALL_CRATES.to_vec();
+        let edges = proptest::collection::btree_set((0..names.len(), 0..names.len()), 0..40);
+        edges.prop_map(move |pairs| {
+            let mut graph: Graph = names
+                .iter()
+                .map(|name| ((*name).to_owned(), BTreeSet::new()))
+                .collect();
+            for (from, to) in pairs {
+                if from != to {
+                    graph
+                        .get_mut(names[from])
+                        .unwrap()
+                        .insert(names[to].to_owned());
+                }
+            }
+            graph
+        })
+    }
+
+    proptest! {
+        /// P1: kosong jika dan hanya jika setiap sisi graf ada di daftar izin.
+        #[test]
+        fn p1_graph_clean_iff_every_edge_allowed(graph in graph_strategy()) {
+            let allowed = allowed_graph();
+            let every_edge_allowed = graph.iter().all(|(from, deps)| {
+                deps.iter().all(|to| allowed.get(from).is_some_and(|set| set.contains(to)))
+            });
+            let violations = check_dependency_graph(&graph, &allowed);
+            prop_assert_eq!(violations.is_empty(), every_edge_allowed);
+            let bad_edges = graph
+                .iter()
+                .flat_map(|(from, deps)| deps.iter().map(move |to| (from, to)))
+                .filter(|(from, to)| !allowed.get(*from).is_some_and(|set| set.contains(*to)))
+                .count();
+            prop_assert_eq!(violations.len(), bad_edges);
+        }
+
+        /// P1 (sisi sah): menyalin daftar izin apa adanya tidak menghasilkan pelanggaran.
+        #[test]
+        fn p1_allowed_graph_itself_is_clean(_unused in 0..1_u8) {
+            let allowed = allowed_graph();
+            prop_assert!(check_dependency_graph(&allowed, &allowed).is_empty());
+        }
+
+        /// P2: tabel berawalan benar tidak melanggar; tabel tanpa awalan tepat satu pelanggaran.
+        #[test]
+        fn p2_prefix_violation_count_matches(
+            good in proptest::collection::vec("[a-z]{1,8}", 0..5),
+            bad in proptest::collection::vec("[a-z]{1,8}", 0..5),
+        ) {
+            let map = BTreeMap::from([(
+                "domain-sales".to_owned(),
+                PrefixRule { prefixes: vec!["sales_"], read_any: false },
+            )]);
+            let mut statements: Vec<String> =
+                good.iter().map(|name| format!("SELECT * FROM sales_{name}")).collect();
+            // Awalan `x` dijamin bukan `sales_`, jadi setiap tabel ini melanggar.
+            statements.extend(bad.iter().map(|name| format!("SELECT * FROM x{name}")));
+            let file = SqlFile {
+                krate: "domain-sales".to_owned(),
+                path: "prop.rs".to_owned(),
+                statements,
+            };
+            prop_assert_eq!(check_sql_prefixes(&[file], &map).len(), bad.len());
+        }
+    }
+}
