@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-20 | Neppo | Ditinjau |
+| 0.2 | 2026-12-20 | Neppo | Disetujui |
 
 > `- [ ]` belum, `- [x]` selesai. `*` setelah kotak = sub-tugas opsional (tidak menahan induk). Tugas dalam satu **wave** tidak saling bergantung dan boleh paralel; wave dikerjakan berurutan. Rujukan `3.2` = Requirement 3, kriteria 2. Jangan mulai sebelum spec **Disetujui**; SPEC-002 dan SPEC-003 sudah selesai.
 
@@ -93,7 +93,7 @@
   - _Requirements: 10.4_
   - [ ]* 13.1 Jalankan `cargo-mutants` lokal sebelum PR
 
-- [ ] 14. Selaraskan dokumen: `../../context-map.md` definisi tabel outbox dan ADR-009 di `../../../04-arsitektur.md`; buktikan semua kriteria penerimaan, perbarui status di `../specification-index.md`, penuhi Definition of Done (`../../engineering-standards.md` 12)
+- [ ] 14. Selaraskan dokumen: `../../context-map.md` definisi tabel outbox; buktikan semua kriteria penerimaan, perbarui status di `../specification-index.md`, penuhi Definition of Done (`../../engineering-standards.md` 12)
   - _Requirements: semua_
 
 ## Riwayat perubahan
@@ -101,3 +101,4 @@
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-20 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-20 | Disetujui Neppo | Neppo |

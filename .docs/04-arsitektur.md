@@ -4,7 +4,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.7 | 2026-12-20 | Neppo | Draf |
+| 0.8 | 2026-12-20 | Neppo | Draf |
 
 ## 0. Identifikasi dan gambaran deskripsi arsitektur
 
@@ -172,6 +172,7 @@ Admin *─1 Peran ; Admin 1─* LogAudit
 | ADR-014 | Isolasi kegagalan berlapis ala Erlang/OTP ("let it crash"): kegagalan satu permintaan, satu pekerjaan latar, atau satu proses tidak mengganggu yang lain; supervisor sendiri berbasis Tokio, tanpa library actor | Beralih ke Elixir/Erlang; library actor (ractor, kameo) | Mendapat ketahanan ala OTP dengan tetap memakai Rust; pekerjaan latar sedikit dan statusnya di PostgreSQL sehingga tidak butuh actor dan pesan | Isolasi tidak sekuat BEAM: panic pada thread runtime tertangkap, tetapi kehabisan memori atau abort menjatuhkan proses, sehingga lapis proses (systemd) tetap wajib. Rincian: `docs-dev/sad.md` bagian 8.13 |
 | ADR-008 | Sesi disimpan di PostgreSQL, tanpa Valkey dulu | Valkey untuk sesi dan cache | Lebih sedikit layanan yang dirawat | Valkey ditambah jika kinerja membutuhkan |
 | ADR-010 | Kunci utama UUID v7, ID bertipe per entitas di `shared-kernel` | `bigserial`; UUID v4 | Urut waktu sehingga indeks B-tree efisien, tidak bisa ditebak, bisa dibuat di aplikasi sebelum insert; `uuidv7()` bawaan PostgreSQL 18 | Kolom 16 byte; urutan waktu terlihat dari ID (diterima, bukan data rahasia) |
+| ADR-009 | Transactional outbox: event ditulis di transaksi yang sama dengan perubahan data, diantar worker secara minimal-sekali dengan konsumen idempoten berdasarkan id event | Panggilan langsung ke email/audit dalam use case; antrean pesan eksternal (Valkey/Redis/RabbitMQ) | Tidak ada email atau log audit untuk transaksi yang gagal dan tidak ada yang hilang untuk yang berhasil, tanpa layanan tambahan (ADR-007, ADR-008) | Event bisa terkirim lebih dari sekali sehingga konsumen wajib idempoten; urutan antar-event tidak dijamin; tabel `outbox_events` perlu retensi |
 
 ## 5a. Alasan arsitektur (rationale)
 
@@ -211,3 +212,4 @@ Admin *─1 Peran ; Admin 1─* LogAudit
 | 0.5 | 2026-12-20 | Reservasi stok saat pesanan dibuat; status Selesai otomatis 7 hari setelah dikirim | Neppo, Claude |
 | 0.6 | 2026-12-20 | Isolasi kegagalan ala Erlang/OTP (ADR-014) | Neppo, Claude |
 | 0.7 | 2026-12-20 | ADR-010 (UUID v7) diterima lewat SPEC-002 | Neppo, Claude |
+| 0.8 | 2026-12-20 | ADR-009 (transactional outbox) diterima lewat SPEC-004 | Neppo, Claude |

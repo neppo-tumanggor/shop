@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-20 | Neppo | Ditinjau |
+| 0.2 | 2026-12-20 | Neppo | Disetujui |
 
 ## Overview
 
@@ -312,7 +312,7 @@ P3, P7 diuji murni dengan `proptest`; P1, P2, P4, P5, P6, P8, P9 diuji terhadap 
 | `LISTEN` terputus | Polling 1 detik tetap menjalankan putaran; sambung ulang di latar | — |
 | Database tidak terjangkau saat dispatch | `run_until_cancelled` mengembalikan error `OUTBOX_DB`; Supervisor Backoff 100 ms → 30 s | `OUTBOX_DB` |
 
-Panic di Consumer yang konsisten pada Event yang sama akan membuat job `outbox_dispatch` Broken (Supervisor, SPEC-003) dan menghentikan semua pengantaran. Itu diterima untuk v1.0 karena panic berarti bug yang harus diperbaiki, dan peringatan Broken muncul. Menangkap panic per Consumer (agar satu Event bermasalah tidak menghentikan antrean) ditinjau lagi bila terjadi di produksi (lihat Keputusan terbuka 5).
+Panic di Consumer yang konsisten pada Event yang sama akan membuat job `outbox_dispatch` Broken (Supervisor, SPEC-003) dan menghentikan semua pengantaran. Itu diterima untuk v1.0 karena panic berarti bug yang harus diperbaiki, dan peringatan Broken muncul. Menangkap panic per Consumer (agar satu Event bermasalah tidak menghentikan antrean) ditinjau lagi bila terjadi di produksi (keputusan Neppo, bagian Keputusan terbuka).
 
 ## Testing Strategy
 
@@ -337,16 +337,16 @@ Uji integrasi memakai `#[sqlx::test]` (database sementara per uji dari service C
 
 ## Keputusan terbuka
 
-Harus dijawab sebelum status **Disetujui**:
-
-1. **ADR-009 (Transactional outbox)** masih berstatus Diusulkan di `../../sad.md` 9, padahal spec ini bergantung padanya. Usulan: **setujui ADR-009** dan catat resminya di `../../../04-arsitektur.md` bagian 5, sama seperti ADR-010 saat SPEC-002.
-2. **Pelacakan pengiriman per Consumer.** Pilihan A: kolom `delivered_to text[]` pada satu baris (usulan); pilihan B: satu status `processed_at` per Event sehingga semua Consumer dipanggil ulang setiap kali ada yang gagal (lebih sederhana, tetapi Audit dipanggil berulang saat SMTP mati). Usulan: **A**. Konsumen tetap harus idempoten (pengaman untuk crash), tetapi pada operasi normal Consumer yang sudah berhasil tidak dipanggil lagi. Konsekuensinya Consumer dipanggil berurutan dalam satu putaran per Event, dan bila satu Consumer gagal permanen maka Event ditandai mati walau Consumer lain masih punya giliran retryable di putaran itu; ini diterima karena hanya ada dua sampai tiga Consumer dan Event mati terlihat serta dapat diputar ulang (Keputusan 4).
-3. **Angka kebijakan.** Coba ulang sampai usia Event 72 jam, jeda maksimum 15 menit, Lease 60 detik, retensi 30 hari setelah diproses. Usulan: **pakai angka itu** sebagai konstanta kode (bukan konfigurasi), dan ubah lewat spec bila perlu. 72 jam menutup akhir pekan tanpa admin; 30 hari cukup untuk menelusuri masalah dan membatasi data pribadi di payload.
-4. **Memutar ulang Event mati.** Event mati hanya ditandai, dicatat, dan terlihat di statistik; perintah operator untuk memutarnya ulang atau menghapusnya (`app-cli outbox retry|discard`) membutuhkan `app-cli`. Usulan: **ditunda ke SPEC-040**; sementara itu operator memakai SQL manual yang didokumentasikan di runbook.
-5. **Panic di Consumer.** Panic di `handle` menjatuhkan job `outbox_dispatch` (Error Handling di atas). Usulan: **terima dulu**, karena panic adalah bug dan Supervisor melaporkannya. Alternatif (menangkap panic per Consumer dengan `catch_unwind` atau task per pemanggilan, lalu menghitungnya sebagai `Permanent`) ditambahkan bila terbukti perlu.
+Tidak ada. Semua keputusan dijawab Neppo pada 2026-12-20 (semua sesuai usulan):
+1. **ADR-009 (Transactional outbox)** disetujui dan dicatat di `../../../04-arsitektur.md` bagian 5.
+2. **Pelacakan pengiriman per Consumer** lewat kolom `delivered_to`.
+3. **Angka kebijakan:** coba ulang sampai usia 72 jam, jeda maksimum 15 menit, Lease 60 detik, retensi 30 hari; berupa konstanta kode.
+4. **Memutar ulang Event mati** (`app-cli outbox retry|discard`) ditunda ke SPEC-040; sementara itu lewat SQL manual di runbook.
+5. **Panic di Consumer** menjatuhkan job `outbox_dispatch` dan diterima dulu; penangkapan per Consumer ditambahkan bila terbukti perlu.
 
 ## Riwayat perubahan
 
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-20 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-20 | Disetujui Neppo; keputusan terbuka ditutup | Neppo |
