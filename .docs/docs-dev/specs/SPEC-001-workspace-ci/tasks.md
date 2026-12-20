@@ -92,7 +92,7 @@
     - **Tertahan:** repositori privat di paket GitHub gratis tidak dapat memakai ruleset atau proteksi branch (API menjawab "Upgrade to GitHub Pro or make this repository public"). **Keputusan Neppo (2026-12-20): tanpa proteksi branch untuk sementara (opsi 3).** Task 7.2 dan 8.4 ditunda; aturan wajib PR dan `ci-ok` dijaga lewat disiplin, dan AI agent tetap tidak boleh merge sendiri. Rencana: upgrade ke GitHub Pro menjelang rilis, lalu aktifkan ruleset (langkah ada di PR #1) dan jalankan 8.4.
     - _Requirements: 8.1_
 
-- [ ] 9. Tutup spec
+- [x] 9. Tutup spec (Selesai atas persetujuan Neppo; 7.2 dan 8.4 dikecualikan sampai upgrade)
   - Perbarui `../specification-index.md` (status **Selesai**) dan `../../../05-rencana-uji.md` bila ada kasus uji baru
   - Pastikan Definition of Done (`../../engineering-standards.md` bagian 12) terpenuhi
   - _Requirements: semua_
