@@ -82,7 +82,7 @@
 - [ ] 8. Buktikan semua gate bekerja
   - [ ] 8.1 Buka PR percobaan untuk S2 (`unwrap`), S4 (`tokio::spawn`), S5 (lisensi GPL), S6 (rahasia), S7 (`any`); catat tautan run yang gagal di PR SPEC-001, lalu tutup PR percobaan (TC-034)
     - _Requirements: 3.4, 3.5, 4.1, 4.3, 5.3_
-  - [ ] 8.2 Build dari klon baru tanpa cache (TC-035)
+  - [x] 8.2 Build dari klon baru tanpa cache (TC-035) — lulus lokal pada klon bersih (`cargo build --workspace --locked`, `pnpm build`, tanpa peringatan kompilator); ulangi di CI pada PR ini
     - _Requirements: 1.3_
   - [ ] 8.3 Pastikan total waktu CI pada PR SPEC-001 < 10 menit; catat waktu tiap job
     - _Requirements: 7.4_
