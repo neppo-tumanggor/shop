@@ -1,0 +1,21 @@
+--- crates/shared-kernel/src/money.rs
++++ replace <impl DomainError for MoneyError>::kind -> ErrorKind with Default::default()
+@@ -23,17 +23,17 @@
+         match self {
+             Self::Negative => "MONEY_NEGATIVE",
+             Self::Overflow => "MONEY_OVERFLOW",
+             Self::RateOutOfRange => "MONEY_RATE_INVALID",
+         }
+     }
+ 
+     fn kind(&self) -> ErrorKind {
+-        ErrorKind::Validation
++        Default::default() /* ~ changed by cargo-mutants ~ */
+     }
+ }
+ 
+ /// Basis poin persen: 0 sampai 10.000 (100,00 %).
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ pub struct BasisPoints(u16);
+ 
+ impl BasisPoints {

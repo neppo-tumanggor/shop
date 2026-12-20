@@ -1,0 +1,269 @@
+
+*** crates/shared-kernel/src/money.rs:144:9: replace Rupiah::percent_off -> Self with Default::default()
+
+*** mutation diff:
+--- crates/shared-kernel/src/money.rs
++++ replace Rupiah::percent_off -> Self with Default::default()
+@@ -136,19 +136,17 @@
+             .ok_or(MoneyError::Overflow)
+     }
+ 
+     /// Besar diskon persen, dibulatkan ke bawah: `floor(nilai * rate / 10_000)`.
+     ///
+     /// Hasilnya tidak pernah melebihi nilai asal.
+     #[must_use]
+     pub fn percent_off(self, rate: BasisPoints) -> Self {
+-        let product = i128::from(self.0) * i128::from(rate.0);
+-        // Hasil <= nilai asal (rate <= 10.000), jadi selalu muat di i64.
+-        Self(i64::try_from(product / 10_000).unwrap_or(self.0))
++        Default::default() /* ~ changed by cargo-mutants ~ */
+     }
+ 
+     /// Menjumlahkan banyak nilai.
+     ///
+     /// # Errors
+     /// [`MoneyError::Overflow`] bila jumlah melewati `i64::MAX`.
+     pub fn sum<I: IntoIterator<Item = Self>>(items: I) -> Result<Self, MoneyError> {
+         items.into_iter().try_fold(Self::ZERO, Self::checked_add)
+
+
+*** /root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo test --no-run --verbose --package=shared-kernel@0.0.0
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+       Fresh rand_core v0.10.1
+       Fresh libc v0.2.191
+       Fresh cfg-if v1.0.5
+       Fresh unicode-ident v1.0.27
+       Fresh proc-macro2 v1.0.107
+       Fresh quote v1.0.47
+       Fresh getrandom v0.4.4
+       Fresh syn v3.0.10
+       Fresh serde_core v1.0.230
+       Fresh bitflags v2.13.2
+       Fresh linux-raw-sys v0.12.1
+       Fresh autocfg v1.5.2
+       Fresh rustix v1.1.6
+       Fresh once_cell v1.21.4
+       Fresh time-core v0.1.9
+       Fresh num-conv v0.2.2
+       Fresh fastrand v2.5.0
+       Fresh tempfile v3.27.0
+       Fresh time-macros v0.2.32
+       Fresh cpufeatures v0.3.2
+       Fresh deranged v0.5.9
+       Fresh thiserror-impl v2.0.21
+       Fresh serde_derive v1.0.230
+       Fresh wait-timeout v0.2.1
+       Fresh quick-error v1.2.3
+       Fresh bit-vec v0.10.2
+       Fresh fnv v1.0.7
+       Fresh powerfmt v0.2.1
+       Fresh time v0.3.55
+       Fresh rusty-fork v0.3.1
+       Fresh bit-set v0.11.1
+       Fresh serde v1.0.230
+       Fresh thiserror v2.0.21
+       Fresh num-traits v0.2.19
+       Fresh chacha20 v0.10.2
+       Fresh zmij v1.0.23
+       Fresh rand v0.10.5
+       Fresh uuid v1.29.3
+       Fresh rand_xorshift v0.5.0
+       Fresh regex-syntax v0.8.12
+       Fresh memchr v2.8.4
+       Fresh base64 v0.22.1
+       Fresh itoa v1.0.19
+       Fresh core_detect v1.0.0
+       Fresh unarray v0.1.4
+       Fresh proptest v1.12.0
+       Fresh serde_json v1.0.157
+       Dirty shared-kernel v0.0.0 (/tmp/cargo-mutants-backend-F7WjMi.tmp/crates/shared-kernel): the file `crates/shared-kernel/src/money.rs` has changed (1797761593.970141718s, 2s after last build at 1797761591.986141647s)
+   Compiling shared-kernel v0.0.0 (/tmp/cargo-mutants-backend-F7WjMi.tmp/crates/shared-kernel)
+     Running `/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc --crate-name shared_kernel --edition=2024 crates/shared-kernel/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 '--warn=clippy::pedantic' '--deny=clippy::unwrap_used' --warn=unused_crate_dependencies --forbid=unsafe_code '--deny=clippy::todo' '--deny=clippy::panic' '--warn=clippy::missing_errors_doc' --warn=missing_docs '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::await_holding_lock' --cfg 'feature="default"' --cfg 'feature="serde"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "serde", "sqlx"))' -C metadata=cb795435f608bfa0 -C extra-filename=-79cff9d2a24ed465 --out-dir /tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/shared-kernel/79cff9d2a24ed465/out -C incremental=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/incremental -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/cfg-if/b7340caefaa515bf/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/deranged/8bede0c538f8fc85/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/getrandom/681f6a92c4be002a/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/libc/5173b18be4158b34/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/num-conv/33027cdf922e8d7e/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/powerfmt/65ad94f60c57392a/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/rand_core/67dbcb59f8baa104/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/serde_core/a06c2f8aa77c232b/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/serde_derive/bc37ec79dd98fc08/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/thiserror-impl/ac952acd9dcfb98b/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/time-core/046dde4ea835a37f/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/time-macros/d56b468ea65bfa47/out --extern base64=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/base64/d904d287250395e2/out/libbase64-d904d287250395e2.rmeta --extern serde=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/serde/690f9423d6700725/out/libserde-690f9423d6700725.rmeta --extern thiserror=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/thiserror/54b4f819f8dfcd0e/out/libthiserror-54b4f819f8dfcd0e.rmeta --extern time=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/time/06ff7afe4b4dabb9/out/libtime-06ff7afe4b4dabb9.rmeta --extern uuid=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/uuid/1dcad1abb2390937/out/libuuid-1dcad1abb2390937.rmeta --force-warn=unused_crate_dependencies`
+     Running `/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc --crate-name shared_kernel --edition=2024 crates/shared-kernel/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 '--warn=clippy::pedantic' '--deny=clippy::unwrap_used' --warn=unused_crate_dependencies --forbid=unsafe_code '--deny=clippy::todo' '--deny=clippy::panic' '--warn=clippy::missing_errors_doc' --warn=missing_docs '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::await_holding_lock' --test --cfg 'feature="default"' --cfg 'feature="serde"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "serde", "sqlx"))' -C metadata=88292f9462accab1 -C extra-filename=-2c6a1df366c028b6 --out-dir /tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/shared-kernel/2c6a1df366c028b6/out -C incremental=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/incremental -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/bit-set/11ad962c56203120/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/bit-vec/33999ec29c4f3635/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/bitflags/9fb96b359d15815d/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/cfg-if/b7340caefaa515bf/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/chacha20/509a2205926fc1f8/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/core_detect/e24a140286e2f4e8/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/cpufeatures/109c7e21ff52ee1d/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/deranged/8bede0c538f8fc85/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/fastrand/84376b04927b398b/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/fnv/38b01ba095f2bcb8/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/getrandom/681f6a92c4be002a/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/itoa/d94c6f6a50ab65b9/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/libc/5173b18be4158b34/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/linux-raw-sys/036aac98ca5df03a/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/memchr/643a835571c79686/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/num-conv/33027cdf922e8d7e/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/num-traits/36dda7faaef3b447/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/once_cell/ebcbc72b90b5d4ec/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/powerfmt/65ad94f60c57392a/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/quick-error/9447858a2384b450/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/rand/3c18d053bfa1fd8a/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/rand_core/67dbcb59f8baa104/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/rand_xorshift/d10421b3e0331e2f/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/regex-syntax/a3c0800831ce59eb/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/rustix/44f1969ffbd06143/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/rusty-fork/11fae9177708b97c/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/serde_core/a06c2f8aa77c232b/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/serde_derive/bc37ec79dd98fc08/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/tempfile/e2742954797e9560/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/thiserror-impl/ac952acd9dcfb98b/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/time-core/046dde4ea835a37f/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/time-macros/d56b468ea65bfa47/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/unarray/9b7fb317ca77e1e7/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/wait-timeout/55985a1ab48dc47e/out -L dependency=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/zmij/032728c4c52d8a52/out --extern base64=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/base64/d904d287250395e2/out/libbase64-d904d287250395e2.rlib --extern proptest=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/proptest/18c2f97dd48273ad/out/libproptest-18c2f97dd48273ad.rlib --extern serde=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/serde/690f9423d6700725/out/libserde-690f9423d6700725.rlib --extern serde_json=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/serde_json/7e008a5e61f2bb1f/out/libserde_json-7e008a5e61f2bb1f.rlib --extern thiserror=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/thiserror/54b4f819f8dfcd0e/out/libthiserror-54b4f819f8dfcd0e.rlib --extern time=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/time/06ff7afe4b4dabb9/out/libtime-06ff7afe4b4dabb9.rlib --extern uuid=/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/uuid/1dcad1abb2390937/out/libuuid-1dcad1abb2390937.rlib --force-warn=unused_crate_dependencies`
+warning: unused variable: `rate`
+   --> crates/shared-kernel/src/money.rs:143:30
+    |
+143 |     pub fn percent_off(self, rate: BasisPoints) -> Self {
+    |                              ^^^^ help: if this is intentional, prefix it with an underscore: `_rate`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `shared-kernel` (lib) generated 1 warning (run `cargo fix --lib -p shared-kernel` to apply 1 suggestion)
+warning: `shared-kernel` (lib test) generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.05s
+  Executable `/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/shared-kernel/2c6a1df366c028b6/out/shared_kernel-2c6a1df366c028b6`
+
+*** result: Success
+
+*** /root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo test --verbose --package=shared-kernel@0.0.0
+    Blocking waiting for file lock on package cache
+       Fresh rand_core v0.10.1
+       Fresh libc v0.2.191
+       Fresh unicode-ident v1.0.27
+       Fresh cfg-if v1.0.5
+       Fresh proc-macro2 v1.0.107
+       Fresh quote v1.0.47
+       Fresh getrandom v0.4.4
+       Fresh syn v3.0.10
+       Fresh serde_core v1.0.230
+       Fresh bitflags v2.13.2
+       Fresh linux-raw-sys v0.12.1
+       Fresh autocfg v1.5.2
+       Fresh rustix v1.1.6
+       Fresh once_cell v1.21.4
+       Fresh time-core v0.1.9
+       Fresh num-conv v0.2.2
+       Fresh fastrand v2.5.0
+       Fresh tempfile v3.27.0
+       Fresh time-macros v0.2.32
+       Fresh cpufeatures v0.3.2
+       Fresh deranged v0.5.9
+       Fresh thiserror-impl v2.0.21
+       Fresh serde_derive v1.0.230
+       Fresh wait-timeout v0.2.1
+       Fresh powerfmt v0.2.1
+       Fresh bit-vec v0.10.2
+       Fresh quick-error v1.2.3
+       Fresh fnv v1.0.7
+       Fresh rusty-fork v0.3.1
+       Fresh bit-set v0.11.1
+       Fresh time v0.3.55
+       Fresh serde v1.0.230
+       Fresh thiserror v2.0.21
+       Fresh chacha20 v0.10.2
+       Fresh num-traits v0.2.19
+       Fresh zmij v1.0.23
+       Fresh uuid v1.29.3
+       Fresh rand v0.10.5
+       Fresh rand_xorshift v0.5.0
+       Fresh regex-syntax v0.8.12
+       Fresh base64 v0.22.1
+       Fresh memchr v2.8.4
+       Fresh core_detect v1.0.0
+       Fresh itoa v1.0.19
+       Fresh unarray v0.1.4
+       Fresh proptest v1.12.0
+       Fresh serde_json v1.0.157
+warning: unused variable: `rate`
+   --> crates/shared-kernel/src/money.rs:143:30
+    |
+143 |     pub fn percent_off(self, rate: BasisPoints) -> Self {
+    |                              ^^^^ help: if this is intentional, prefix it with an underscore: `_rate`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `shared-kernel` (lib) generated 1 warning (run `cargo fix --lib -p shared-kernel` to apply 1 suggestion)
+       Fresh shared-kernel v0.0.0 (/tmp/cargo-mutants-backend-F7WjMi.tmp/crates/shared-kernel)
+warning: `shared-kernel` (lib test) generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running `/tmp/cargo-mutants-backend-F7WjMi.tmp/target/debug/build/shared-kernel/2c6a1df366c028b6/out/shared_kernel-2c6a1df366c028b6`
+
+running 74 tests
+test address::tests::all_errors_are_reported_together ... ok
+test address::tests::input_deserializes_with_optional_notes ... ok
+test address::tests::debug_masks_phone ... ok
+test address::tests::json_roundtrip_and_validation_on_read ... ok
+test address::tests::notes_are_kept_when_present ... ok
+test address::tests::length_limits_are_enforced_at_the_boundary ... ok
+test address::tests::phone_length_boundaries ... ok
+test address::tests::phone_prefixes_normalize_equally ... ok
+test address::tests::phone_rejects_bad_formats ... ok
+test address::tests::postal_code_must_be_five_digits ... ok
+test address::tests::region_key_ignores_case_and_spacing ... ok
+test address::tests::valid_address_is_normalized ... ok
+test clock::tests::advance_out_of_range_keeps_time ... ok
+test clock::tests::clones_share_time ... ok
+test clock::tests::jakarta_is_utc_plus_seven ... ok
+test clock::tests::manual_clock_is_frozen_until_changed ... ok
+test clock::tests::p12_advance_adds_exactly ... ok
+test clock::tests::system_clock_moves_forward_from_a_known_past_date ... ok
+test error::tests::display_lists_fields_without_values ... ok
+test error::tests::display_without_fields_is_only_code ... ok
+test error::tests::one_field_may_have_several_errors ... ok
+test error::tests::validation_error_is_validation_kind ... ok
+test ids::tests::display_is_lowercase_hyphenated ... ok
+test ids::tests::error_contract ... ok
+test ids::tests::every_aggregate_has_an_id_type ... ok
+test ids::tests::from_str_and_uuid_conversions ... ok
+test ids::tests::json_is_quoted_string_and_rejects_bad_input ... ok
+test ids::tests::new_is_uuid_v7 ... ok
+test ids::tests::p6_roundtrip ... ok
+test ids::tests::p7_ids_sort_by_creation_order ... ok
+test ids::tests::parse_never_panics ... ok
+test ids::tests::parse_rejects_garbage_and_other_formats ... ok
+test money::tests::accepts_zero_and_max ... ok
+test money::tests::add_overflow_at_boundary ... ok
+test money::tests::basis_points_range ... ok
+test money::tests::debug_shows_value ... ok
+test money::tests::display_indonesian_format ... ok
+test money::tests::error_codes_are_stable ... ok
+test money::tests::json_is_plain_integer ... ok
+test money::tests::json_rejects_negative_and_fraction ... ok
+test money::tests::mul_qty_boundary ... ok
+test money::tests::p1_checked_add_matches_i128 ... ok
+test address::tests::p8_phone_normalization_is_idempotent ... ok
+test money::tests::p2_sub_never_negative ... ok
+test money::tests::p4_percent_off_bounds_and_monotonic ... FAILED
+test money::tests::p3_add_commutative_associative_sum ... ok
+test money::tests::p5_mul_qty_matches_i128 ... ok
+test money::tests::percent_off_rounds_down ... FAILED
+test money::tests::rejects_negative ... ok
+test money::tests::p6_json_roundtrip ... ok
+test money::tests::sub_and_saturating_sub_at_boundary ... ok
+test pagination::tests::accepts_maximum_length_cursor ... ok
+test pagination::tests::after_cursor_is_decoded ... ok
+test money::tests::sum_of_items ... ok
+test pagination::tests::bad_after_is_invalid_cursor ... ok
+test pagination::tests::cursor_with_pipe_in_sort_key_roundtrips ... ok
+test pagination::tests::error_contract ... ok
+test pagination::tests::defaults_and_bounds ... ok
+test pagination::tests::p11_decode_never_panics ... ok
+test pagination::tests::limit_is_valid_iff_in_range ... ok
+test pagination::tests::p11_decode_never_panics_on_valid_base64 ... ok
+test pagination::tests::page_serializes_with_snake_case ... ok
+test pagination::tests::rejects_malformed_cursors ... ok
+test text::tests::boundary_is_inclusive ... ok
+test text::tests::collapse_spaces_works ... ok
+test text::tests::counts_characters_not_bytes ... ok
+test text::tests::display_and_as_ref ... ok
+test text::tests::error_contract ... ok
+test address::tests::p9_region_key_stable ... ok
+test text::tests::rejects_empty_and_blank ... ok
+test text::tests::trims_and_keeps_text ... ok
+test text::tests::never_panics_and_respects_limit ... ok
+test pagination::tests::p11_roundtrip ... ok
+test address::tests::p10_arbitrary_input_never_panics_and_valid_results_obey_rules ... ok
+
+failures:
+
+---- money::tests::p4_percent_off_bounds_and_monotonic stdout ----
+
+thread 'money::tests::p4_percent_off_bounds_and_monotonic' (17890) panicked at crates/shared-kernel/src/money.rs:337:5:
+Test failed: assertion failed: `(left == right)` 
+  left: `Rupiah(0)`,
+ right: `Rupiah(1)` at crates/shared-kernel/src/money.rs:395.
+minimal failing input: a = Rupiah(1), bp1 = 0, bp2 = 0
+	successes: 0
+	local rejects: 0
+	global rejects: 0
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- money::tests::percent_off_rounds_down stdout ----
+
+thread 'money::tests::percent_off_rounds_down' (17919) panicked at crates/shared-kernel/src/money.rs:277:9:
+assertion `left == right` failed
+  left: Rupiah(0)
+ right: Rupiah(99)
+
+
+failures:
+    money::tests::p4_percent_off_bounds_and_monotonic
+    money::tests::percent_off_rounds_down
+
+test result: FAILED. 72 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+
+error: test failed, to rerun pass `-p shared-kernel --lib`
+
+*** result: Failure(101)

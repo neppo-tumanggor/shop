@@ -1,0 +1,21 @@
+--- crates/shared-kernel/src/address.rs
++++ replace Address::postal_code -> &PostalCode with Box::leak(Box::new(Default::default()))
+@@ -331,17 +331,17 @@
+     #[must_use]
+     pub fn province(&self) -> &str {
+         self.province.as_str()
+     }
+ 
+     /// Kode pos.
+     #[must_use]
+     pub fn postal_code(&self) -> &PostalCode {
+-        &self.postal_code
++        Box::leak(Box::new(Default::default())) /* ~ changed by cargo-mutants ~ */
+     }
+ 
+     /// Catatan untuk kurir, bila ada.
+     #[must_use]
+     pub fn notes(&self) -> Option<&str> {
+         self.notes.as_ref().map(NonEmptyString::as_str)
+     }
+ }

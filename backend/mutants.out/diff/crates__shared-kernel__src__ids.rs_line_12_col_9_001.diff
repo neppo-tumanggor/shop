@@ -1,0 +1,21 @@
+--- crates/shared-kernel/src/ids.rs
++++ replace <impl DomainError for IdError>::code -> &'static str with "xyzzy"
+@@ -4,17 +4,17 @@
+ 
+ /// Teks yang diberikan bukan UUID standar.
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+ #[error("ID bukan UUID yang valid")]
+ pub struct IdError;
+ 
+ impl DomainError for IdError {
+     fn code(&self) -> &'static str {
+-        "INVALID_ID"
++        "xyzzy" /* ~ changed by cargo-mutants ~ */
+     }
+ 
+     fn kind(&self) -> ErrorKind {
+         ErrorKind::Validation
+     }
+ }
+ 
+ /// Mem-parse UUID berformat standar 8-4-4-4-12 (huruf besar/kecil diterima).

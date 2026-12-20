@@ -1,0 +1,21 @@
+--- crates/shared-kernel/src/money.rs
++++ replace <impl fmt::Debug for Rupiah>::fmt -> fmt::Result with Ok(Default::default())
+@@ -166,17 +166,17 @@
+ impl From<Rupiah> for i64 {
+     fn from(value: Rupiah) -> Self {
+         value.0
+     }
+ }
+ 
+ impl fmt::Debug for Rupiah {
+     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+-        write!(f, "Rupiah({})", self.0)
++        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */
+     }
+ }
+ 
+ impl fmt::Display for Rupiah {
+     /// Format Indonesia dengan titik pemisah ribuan: `Rp 1.250.000`.
+     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+         let digits = self.0.to_string();
+         let mut grouped = String::with_capacity(digits.len() + digits.len() / 3);

@@ -1,0 +1,21 @@
+--- crates/shared-kernel/src/address.rs
++++ replace - with / in <impl fmt::Debug for Phone>::fmt
+@@ -68,17 +68,17 @@
+     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+         f.write_str(&self.0)
+     }
+ }
+ 
+ impl fmt::Debug for Phone {
+     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+         // Nomor sudah dipastikan ASCII, jadi pemotongan per byte aman.
+-        let tail = &self.0[self.0.len() - 4..];
++        let tail = &self.0[self.0.len() / /* ~ changed by cargo-mutants ~ */ 4..];
+         write!(f, "Phone(+62****{tail})")
+     }
+ }
+ 
+ /// Kode pos Indonesia: tepat 5 digit.
+ #[derive(Debug, Clone, PartialEq, Eq, Hash)]
+ #[cfg_attr(feature = "serde", derive(serde::Serialize), serde(transparent))]
+ pub struct PostalCode(String);

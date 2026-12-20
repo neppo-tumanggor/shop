@@ -1,0 +1,21 @@
+--- crates/shared-kernel/src/money.rs
++++ replace sqlx_support::<impl Type<Postgres> for Rupiah>::type_info -> PgTypeInfo with Default::default()
+@@ -195,17 +195,17 @@
+     use super::Rupiah;
+     use sqlx::encode::IsNull;
+     use sqlx::error::BoxDynError;
+     use sqlx::postgres::{PgArgumentBuffer, PgTypeInfo, PgValueRef};
+     use sqlx::{Decode, Encode, Postgres, Type};
+ 
+     impl Type<Postgres> for Rupiah {
+         fn type_info() -> PgTypeInfo {
+-            <i64 as Type<Postgres>>::type_info()
++            Default::default() /* ~ changed by cargo-mutants ~ */
+         }
+ 
+         fn compatible(ty: &PgTypeInfo) -> bool {
+             <i64 as Type<Postgres>>::compatible(ty)
+         }
+     }
+ 
+     impl Encode<'_, Postgres> for Rupiah {

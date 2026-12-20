@@ -1,0 +1,24 @@
+--- crates/shared-kernel/src/money.rs
++++ replace Rupiah::checked_mul_qty -> Result<Self, MoneyError> with Ok(Default::default())
+@@ -125,20 +125,17 @@
+         Self(self.0.saturating_sub(other.0).max(0))
+     }
+ 
+     /// Perkalian dengan jumlah barang.
+     ///
+     /// # Errors
+     /// [`MoneyError::Overflow`] bila hasil melewati `i64::MAX`.
+     pub fn checked_mul_qty(self, qty: u32) -> Result<Self, MoneyError> {
+-        self.0
+-            .checked_mul(i64::from(qty))
+-            .map(Self)
+-            .ok_or(MoneyError::Overflow)
++        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */
+     }
+ 
+     /// Besar diskon persen, dibulatkan ke bawah: `floor(nilai * rate / 10_000)`.
+     ///
+     /// Hasilnya tidak pernah melebihi nilai asal.
+     #[must_use]
+     pub fn percent_off(self, rate: BasisPoints) -> Self {
+         let product = i128::from(self.0) * i128::from(rate.0);

@@ -1,0 +1,21 @@
+--- crates/shared-kernel/src/address.rs
++++ delete ! in Phone::parse
+@@ -32,17 +32,17 @@
+     /// Spasi, `-`, dan `.` dihapus; awalan `08`, `62`, atau `+62` diubah menjadi `+62…`.
+     ///
+     /// # Errors
+     /// [`ValidationError`] (`ADDRESS_INVALID`, kolom `phone`) bila kosong, berawalan lain,
+     /// memuat bukan digit, atau tidak 10–15 digit.
+     pub fn parse(raw: &str) -> Result<Self, ValidationError> {
+         let compact: String = raw
+             .chars()
+-            .filter(|ch| !matches!(ch, ' ' | '-' | '.'))
++            .filter(|ch|  /* ~ changed by cargo-mutants ~ */matches!(ch, ' ' | '-' | '.'))
+             .collect();
+         if compact.is_empty() {
+             return Err(invalid("phone", REQUIRED));
+         }
+         let digits = if let Some(rest) = compact.strip_prefix("+62") {
+             format!("62{rest}")
+         } else if let Some(rest) = compact.strip_prefix("62") {
+             format!("62{rest}")

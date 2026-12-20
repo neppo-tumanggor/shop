@@ -1,0 +1,7 @@
+crates/shared-kernel/src/address.rs:166:9: replace <impl fmt::Debug for AddressInput>::fmt -> fmt::Result with Ok(Default::default())
+crates/shared-kernel/src/address.rs:352:9: replace <impl fmt::Debug for Address>::fmt -> fmt::Result with Ok(Default::default())
+crates/shared-kernel/src/money.rs:203:13: replace sqlx_support::<impl Type<Postgres> for Rupiah>::type_info -> PgTypeInfo with Default::default()
+crates/shared-kernel/src/money.rs:207:13: replace sqlx_support::<impl Type<Postgres> for Rupiah>::compatible -> bool with true
+crates/shared-kernel/src/money.rs:207:13: replace sqlx_support::<impl Type<Postgres> for Rupiah>::compatible -> bool with false
+crates/shared-kernel/src/money.rs:213:13: replace sqlx_support::<impl Encode<'_, Postgres> for Rupiah>::encode_by_ref -> Result<IsNull, BoxDynError> with Ok(Default::default())
+crates/shared-kernel/src/money.rs:219:13: replace sqlx_support::<impl Decode<'_, Postgres> for Rupiah>::decode -> Result<Self, BoxDynError> with Ok(Default::default())

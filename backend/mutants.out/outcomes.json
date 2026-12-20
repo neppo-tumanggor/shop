@@ -1,0 +1,5954 @@
+{
+  "outcomes": [
+    {
+      "scenario": "Baseline",
+      "summary": "Success",
+      "log_path": "log/baseline.log",
+      "diff_path": null,
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 10.400026115,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.008140521,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:19:5: replace invalid -> ValidationError with Default::default()",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "invalid",
+            "return_type": "-> ValidationError",
+            "span": {
+              "start": {
+                "line": 18,
+                "column": 1
+              },
+              "end": {
+                "line": 20,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 19,
+              "column": 5
+            },
+            "end": {
+              "line": 19,
+              "column": 76
+            }
+          },
+          "replacement": "Default::default()",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "Unviable",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_19_col_5.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_19_col_5.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.662515602,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:54:12: delete ! in Phone::parse",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Phone::parse",
+            "return_type": "-> Result<Self, ValidationError>",
+            "span": {
+              "start": {
+                "line": 30,
+                "column": 5
+              },
+              "end": {
+                "line": 58,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 54,
+              "column": 12
+            },
+            "end": {
+              "line": 54,
+              "column": 13
+            }
+          },
+          "replacement": "",
+          "genre": "UnaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_54_col_12.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_54_col_12.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.418358328,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.713814849,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:54:61: delete ! in Phone::parse",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Phone::parse",
+            "return_type": "-> Result<Self, ValidationError>",
+            "span": {
+              "start": {
+                "line": 30,
+                "column": 5
+              },
+              "end": {
+                "line": 58,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 54,
+              "column": 61
+            },
+            "end": {
+              "line": 54,
+              "column": 62
+            }
+          },
+          "replacement": "",
+          "genre": "UnaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_54_col_61.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_54_col_61.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.6570229410000001,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.4138493859999999,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:63:9: replace Phone::as_str -> &str with \"\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Phone::as_str",
+            "return_type": "-> &str",
+            "span": {
+              "start": {
+                "line": 60,
+                "column": 5
+              },
+              "end": {
+                "line": 64,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 63,
+              "column": 9
+            },
+            "end": {
+              "line": 63,
+              "column": 16
+            }
+          },
+          "replacement": "\"\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_63_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_63_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.343922997,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.615205907,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:63:9: replace Phone::as_str -> &str with \"xyzzy\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Phone::as_str",
+            "return_type": "-> &str",
+            "span": {
+              "start": {
+                "line": 60,
+                "column": 5
+              },
+              "end": {
+                "line": 64,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 63,
+              "column": 9
+            },
+            "end": {
+              "line": 63,
+              "column": 16
+            }
+          },
+          "replacement": "\"xyzzy\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_63_col_9_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_63_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.8636134100000001,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.470907148,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:69:9: replace <impl fmt::Display for Phone>::fmt -> fmt::Result with Ok(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "<impl fmt::Display for Phone>::fmt",
+            "return_type": "-> fmt::Result",
+            "span": {
+              "start": {
+                "line": 68,
+                "column": 5
+              },
+              "end": {
+                "line": 70,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 69,
+              "column": 9
+            },
+            "end": {
+              "line": 69,
+              "column": 29
+            }
+          },
+          "replacement": "Ok(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_69_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_69_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.86105675,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.461714164,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:76:9: replace <impl fmt::Debug for Phone>::fmt -> fmt::Result with Ok(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "<impl fmt::Debug for Phone>::fmt",
+            "return_type": "-> fmt::Result",
+            "span": {
+              "start": {
+                "line": 74,
+                "column": 5
+              },
+              "end": {
+                "line": 78,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 76,
+              "column": 9
+            },
+            "end": {
+              "line": 77,
+              "column": 42
+            }
+          },
+          "replacement": "Ok(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_76_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_76_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.256640458,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.859988037,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:40:26: delete ! in Phone::parse",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Phone::parse",
+            "return_type": "-> Result<Self, ValidationError>",
+            "span": {
+              "start": {
+                "line": 30,
+                "column": 5
+              },
+              "end": {
+                "line": 58,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 40,
+              "column": 26
+            },
+            "end": {
+              "line": 40,
+              "column": 27
+            }
+          },
+          "replacement": "",
+          "genre": "UnaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_40_col_26.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_40_col_26.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 22.178051689,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.406566577,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:38:9: replace Phone::parse -> Result<Self, ValidationError> with Ok(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Phone::parse",
+            "return_type": "-> Result<Self, ValidationError>",
+            "span": {
+              "start": {
+                "line": 30,
+                "column": 5
+              },
+              "end": {
+                "line": 58,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 38,
+              "column": 9
+            },
+            "end": {
+              "line": 57,
+              "column": 39
+            }
+          },
+          "replacement": "Ok(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "Unviable",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_38_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_38_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 23.692245361,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:76:41: replace - with + in <impl fmt::Debug for Phone>::fmt",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "<impl fmt::Debug for Phone>::fmt",
+            "return_type": "-> fmt::Result",
+            "span": {
+              "start": {
+                "line": 74,
+                "column": 5
+              },
+              "end": {
+                "line": 78,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 76,
+              "column": 41
+            },
+            "end": {
+              "line": 76,
+              "column": 42
+            }
+          },
+          "replacement": "+",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_76_col_41.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_76_col_41.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.2632596280000001,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.958504319,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:76:41: replace - with / in <impl fmt::Debug for Phone>::fmt",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "<impl fmt::Debug for Phone>::fmt",
+            "return_type": "-> fmt::Result",
+            "span": {
+              "start": {
+                "line": 74,
+                "column": 5
+              },
+              "end": {
+                "line": 78,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 76,
+              "column": 41
+            },
+            "end": {
+              "line": 76,
+              "column": 42
+            }
+          },
+          "replacement": "/",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_76_col_41_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_76_col_41_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.909840833,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.906326364,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:96:28: replace || with && in PostalCode::parse",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "PostalCode::parse",
+            "return_type": "-> Result<Self, ValidationError>",
+            "span": {
+              "start": {
+                "line": 87,
+                "column": 5
+              },
+              "end": {
+                "line": 100,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 96,
+              "column": 28
+            },
+            "end": {
+              "line": 96,
+              "column": 30
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_96_col_28.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_96_col_28.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.818568552,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.177944948,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:96:23: replace != with == in PostalCode::parse",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "PostalCode::parse",
+            "return_type": "-> Result<Self, ValidationError>",
+            "span": {
+              "start": {
+                "line": 87,
+                "column": 5
+              },
+              "end": {
+                "line": 100,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 96,
+              "column": 23
+            },
+            "end": {
+              "line": 96,
+              "column": 25
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_96_col_23.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_96_col_23.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.263175119,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.005929435,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:92:9: replace PostalCode::parse -> Result<Self, ValidationError> with Ok(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "PostalCode::parse",
+            "return_type": "-> Result<Self, ValidationError>",
+            "span": {
+              "start": {
+                "line": 87,
+                "column": 5
+              },
+              "end": {
+                "line": 100,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 92,
+              "column": 9
+            },
+            "end": {
+              "line": 99,
+              "column": 34
+            }
+          },
+          "replacement": "Ok(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "Unviable",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_92_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_92_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 4.626816875,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:96:31: delete ! in PostalCode::parse",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "PostalCode::parse",
+            "return_type": "-> Result<Self, ValidationError>",
+            "span": {
+              "start": {
+                "line": 87,
+                "column": 5
+              },
+              "end": {
+                "line": 100,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 96,
+              "column": 31
+            },
+            "end": {
+              "line": 96,
+              "column": 32
+            }
+          },
+          "replacement": "",
+          "genre": "UnaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_96_col_31.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_96_col_31.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.070804907,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.5153559049999998,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:105:9: replace PostalCode::as_str -> &str with \"\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "PostalCode::as_str",
+            "return_type": "-> &str",
+            "span": {
+              "start": {
+                "line": 102,
+                "column": 5
+              },
+              "end": {
+                "line": 106,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 105,
+              "column": 9
+            },
+            "end": {
+              "line": 105,
+              "column": 16
+            }
+          },
+          "replacement": "\"\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_105_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_105_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.061259721,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.262495308,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:54:58: replace || with && in Phone::parse",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Phone::parse",
+            "return_type": "-> Result<Self, ValidationError>",
+            "span": {
+              "start": {
+                "line": 30,
+                "column": 5
+              },
+              "end": {
+                "line": 58,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 54,
+              "column": 58
+            },
+            "end": {
+              "line": 54,
+              "column": 60
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_54_col_58.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_54_col_58.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 29.828412398,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.319281593,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:131:9: replace RegionKey::province -> &str with \"\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "RegionKey::province",
+            "return_type": "-> &str",
+            "span": {
+              "start": {
+                "line": 128,
+                "column": 5
+              },
+              "end": {
+                "line": 132,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 131,
+              "column": 9
+            },
+            "end": {
+              "line": 131,
+              "column": 23
+            }
+          },
+          "replacement": "\"\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_131_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_131_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.004600308,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.210149298,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:131:9: replace RegionKey::province -> &str with \"xyzzy\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "RegionKey::province",
+            "return_type": "-> &str",
+            "span": {
+              "start": {
+                "line": 128,
+                "column": 5
+              },
+              "end": {
+                "line": 132,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 131,
+              "column": 9
+            },
+            "end": {
+              "line": 131,
+              "column": 23
+            }
+          },
+          "replacement": "\"xyzzy\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_131_col_9_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_131_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.059934177,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.157614635,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:105:9: replace PostalCode::as_str -> &str with \"xyzzy\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "PostalCode::as_str",
+            "return_type": "-> &str",
+            "span": {
+              "start": {
+                "line": 102,
+                "column": 5
+              },
+              "end": {
+                "line": 106,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 105,
+              "column": 9
+            },
+            "end": {
+              "line": 105,
+              "column": 16
+            }
+          },
+          "replacement": "\"xyzzy\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_105_col_9_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_105_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 3.829270845,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.5775026460000001,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:137:9: replace RegionKey::city -> &str with \"xyzzy\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "RegionKey::city",
+            "return_type": "-> &str",
+            "span": {
+              "start": {
+                "line": 134,
+                "column": 5
+              },
+              "end": {
+                "line": 138,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 137,
+              "column": 9
+            },
+            "end": {
+              "line": 137,
+              "column": 19
+            }
+          },
+          "replacement": "\"xyzzy\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_137_col_9_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_137_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.871483055,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.2658928280000001,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:137:9: replace RegionKey::city -> &str with \"\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "RegionKey::city",
+            "return_type": "-> &str",
+            "span": {
+              "start": {
+                "line": 134,
+                "column": 5
+              },
+              "end": {
+                "line": 138,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 137,
+              "column": 9
+            },
+            "end": {
+              "line": 137,
+              "column": 19
+            }
+          },
+          "replacement": "\"\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_137_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_137_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.111683005,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.5722987910000001,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:211:5: replace text_field -> Option<NonEmptyString> with Some(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "text_field",
+            "return_type": "-> Option<NonEmptyString>",
+            "span": {
+              "start": {
+                "line": 204,
+                "column": 1
+              },
+              "end": {
+                "line": 222,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 211,
+              "column": 5
+            },
+            "end": {
+              "line": 221,
+              "column": 6
+            }
+          },
+          "replacement": "Some(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "Unviable",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_211_col_5_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_211_col_5_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.652222528,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:226:5: replace collect -> Option<T> with Some(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "collect",
+            "return_type": "-> Option<T>",
+            "span": {
+              "start": {
+                "line": 224,
+                "column": 1
+              },
+              "end": {
+                "line": 233,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 226,
+              "column": 5
+            },
+            "end": {
+              "line": 232,
+              "column": 6
+            }
+          },
+          "replacement": "Some(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "Unviable",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_226_col_5_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_226_col_5_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.409617037,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:166:9: replace <impl fmt::Debug for AddressInput>::fmt -> fmt::Result with Ok(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "<impl fmt::Debug for AddressInput>::fmt",
+            "return_type": "-> fmt::Result",
+            "span": {
+              "start": {
+                "line": 165,
+                "column": 5
+              },
+              "end": {
+                "line": 167,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 166,
+              "column": 9
+            },
+            "end": {
+              "line": 166,
+              "column": 63
+            }
+          },
+          "replacement": "Ok(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_166_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_166_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.21377214,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.607559659,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:243:9: replace <impl TryFrom<AddressInput> for Address>::try_from -> Result<Self, Self::Error> with Ok(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "<impl TryFrom<AddressInput> for Address>::try_from",
+            "return_type": "-> Result<Self, Self::Error>",
+            "span": {
+              "start": {
+                "line": 238,
+                "column": 5
+              },
+              "end": {
+                "line": 290,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 243,
+              "column": 9
+            },
+            "end": {
+              "line": 289,
+              "column": 10
+            }
+          },
+          "replacement": "Ok(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "Unviable",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_243_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_243_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.556395603,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:211:5: replace text_field -> Option<NonEmptyString> with None",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "text_field",
+            "return_type": "-> Option<NonEmptyString>",
+            "span": {
+              "start": {
+                "line": 204,
+                "column": 1
+              },
+              "end": {
+                "line": 222,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 211,
+              "column": 5
+            },
+            "end": {
+              "line": 221,
+              "column": 6
+            }
+          },
+          "replacement": "None",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_211_col_5.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_211_col_5.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.905097391,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.011631429,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:226:5: replace collect -> Option<T> with None",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "collect",
+            "return_type": "-> Option<T>",
+            "span": {
+              "start": {
+                "line": 224,
+                "column": 1
+              },
+              "end": {
+                "line": 233,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 226,
+              "column": 5
+            },
+            "end": {
+              "line": 232,
+              "column": 6
+            }
+          },
+          "replacement": "None",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_226_col_5.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_226_col_5.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.172867296,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.165786175,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:257:27: replace match guard !text.is_empty() with true in <impl TryFrom<AddressInput> for Address>::try_from",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "<impl TryFrom<AddressInput> for Address>::try_from",
+            "return_type": "-> Result<Self, Self::Error>",
+            "span": {
+              "start": {
+                "line": 238,
+                "column": 5
+              },
+              "end": {
+                "line": 290,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 257,
+              "column": 27
+            },
+            "end": {
+              "line": 257,
+              "column": 43
+            }
+          },
+          "replacement": "true",
+          "genre": "MatchArmGuard"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_257_col_27.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_257_col_27.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.154851351,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.262193427,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:257:27: replace match guard !text.is_empty() with false in <impl TryFrom<AddressInput> for Address>::try_from",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "<impl TryFrom<AddressInput> for Address>::try_from",
+            "return_type": "-> Result<Self, Self::Error>",
+            "span": {
+              "start": {
+                "line": 238,
+                "column": 5
+              },
+              "end": {
+                "line": 290,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 257,
+              "column": 27
+            },
+            "end": {
+              "line": 257,
+              "column": 43
+            }
+          },
+          "replacement": "false",
+          "genre": "MatchArmGuard"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_257_col_27_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_257_col_27_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.806847049,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.370507347,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:257:27: delete ! in <impl TryFrom<AddressInput> for Address>::try_from",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "<impl TryFrom<AddressInput> for Address>::try_from",
+            "return_type": "-> Result<Self, Self::Error>",
+            "span": {
+              "start": {
+                "line": 238,
+                "column": 5
+              },
+              "end": {
+                "line": 290,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 257,
+              "column": 27
+            },
+            "end": {
+              "line": 257,
+              "column": 28
+            }
+          },
+          "replacement": "",
+          "genre": "UnaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_257_col_27_002.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_257_col_27_002.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.014304217,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.275132526,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:297:9: replace Address::region_key -> RegionKey with Default::default()",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Address::region_key",
+            "return_type": "-> RegionKey",
+            "span": {
+              "start": {
+                "line": 294,
+                "column": 5
+              },
+              "end": {
+                "line": 298,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 297,
+              "column": 9
+            },
+            "end": {
+              "line": 297,
+              "column": 67
+            }
+          },
+          "replacement": "Default::default()",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "Unviable",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_297_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_297_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.511665681,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:278:18: replace match guard errors.is_empty() with true in <impl TryFrom<AddressInput> for Address>::try_from",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "<impl TryFrom<AddressInput> for Address>::try_from",
+            "return_type": "-> Result<Self, Self::Error>",
+            "span": {
+              "start": {
+                "line": 238,
+                "column": 5
+              },
+              "end": {
+                "line": 290,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 278,
+              "column": 18
+            },
+            "end": {
+              "line": 278,
+              "column": 35
+            }
+          },
+          "replacement": "true",
+          "genre": "MatchArmGuard"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_278_col_18.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_278_col_18.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.46417157,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.164339174,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:309:9: replace Address::phone -> &Phone with Box::leak(Box::new(Default::default()))",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Address::phone",
+            "return_type": "-> &Phone",
+            "span": {
+              "start": {
+                "line": 306,
+                "column": 5
+              },
+              "end": {
+                "line": 310,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 309,
+              "column": 9
+            },
+            "end": {
+              "line": 309,
+              "column": 20
+            }
+          },
+          "replacement": "Box::leak(Box::new(Default::default()))",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "Unviable",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_309_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_309_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.7090784,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:278:18: replace match guard errors.is_empty() with false in <impl TryFrom<AddressInput> for Address>::try_from",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "<impl TryFrom<AddressInput> for Address>::try_from",
+            "return_type": "-> Result<Self, Self::Error>",
+            "span": {
+              "start": {
+                "line": 238,
+                "column": 5
+              },
+              "end": {
+                "line": 290,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 278,
+              "column": 18
+            },
+            "end": {
+              "line": 278,
+              "column": 35
+            }
+          },
+          "replacement": "false",
+          "genre": "MatchArmGuard"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_278_col_18_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_278_col_18_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.013216068,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.206690391,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:303:9: replace Address::recipient_name -> &str with \"xyzzy\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Address::recipient_name",
+            "return_type": "-> &str",
+            "span": {
+              "start": {
+                "line": 300,
+                "column": 5
+              },
+              "end": {
+                "line": 304,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 303,
+              "column": 9
+            },
+            "end": {
+              "line": 303,
+              "column": 37
+            }
+          },
+          "replacement": "\"xyzzy\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_303_col_9_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_303_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.914057701,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.063216852,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:303:9: replace Address::recipient_name -> &str with \"\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Address::recipient_name",
+            "return_type": "-> &str",
+            "span": {
+              "start": {
+                "line": 300,
+                "column": 5
+              },
+              "end": {
+                "line": 304,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 303,
+              "column": 9
+            },
+            "end": {
+              "line": 303,
+              "column": 37
+            }
+          },
+          "replacement": "\"\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_303_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_303_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.963976827,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.166065828,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:315:9: replace Address::street -> &str with \"\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Address::street",
+            "return_type": "-> &str",
+            "span": {
+              "start": {
+                "line": 312,
+                "column": 5
+              },
+              "end": {
+                "line": 316,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 315,
+              "column": 9
+            },
+            "end": {
+              "line": 315,
+              "column": 29
+            }
+          },
+          "replacement": "\"\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_315_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_315_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.111854708,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.3717218629999999,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:315:9: replace Address::street -> &str with \"xyzzy\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Address::street",
+            "return_type": "-> &str",
+            "span": {
+              "start": {
+                "line": 312,
+                "column": 5
+              },
+              "end": {
+                "line": 316,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 315,
+              "column": 9
+            },
+            "end": {
+              "line": 315,
+              "column": 29
+            }
+          },
+          "replacement": "\"xyzzy\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_315_col_9_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_315_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.005746166,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.419432837,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:321:9: replace Address::district -> &str with \"xyzzy\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Address::district",
+            "return_type": "-> &str",
+            "span": {
+              "start": {
+                "line": 318,
+                "column": 5
+              },
+              "end": {
+                "line": 322,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 321,
+              "column": 9
+            },
+            "end": {
+              "line": 321,
+              "column": 31
+            }
+          },
+          "replacement": "\"xyzzy\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_321_col_9_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_321_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.957779642,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.306185377,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:321:9: replace Address::district -> &str with \"\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Address::district",
+            "return_type": "-> &str",
+            "span": {
+              "start": {
+                "line": 318,
+                "column": 5
+              },
+              "end": {
+                "line": 322,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 321,
+              "column": 9
+            },
+            "end": {
+              "line": 321,
+              "column": 31
+            }
+          },
+          "replacement": "\"\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_321_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_321_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.222250666,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.108932302,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:327:9: replace Address::city -> &str with \"\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Address::city",
+            "return_type": "-> &str",
+            "span": {
+              "start": {
+                "line": 324,
+                "column": 5
+              },
+              "end": {
+                "line": 328,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 327,
+              "column": 9
+            },
+            "end": {
+              "line": 327,
+              "column": 27
+            }
+          },
+          "replacement": "\"\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_327_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_327_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.756493024,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.212271771,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:339:9: replace Address::postal_code -> &PostalCode with Box::leak(Box::new(Default::default()))",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Address::postal_code",
+            "return_type": "-> &PostalCode",
+            "span": {
+              "start": {
+                "line": 336,
+                "column": 5
+              },
+              "end": {
+                "line": 340,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 339,
+              "column": 9
+            },
+            "end": {
+              "line": 339,
+              "column": 26
+            }
+          },
+          "replacement": "Box::leak(Box::new(Default::default()))",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "Unviable",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_339_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_339_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.353109481,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:327:9: replace Address::city -> &str with \"xyzzy\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Address::city",
+            "return_type": "-> &str",
+            "span": {
+              "start": {
+                "line": 324,
+                "column": 5
+              },
+              "end": {
+                "line": 328,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 327,
+              "column": 9
+            },
+            "end": {
+              "line": 327,
+              "column": 27
+            }
+          },
+          "replacement": "\"xyzzy\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_327_col_9_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_327_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.06388983,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.159863003,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:333:9: replace Address::province -> &str with \"xyzzy\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Address::province",
+            "return_type": "-> &str",
+            "span": {
+              "start": {
+                "line": 330,
+                "column": 5
+              },
+              "end": {
+                "line": 334,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 333,
+              "column": 9
+            },
+            "end": {
+              "line": 333,
+              "column": 31
+            }
+          },
+          "replacement": "\"xyzzy\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_333_col_9_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_333_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.918512214,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.0622303849999999,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:333:9: replace Address::province -> &str with \"\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Address::province",
+            "return_type": "-> &str",
+            "span": {
+              "start": {
+                "line": 330,
+                "column": 5
+              },
+              "end": {
+                "line": 334,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 333,
+              "column": 9
+            },
+            "end": {
+              "line": 333,
+              "column": 31
+            }
+          },
+          "replacement": "\"\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_333_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_333_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.965571864,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.115224633,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:345:9: replace Address::notes -> Option<&str> with Some(\"\")",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Address::notes",
+            "return_type": "-> Option<&str>",
+            "span": {
+              "start": {
+                "line": 342,
+                "column": 5
+              },
+              "end": {
+                "line": 346,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 345,
+              "column": 9
+            },
+            "end": {
+              "line": 345,
+              "column": 56
+            }
+          },
+          "replacement": "Some(\"\")",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_345_col_9_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_345_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.01002873,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.3042607990000001,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:345:9: replace Address::notes -> Option<&str> with Some(\"xyzzy\")",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Address::notes",
+            "return_type": "-> Option<&str>",
+            "span": {
+              "start": {
+                "line": 342,
+                "column": 5
+              },
+              "end": {
+                "line": 346,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 345,
+              "column": 9
+            },
+            "end": {
+              "line": 345,
+              "column": 56
+            }
+          },
+          "replacement": "Some(\"xyzzy\")",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_345_col_9_002.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_345_col_9_002.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.162415537,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.11465819,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:345:9: replace Address::notes -> Option<&str> with None",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "Address::notes",
+            "return_type": "-> Option<&str>",
+            "span": {
+              "start": {
+                "line": 342,
+                "column": 5
+              },
+              "end": {
+                "line": 346,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 345,
+              "column": 9
+            },
+            "end": {
+              "line": 345,
+              "column": 56
+            }
+          },
+          "replacement": "None",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_345_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_345_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.057895425,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.313572568,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/ids.rs:16:9: replace <impl DomainError for IdError>::kind -> ErrorKind with Default::default()",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/ids.rs",
+          "function": {
+            "function_name": "<impl DomainError for IdError>::kind",
+            "return_type": "-> ErrorKind",
+            "span": {
+              "start": {
+                "line": 15,
+                "column": 5
+              },
+              "end": {
+                "line": 17,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 16,
+              "column": 9
+            },
+            "end": {
+              "line": 16,
+              "column": 30
+            }
+          },
+          "replacement": "Default::default()",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "Unviable",
+      "log_path": "log/crates__shared-kernel__src__ids.rs_line_16_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__ids.rs_line_16_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.453403826,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/address.rs:352:9: replace <impl fmt::Debug for Address>::fmt -> fmt::Result with Ok(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/address.rs",
+          "function": {
+            "function_name": "<impl fmt::Debug for Address>::fmt",
+            "return_type": "-> fmt::Result",
+            "span": {
+              "start": {
+                "line": 351,
+                "column": 5
+              },
+              "end": {
+                "line": 358,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 352,
+              "column": 9
+            },
+            "end": {
+              "line": 357,
+              "column": 37
+            }
+          },
+          "replacement": "Ok(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__shared-kernel__src__address.rs_line_352_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__address.rs_line_352_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.16409108,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.666848798,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/ids.rs:12:9: replace <impl DomainError for IdError>::code -> &'static str with \"\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/ids.rs",
+          "function": {
+            "function_name": "<impl DomainError for IdError>::code",
+            "return_type": "-> &'static str",
+            "span": {
+              "start": {
+                "line": 11,
+                "column": 5
+              },
+              "end": {
+                "line": 13,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 12,
+              "column": 9
+            },
+            "end": {
+              "line": 12,
+              "column": 21
+            }
+          },
+          "replacement": "\"\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__ids.rs_line_12_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__ids.rs_line_12_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.264567114,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.108196031,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/ids.rs:12:9: replace <impl DomainError for IdError>::code -> &'static str with \"xyzzy\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/ids.rs",
+          "function": {
+            "function_name": "<impl DomainError for IdError>::code",
+            "return_type": "-> &'static str",
+            "span": {
+              "start": {
+                "line": 11,
+                "column": 5
+              },
+              "end": {
+                "line": 13,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 12,
+              "column": 9
+            },
+            "end": {
+              "line": 12,
+              "column": 21
+            }
+          },
+          "replacement": "\"xyzzy\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__ids.rs_line_12_col_9_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__ids.rs_line_12_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.1630628889999999,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.266618419,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/ids.rs:23:5: replace parse_uuid -> Result<uuid::Uuid, IdError> with Ok(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/ids.rs",
+          "function": {
+            "function_name": "parse_uuid",
+            "return_type": "-> Result<uuid::Uuid, IdError>",
+            "span": {
+              "start": {
+                "line": 20,
+                "column": 1
+              },
+              "end": {
+                "line": 27,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 23,
+              "column": 5
+            },
+            "end": {
+              "line": 26,
+              "column": 53
+            }
+          },
+          "replacement": "Ok(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__ids.rs_line_23_col_5.log",
+      "diff_path": "diff/crates__shared-kernel__src__ids.rs_line_23_col_5.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.413422896,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.96455212,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/ids.rs:23:19: replace != with == in parse_uuid",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/ids.rs",
+          "function": {
+            "function_name": "parse_uuid",
+            "return_type": "-> Result<uuid::Uuid, IdError>",
+            "span": {
+              "start": {
+                "line": 20,
+                "column": 1
+              },
+              "end": {
+                "line": 27,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 23,
+              "column": 19
+            },
+            "end": {
+              "line": 23,
+              "column": 21
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__ids.rs_line_23_col_19.log",
+      "diff_path": "diff/crates__shared-kernel__src__ids.rs_line_23_col_19.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.222586283,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.1628334,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:31:9: replace <impl DomainError for MoneyError>::kind -> ErrorKind with Default::default()",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "<impl DomainError for MoneyError>::kind",
+            "return_type": "-> ErrorKind",
+            "span": {
+              "start": {
+                "line": 30,
+                "column": 5
+              },
+              "end": {
+                "line": 32,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 31,
+              "column": 9
+            },
+            "end": {
+              "line": 31,
+              "column": 30
+            }
+          },
+          "replacement": "Default::default()",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "Unviable",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_31_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_31_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.552269657,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:23:9: replace <impl DomainError for MoneyError>::code -> &'static str with \"\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "<impl DomainError for MoneyError>::code",
+            "return_type": "-> &'static str",
+            "span": {
+              "start": {
+                "line": 22,
+                "column": 5
+              },
+              "end": {
+                "line": 28,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 23,
+              "column": 9
+            },
+            "end": {
+              "line": 27,
+              "column": 10
+            }
+          },
+          "replacement": "\"\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_23_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_23_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.00793151,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.3104508830000001,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:23:9: replace <impl DomainError for MoneyError>::code -> &'static str with \"xyzzy\"",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "<impl DomainError for MoneyError>::code",
+            "return_type": "-> &'static str",
+            "span": {
+              "start": {
+                "line": 22,
+                "column": 5
+              },
+              "end": {
+                "line": 28,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 23,
+              "column": 9
+            },
+            "end": {
+              "line": 27,
+              "column": 10
+            }
+          },
+          "replacement": "\"xyzzy\"",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_23_col_9_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_23_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.160348286,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.175347778,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:57:9: replace BasisPoints::value -> u16 with 0",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "BasisPoints::value",
+            "return_type": "-> u16",
+            "span": {
+              "start": {
+                "line": 54,
+                "column": 5
+              },
+              "end": {
+                "line": 58,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 57,
+              "column": 9
+            },
+            "end": {
+              "line": 57,
+              "column": 15
+            }
+          },
+          "replacement": "0",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_57_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_57_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.967861347,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.169525207,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:57:9: replace BasisPoints::value -> u16 with 1",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "BasisPoints::value",
+            "return_type": "-> u16",
+            "span": {
+              "start": {
+                "line": 54,
+                "column": 5
+              },
+              "end": {
+                "line": 58,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 57,
+              "column": 9
+            },
+            "end": {
+              "line": 57,
+              "column": 15
+            }
+          },
+          "replacement": "1",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_57_col_9_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_57_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.266924114,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.058945862,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:97:9: replace Rupiah::value -> i64 with -1",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "Rupiah::value",
+            "return_type": "-> i64",
+            "span": {
+              "start": {
+                "line": 94,
+                "column": 5
+              },
+              "end": {
+                "line": 98,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 97,
+              "column": 9
+            },
+            "end": {
+              "line": 97,
+              "column": 15
+            }
+          },
+          "replacement": "-1",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_97_col_9_002.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_97_col_9_002.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.754389921,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.163181415,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:97:9: replace Rupiah::value -> i64 with 0",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "Rupiah::value",
+            "return_type": "-> i64",
+            "span": {
+              "start": {
+                "line": 94,
+                "column": 5
+              },
+              "end": {
+                "line": 98,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 97,
+              "column": 9
+            },
+            "end": {
+              "line": 97,
+              "column": 15
+            }
+          },
+          "replacement": "0",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_97_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_97_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.10868477,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.272471417,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:97:9: replace Rupiah::value -> i64 with 1",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "Rupiah::value",
+            "return_type": "-> i64",
+            "span": {
+              "start": {
+                "line": 94,
+                "column": 5
+              },
+              "end": {
+                "line": 98,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 97,
+              "column": 9
+            },
+            "end": {
+              "line": 97,
+              "column": 15
+            }
+          },
+          "replacement": "1",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_97_col_9_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_97_col_9_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.013466331,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.326144705,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:105:9: replace Rupiah::checked_add -> Result<Self, MoneyError> with Ok(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "Rupiah::checked_add",
+            "return_type": "-> Result<Self, MoneyError>",
+            "span": {
+              "start": {
+                "line": 100,
+                "column": 5
+              },
+              "end": {
+                "line": 109,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 105,
+              "column": 9
+            },
+            "end": {
+              "line": 108,
+              "column": 41
+            }
+          },
+          "replacement": "Ok(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_105_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_105_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.968770406,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.858917722,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:116:20: replace > with == in Rupiah::checked_sub",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "Rupiah::checked_sub",
+            "return_type": "-> Result<Self, MoneyError>",
+            "span": {
+              "start": {
+                "line": 111,
+                "column": 5
+              },
+              "end": {
+                "line": 120,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 116,
+              "column": 20
+            },
+            "end": {
+              "line": 116,
+              "column": 21
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_116_col_20.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_116_col_20.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.852757791,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.170133545,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:116:9: replace Rupiah::checked_sub -> Result<Self, MoneyError> with Ok(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "Rupiah::checked_sub",
+            "return_type": "-> Result<Self, MoneyError>",
+            "span": {
+              "start": {
+                "line": 111,
+                "column": 5
+              },
+              "end": {
+                "line": 120,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 116,
+              "column": 9
+            },
+            "end": {
+              "line": 119,
+              "column": 35
+            }
+          },
+          "replacement": "Ok(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_116_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_116_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.00975788,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.229052087,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:116:20: replace > with < in Rupiah::checked_sub",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "Rupiah::checked_sub",
+            "return_type": "-> Result<Self, MoneyError>",
+            "span": {
+              "start": {
+                "line": 111,
+                "column": 5
+              },
+              "end": {
+                "line": 120,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 116,
+              "column": 20
+            },
+            "end": {
+              "line": 116,
+              "column": 21
+            }
+          },
+          "replacement": "<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_116_col_20_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_116_col_20_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.809800553,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.4209738029999999,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:116:20: replace > with >= in Rupiah::checked_sub",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "Rupiah::checked_sub",
+            "return_type": "-> Result<Self, MoneyError>",
+            "span": {
+              "start": {
+                "line": 111,
+                "column": 5
+              },
+              "end": {
+                "line": 120,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 116,
+              "column": 20
+            },
+            "end": {
+              "line": 116,
+              "column": 21
+            }
+          },
+          "replacement": ">=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_116_col_20_002.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_116_col_20_002.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.123189513,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.15347743,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:119:24: replace - with + in Rupiah::checked_sub",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "Rupiah::checked_sub",
+            "return_type": "-> Result<Self, MoneyError>",
+            "span": {
+              "start": {
+                "line": 111,
+                "column": 5
+              },
+              "end": {
+                "line": 120,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 119,
+              "column": 24
+            },
+            "end": {
+              "line": 119,
+              "column": 25
+            }
+          },
+          "replacement": "+",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_119_col_24.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_119_col_24.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.90742953,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.212473834,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:125:9: replace Rupiah::saturating_sub -> Self with Default::default()",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "Rupiah::saturating_sub",
+            "return_type": "-> Self",
+            "span": {
+              "start": {
+                "line": 122,
+                "column": 5
+              },
+              "end": {
+                "line": 126,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 125,
+              "column": 9
+            },
+            "end": {
+              "line": 125,
+              "column": 52
+            }
+          },
+          "replacement": "Default::default()",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_125_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_125_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.756450736,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.2622079689999999,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:119:24: replace - with / in Rupiah::checked_sub",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "Rupiah::checked_sub",
+            "return_type": "-> Result<Self, MoneyError>",
+            "span": {
+              "start": {
+                "line": 111,
+                "column": 5
+              },
+              "end": {
+                "line": 120,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 119,
+              "column": 24
+            },
+            "end": {
+              "line": 119,
+              "column": 25
+            }
+          },
+          "replacement": "/",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_119_col_24_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_119_col_24_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.114002114,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.117449765,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:133:9: replace Rupiah::checked_mul_qty -> Result<Self, MoneyError> with Ok(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "Rupiah::checked_mul_qty",
+            "return_type": "-> Result<Self, MoneyError>",
+            "span": {
+              "start": {
+                "line": 128,
+                "column": 5
+              },
+              "end": {
+                "line": 137,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 133,
+              "column": 9
+            },
+            "end": {
+              "line": 136,
+              "column": 41
+            }
+          },
+          "replacement": "Ok(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_133_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_133_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.3623688409999999,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.066088138,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:144:9: replace Rupiah::percent_off -> Self with Default::default()",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "Rupiah::percent_off",
+            "return_type": "-> Self",
+            "span": {
+              "start": {
+                "line": 139,
+                "column": 5
+              },
+              "end": {
+                "line": 147,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 144,
+              "column": 9
+            },
+            "end": {
+              "line": 146,
+              "column": 64
+            }
+          },
+          "replacement": "Default::default()",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_144_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_144_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.114594868,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.122042886,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:144:42: replace * with + in Rupiah::percent_off",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "Rupiah::percent_off",
+            "return_type": "-> Self",
+            "span": {
+              "start": {
+                "line": 139,
+                "column": 5
+              },
+              "end": {
+                "line": 147,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 144,
+              "column": 42
+            },
+            "end": {
+              "line": 144,
+              "column": 43
+            }
+          },
+          "replacement": "+",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_144_col_42.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_144_col_42.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.866815689,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.266752374,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:144:42: replace * with / in Rupiah::percent_off",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "Rupiah::percent_off",
+            "return_type": "-> Self",
+            "span": {
+              "start": {
+                "line": 139,
+                "column": 5
+              },
+              "end": {
+                "line": 147,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 144,
+              "column": 42
+            },
+            "end": {
+              "line": 144,
+              "column": 43
+            }
+          },
+          "replacement": "/",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_144_col_42_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_144_col_42_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.909836977,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.266257292,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:146:36: replace / with % in Rupiah::percent_off",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "Rupiah::percent_off",
+            "return_type": "-> Self",
+            "span": {
+              "start": {
+                "line": 139,
+                "column": 5
+              },
+              "end": {
+                "line": 147,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 146,
+              "column": 36
+            },
+            "end": {
+              "line": 146,
+              "column": 37
+            }
+          },
+          "replacement": "%",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_146_col_36.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_146_col_36.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.163968354,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.058165131,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:146:36: replace / with * in Rupiah::percent_off",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "Rupiah::percent_off",
+            "return_type": "-> Self",
+            "span": {
+              "start": {
+                "line": 139,
+                "column": 5
+              },
+              "end": {
+                "line": 147,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 146,
+              "column": 36
+            },
+            "end": {
+              "line": 146,
+              "column": 37
+            }
+          },
+          "replacement": "*",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_146_col_36_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_146_col_36_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.210881166,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.109210785,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:162:9: replace <impl TryFrom<i64> for Rupiah>::try_from -> Result<Self, Self::Error> with Ok(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "<impl TryFrom<i64> for Rupiah>::try_from",
+            "return_type": "-> Result<Self, Self::Error>",
+            "span": {
+              "start": {
+                "line": 161,
+                "column": 5
+              },
+              "end": {
+                "line": 163,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 162,
+              "column": 9
+            },
+            "end": {
+              "line": 162,
+              "column": 25
+            }
+          },
+          "replacement": "Ok(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_162_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_162_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.9530316,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.170895968,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:154:9: replace Rupiah::sum -> Result<Self, MoneyError> with Ok(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "Rupiah::sum",
+            "return_type": "-> Result<Self, MoneyError>",
+            "span": {
+              "start": {
+                "line": 149,
+                "column": 5
+              },
+              "end": {
+                "line": 155,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 154,
+              "column": 9
+            },
+            "end": {
+              "line": 154,
+              "column": 66
+            }
+          },
+          "replacement": "Ok(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_154_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_154_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.161060647,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.4710638280000001,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:168:9: replace <impl From<Rupiah> for i64>::from -> Self with Default::default()",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "<impl From<Rupiah> for i64>::from",
+            "return_type": "-> Self",
+            "span": {
+              "start": {
+                "line": 167,
+                "column": 5
+              },
+              "end": {
+                "line": 169,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 168,
+              "column": 9
+            },
+            "end": {
+              "line": 168,
+              "column": 16
+            }
+          },
+          "replacement": "Default::default()",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_168_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_168_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.064120746,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.007922898,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:174:9: replace <impl fmt::Debug for Rupiah>::fmt -> fmt::Result with Ok(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "<impl fmt::Debug for Rupiah>::fmt",
+            "return_type": "-> fmt::Result",
+            "span": {
+              "start": {
+                "line": 173,
+                "column": 5
+              },
+              "end": {
+                "line": 175,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 174,
+              "column": 9
+            },
+            "end": {
+              "line": 174,
+              "column": 40
+            }
+          },
+          "replacement": "Ok(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_174_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_174_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.166395365,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.162994097,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:184:26: replace && with || in <impl fmt::Display for Rupiah>::fmt",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "<impl fmt::Display for Rupiah>::fmt",
+            "return_type": "-> fmt::Result",
+            "span": {
+              "start": {
+                "line": 179,
+                "column": 5
+              },
+              "end": {
+                "line": 190,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 26
+            },
+            "end": {
+              "line": 184,
+              "column": 28
+            }
+          },
+          "replacement": "||",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_184_col_26.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_184_col_26.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.210090032,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.106608834,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:181:9: replace <impl fmt::Display for Rupiah>::fmt -> fmt::Result with Ok(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "<impl fmt::Display for Rupiah>::fmt",
+            "return_type": "-> fmt::Result",
+            "span": {
+              "start": {
+                "line": 179,
+                "column": 5
+              },
+              "end": {
+                "line": 190,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 181,
+              "column": 9
+            },
+            "end": {
+              "line": 189,
+              "column": 34
+            }
+          },
+          "replacement": "Ok(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_181_col_9.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_181_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.41083985,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.31511048,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:184:22: replace > with == in <impl fmt::Display for Rupiah>::fmt",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "<impl fmt::Display for Rupiah>::fmt",
+            "return_type": "-> fmt::Result",
+            "span": {
+              "start": {
+                "line": 179,
+                "column": 5
+              },
+              "end": {
+                "line": 190,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 22
+            },
+            "end": {
+              "line": 184,
+              "column": 23
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_184_col_22.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_184_col_22.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.214748579,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.218718583,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:184:22: replace > with < in <impl fmt::Display for Rupiah>::fmt",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "<impl fmt::Display for Rupiah>::fmt",
+            "return_type": "-> fmt::Result",
+            "span": {
+              "start": {
+                "line": 179,
+                "column": 5
+              },
+              "end": {
+                "line": 190,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 22
+            },
+            "end": {
+              "line": 184,
+              "column": 23
+            }
+          },
+          "replacement": "<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_184_col_22_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_184_col_22_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.956286446,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.458872044,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:184:43: replace - with + in <impl fmt::Display for Rupiah>::fmt",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "<impl fmt::Display for Rupiah>::fmt",
+            "return_type": "-> fmt::Result",
+            "span": {
+              "start": {
+                "line": 179,
+                "column": 5
+              },
+              "end": {
+                "line": 190,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 43
+            },
+            "end": {
+              "line": 184,
+              "column": 44
+            }
+          },
+          "replacement": "+",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_184_col_43.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_184_col_43.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.113565368,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.008304695,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:184:22: replace > with >= in <impl fmt::Display for Rupiah>::fmt",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "<impl fmt::Display for Rupiah>::fmt",
+            "return_type": "-> fmt::Result",
+            "span": {
+              "start": {
+                "line": 179,
+                "column": 5
+              },
+              "end": {
+                "line": 190,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 22
+            },
+            "end": {
+              "line": 184,
+              "column": 23
+            }
+          },
+          "replacement": ">=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_184_col_22_002.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_184_col_22_002.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.905781173,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.316010201,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:184:43: replace - with / in <impl fmt::Display for Rupiah>::fmt",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "<impl fmt::Display for Rupiah>::fmt",
+            "return_type": "-> fmt::Result",
+            "span": {
+              "start": {
+                "line": 179,
+                "column": 5
+              },
+              "end": {
+                "line": 190,
+                "column": 6
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 184,
+              "column": 43
+            },
+            "end": {
+              "line": 184,
+              "column": 44
+            }
+          },
+          "replacement": "/",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_184_col_43_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_184_col_43_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.958466898,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.014621705,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:203:13: replace sqlx_support::<impl Type<Postgres> for Rupiah>::type_info -> PgTypeInfo with Default::default()",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "sqlx_support::<impl Type<Postgres> for Rupiah>::type_info",
+            "return_type": "-> PgTypeInfo",
+            "span": {
+              "start": {
+                "line": 202,
+                "column": 9
+              },
+              "end": {
+                "line": 204,
+                "column": 10
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 203,
+              "column": 13
+            },
+            "end": {
+              "line": 203,
+              "column": 49
+            }
+          },
+          "replacement": "Default::default()",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_203_col_13.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_203_col_13.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.759064228,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.565214909,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:207:13: replace sqlx_support::<impl Type<Postgres> for Rupiah>::compatible -> bool with true",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "sqlx_support::<impl Type<Postgres> for Rupiah>::compatible",
+            "return_type": "-> bool",
+            "span": {
+              "start": {
+                "line": 206,
+                "column": 9
+              },
+              "end": {
+                "line": 208,
+                "column": 10
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 207,
+              "column": 13
+            },
+            "end": {
+              "line": 207,
+              "column": 52
+            }
+          },
+          "replacement": "true",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_207_col_13.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_207_col_13.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.811400196,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.62211213,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:207:13: replace sqlx_support::<impl Type<Postgres> for Rupiah>::compatible -> bool with false",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "sqlx_support::<impl Type<Postgres> for Rupiah>::compatible",
+            "return_type": "-> bool",
+            "span": {
+              "start": {
+                "line": 206,
+                "column": 9
+              },
+              "end": {
+                "line": 208,
+                "column": 10
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 207,
+              "column": 13
+            },
+            "end": {
+              "line": 207,
+              "column": 52
+            }
+          },
+          "replacement": "false",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_207_col_13_001.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_207_col_13_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.011287568,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.608507097,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:213:13: replace sqlx_support::<impl Encode<'_, Postgres> for Rupiah>::encode_by_ref -> Result<IsNull, BoxDynError> with Ok(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "sqlx_support::<impl Encode<'_, Postgres> for Rupiah>::encode_by_ref",
+            "return_type": "-> Result<IsNull, BoxDynError>",
+            "span": {
+              "start": {
+                "line": 212,
+                "column": 9
+              },
+              "end": {
+                "line": 214,
+                "column": 10
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 213,
+              "column": 13
+            },
+            "end": {
+              "line": 213,
+              "column": 67
+            }
+          },
+          "replacement": "Ok(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_213_col_13.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_213_col_13.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.006955208,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.3630272350000001,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/shared-kernel/src/money.rs:219:13: replace sqlx_support::<impl Decode<'_, Postgres> for Rupiah>::decode -> Result<Self, BoxDynError> with Ok(Default::default())",
+          "package": "shared-kernel",
+          "file": "crates/shared-kernel/src/money.rs",
+          "function": {
+            "function_name": "sqlx_support::<impl Decode<'_, Postgres> for Rupiah>::decode",
+            "return_type": "-> Result<Self, BoxDynError>",
+            "span": {
+              "start": {
+                "line": 218,
+                "column": 9
+              },
+              "end": {
+                "line": 221,
+                "column": 10
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 219,
+              "column": 13
+            },
+            "end": {
+              "line": 220,
+              "column": 32
+            }
+          },
+          "replacement": "Ok(Default::default())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__shared-kernel__src__money.rs_line_219_col_13.log",
+      "diff_path": "diff/crates__shared-kernel__src__money.rs_line_219_col_13.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.756410875,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.007478443,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=shared-kernel@0.0.0"
+          ]
+        }
+      ]
+    }
+  ],
+  "total_mutants": 93,
+  "missed": 7,
+  "caught": 75,
+  "timeout": 0,
+  "unviable": 11,
+  "success": 0,
+  "start_time": "2026-12-20T10:12:04.659014581Z",
+  "end_time": "2026-12-20T10:13:27.537735918Z",
+  "cargo_mutants_version": "27.1.0"
+}

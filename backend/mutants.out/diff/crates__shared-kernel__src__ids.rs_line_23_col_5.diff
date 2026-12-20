@@ -1,0 +1,24 @@
+--- crates/shared-kernel/src/ids.rs
++++ replace parse_uuid -> Result<uuid::Uuid, IdError> with Ok(Default::default())
+@@ -15,20 +15,17 @@
+     fn kind(&self) -> ErrorKind {
+         ErrorKind::Validation
+     }
+ }
+ 
+ /// Mem-parse UUID berformat standar 8-4-4-4-12 (huruf besar/kecil diterima).
+ fn parse_uuid(text: &str) -> Result<uuid::Uuid, IdError> {
+     // `Uuid::parse_str` juga menerima bentuk `urn:` dan `{...}`; di sini hanya bentuk standar.
+-    if text.len() != 36 {
+-        return Err(IdError);
+-    }
+-    uuid::Uuid::parse_str(text).map_err(|_| IdError)
++    Ok(Default::default()) /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// Mendefinisikan newtype ID yang tidak bisa tertukar dengan ID jenis lain.
+ macro_rules! define_id {
+     ($(#[$meta:meta])* $name:ident) => {
+         $(#[$meta])*
+         #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+         #[cfg_attr(feature = "sqlx", derive(sqlx::Type), sqlx(transparent))]

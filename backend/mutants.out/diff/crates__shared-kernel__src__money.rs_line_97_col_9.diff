@@ -1,0 +1,21 @@
+--- crates/shared-kernel/src/money.rs
++++ replace Rupiah::value -> i64 with 0
+@@ -89,17 +89,17 @@
+             return Err(MoneyError::Negative);
+         }
+         Ok(Self(value))
+     }
+ 
+     /// Nilai dalam rupiah.
+     #[must_use]
+     pub fn value(self) -> i64 {
+-        self.0
++        0 /* ~ changed by cargo-mutants ~ */
+     }
+ 
+     /// Penjumlahan terperiksa.
+     ///
+     /// # Errors
+     /// [`MoneyError::Overflow`] bila hasil melewati `i64::MAX`.
+     pub fn checked_add(self, other: Self) -> Result<Self, MoneyError> {
+         self.0

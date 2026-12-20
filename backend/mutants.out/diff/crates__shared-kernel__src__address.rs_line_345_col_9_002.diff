@@ -1,0 +1,21 @@
+--- crates/shared-kernel/src/address.rs
++++ replace Address::notes -> Option<&str> with Some("xyzzy")
+@@ -337,17 +337,17 @@
+     #[must_use]
+     pub fn postal_code(&self) -> &PostalCode {
+         &self.postal_code
+     }
+ 
+     /// Catatan untuk kurir, bila ada.
+     #[must_use]
+     pub fn notes(&self) -> Option<&str> {
+-        self.notes.as_ref().map(NonEmptyString::as_str)
++        Some("xyzzy") /* ~ changed by cargo-mutants ~ */
+     }
+ }
+ 
+ impl fmt::Debug for Address {
+     // Hanya data wilayah dan ponsel tersamar; nama dan jalan adalah data pribadi.
+     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+         f.debug_struct("Address")
+             .field("phone", &self.phone)

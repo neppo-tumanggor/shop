@@ -1,0 +1,21 @@
+--- crates/shared-kernel/src/address.rs
++++ replace Address::phone -> &Phone with Box::leak(Box::new(Default::default()))
+@@ -301,17 +301,17 @@
+     #[must_use]
+     pub fn recipient_name(&self) -> &str {
+         self.recipient_name.as_str()
+     }
+ 
+     /// Nomor ponsel.
+     #[must_use]
+     pub fn phone(&self) -> &Phone {
+-        &self.phone
++        Box::leak(Box::new(Default::default())) /* ~ changed by cargo-mutants ~ */
+     }
+ 
+     /// Alamat jalan.
+     #[must_use]
+     pub fn street(&self) -> &str {
+         self.street.as_str()
+     }
+ 

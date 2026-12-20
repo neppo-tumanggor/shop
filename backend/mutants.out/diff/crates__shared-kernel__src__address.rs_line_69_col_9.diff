@@ -1,0 +1,21 @@
+--- crates/shared-kernel/src/address.rs
++++ replace <impl fmt::Display for Phone>::fmt -> fmt::Result with Ok(Default::default())
+@@ -61,17 +61,17 @@
+     #[must_use]
+     pub fn as_str(&self) -> &str {
+         &self.0
+     }
+ }
+ 
+ impl fmt::Display for Phone {
+     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+-        f.write_str(&self.0)
++        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */
+     }
+ }
+ 
+ impl fmt::Debug for Phone {
+     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+         // Nomor sudah dipastikan ASCII, jadi pemotongan per byte aman.
+         let tail = &self.0[self.0.len() - 4..];
+         write!(f, "Phone(+62****{tail})")

@@ -1,0 +1,21 @@
+--- crates/shared-kernel/src/address.rs
++++ replace Address::district -> &str with "xyzzy"
+@@ -313,17 +313,17 @@
+     #[must_use]
+     pub fn street(&self) -> &str {
+         self.street.as_str()
+     }
+ 
+     /// Kecamatan.
+     #[must_use]
+     pub fn district(&self) -> &str {
+-        self.district.as_str()
++        "xyzzy" /* ~ changed by cargo-mutants ~ */
+     }
+ 
+     /// Kota/kabupaten.
+     #[must_use]
+     pub fn city(&self) -> &str {
+         self.city.as_str()
+     }
+ 

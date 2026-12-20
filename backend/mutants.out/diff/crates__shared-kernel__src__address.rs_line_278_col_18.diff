@@ -1,0 +1,21 @@
+--- crates/shared-kernel/src/address.rs
++++ replace match guard errors.is_empty() with true in <impl TryFrom<AddressInput> for Address>::try_from
+@@ -270,17 +270,17 @@
+             (
+                 Some(recipient_name),
+                 Some(phone),
+                 Some(street),
+                 Some(district),
+                 Some(city),
+                 Some(province),
+                 Some(postal_code),
+-            ) if errors.is_empty() => Ok(Self {
++            ) if true /* ~ changed by cargo-mutants ~ */ => Ok(Self {
+                 recipient_name,
+                 phone,
+                 street,
+                 district,
+                 city,
+                 province,
+                 postal_code,
+                 notes,

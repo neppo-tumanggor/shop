@@ -1,0 +1,2978 @@
+[
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace invalid -> ValidationError with Default::default()\n@@ -11,17 +11,17 @@\n const INVALID_FORMAT: &str = \"INVALID_FORMAT\";\n \n const MAX_RECIPIENT: usize = 100;\n const MAX_STREET: usize = 200;\n const MAX_REGION: usize = 100;\n const MAX_NOTES: usize = 200;\n \n fn invalid(field: &'static str, code: &'static str) -> ValidationError {\n-    ValidationError::new(ADDRESS_INVALID, vec![FieldError { field, code }])\n+    Default::default() /* ~ changed by cargo-mutants ~ */\n }\n \n /// Nomor ponsel Indonesia dalam format `+62…` (10–15 digit setelah `+`).\n ///\n /// `Debug` menyamarkan nomor (`+62****1234`); `Display` menampilkan utuh untuk label kirim.\n #[derive(Clone, PartialEq, Eq, Hash)]\n #[cfg_attr(feature = \"serde\", derive(serde::Serialize), serde(transparent))]\n pub struct Phone(String);\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "invalid",
+      "return_type": "-> ValidationError",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 20
+        },
+        "start": {
+          "column": 1,
+          "line": 18
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:19:5: replace invalid -> ValidationError with Default::default()",
+    "package": "shared-kernel",
+    "replacement": "Default::default()",
+    "span": {
+      "end": {
+        "column": 76,
+        "line": 19
+      },
+      "start": {
+        "column": 5,
+        "line": 19
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Phone::parse -> Result<Self, ValidationError> with Ok(Default::default())\n@@ -30,36 +30,17 @@\n     /// Menormalkan dan memeriksa nomor ponsel.\n     ///\n     /// Spasi, `-`, dan `.` dihapus; awalan `08`, `62`, atau `+62` diubah menjadi `+62…`.\n     ///\n     /// # Errors\n     /// [`ValidationError`] (`ADDRESS_INVALID`, kolom `phone`) bila kosong, berawalan lain,\n     /// memuat bukan digit, atau tidak 10–15 digit.\n     pub fn parse(raw: &str) -> Result<Self, ValidationError> {\n-        let compact: String = raw\n-            .chars()\n-            .filter(|ch| !matches!(ch, ' ' | '-' | '.'))\n-            .collect();\n-        if compact.is_empty() {\n-            return Err(invalid(\"phone\", REQUIRED));\n-        }\n-        let digits = if let Some(rest) = compact.strip_prefix(\"+62\") {\n-            format!(\"62{rest}\")\n-        } else if let Some(rest) = compact.strip_prefix(\"62\") {\n-            format!(\"62{rest}\")\n-        } else if let Some(rest) = compact.strip_prefix(\"08\") {\n-            format!(\"628{rest}\")\n-        } else {\n-            return Err(invalid(\"phone\", INVALID_FORMAT));\n-        };\n-        if !digits.chars().all(|ch| ch.is_ascii_digit()) || !(10..=15).contains(&digits.len()) {\n-            return Err(invalid(\"phone\", INVALID_FORMAT));\n-        }\n-        Ok(Self(format!(\"+{digits}\")))\n+        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Nomor utuh dalam format `+62…`.\n     #[must_use]\n     pub fn as_str(&self) -> &str {\n         &self.0\n     }\n }\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Phone::parse",
+      "return_type": "-> Result<Self, ValidationError>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 58
+        },
+        "start": {
+          "column": 5,
+          "line": 30
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:38:9: replace Phone::parse -> Result<Self, ValidationError> with Ok(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Ok(Default::default())",
+    "span": {
+      "end": {
+        "column": 39,
+        "line": 57
+      },
+      "start": {
+        "column": 9,
+        "line": 38
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ delete ! in Phone::parse\n@@ -32,17 +32,17 @@\n     /// Spasi, `-`, dan `.` dihapus; awalan `08`, `62`, atau `+62` diubah menjadi `+62…`.\n     ///\n     /// # Errors\n     /// [`ValidationError`] (`ADDRESS_INVALID`, kolom `phone`) bila kosong, berawalan lain,\n     /// memuat bukan digit, atau tidak 10–15 digit.\n     pub fn parse(raw: &str) -> Result<Self, ValidationError> {\n         let compact: String = raw\n             .chars()\n-            .filter(|ch| !matches!(ch, ' ' | '-' | '.'))\n+            .filter(|ch|  /* ~ changed by cargo-mutants ~ */matches!(ch, ' ' | '-' | '.'))\n             .collect();\n         if compact.is_empty() {\n             return Err(invalid(\"phone\", REQUIRED));\n         }\n         let digits = if let Some(rest) = compact.strip_prefix(\"+62\") {\n             format!(\"62{rest}\")\n         } else if let Some(rest) = compact.strip_prefix(\"62\") {\n             format!(\"62{rest}\")\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Phone::parse",
+      "return_type": "-> Result<Self, ValidationError>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 58
+        },
+        "start": {
+          "column": 5,
+          "line": 30
+        }
+      }
+    },
+    "genre": "UnaryOperator",
+    "name": "crates/shared-kernel/src/address.rs:40:26: delete ! in Phone::parse",
+    "package": "shared-kernel",
+    "replacement": "",
+    "span": {
+      "end": {
+        "column": 27,
+        "line": 40
+      },
+      "start": {
+        "column": 26,
+        "line": 40
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace || with && in Phone::parse\n@@ -46,17 +46,17 @@\n             format!(\"62{rest}\")\n         } else if let Some(rest) = compact.strip_prefix(\"62\") {\n             format!(\"62{rest}\")\n         } else if let Some(rest) = compact.strip_prefix(\"08\") {\n             format!(\"628{rest}\")\n         } else {\n             return Err(invalid(\"phone\", INVALID_FORMAT));\n         };\n-        if !digits.chars().all(|ch| ch.is_ascii_digit()) || !(10..=15).contains(&digits.len()) {\n+        if !digits.chars().all(|ch| ch.is_ascii_digit()) && /* ~ changed by cargo-mutants ~ */ !(10..=15).contains(&digits.len()) {\n             return Err(invalid(\"phone\", INVALID_FORMAT));\n         }\n         Ok(Self(format!(\"+{digits}\")))\n     }\n \n     /// Nomor utuh dalam format `+62…`.\n     #[must_use]\n     pub fn as_str(&self) -> &str {\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Phone::parse",
+      "return_type": "-> Result<Self, ValidationError>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 58
+        },
+        "start": {
+          "column": 5,
+          "line": 30
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/address.rs:54:58: replace || with && in Phone::parse",
+    "package": "shared-kernel",
+    "replacement": "&&",
+    "span": {
+      "end": {
+        "column": 60,
+        "line": 54
+      },
+      "start": {
+        "column": 58,
+        "line": 54
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ delete ! in Phone::parse\n@@ -46,17 +46,17 @@\n             format!(\"62{rest}\")\n         } else if let Some(rest) = compact.strip_prefix(\"62\") {\n             format!(\"62{rest}\")\n         } else if let Some(rest) = compact.strip_prefix(\"08\") {\n             format!(\"628{rest}\")\n         } else {\n             return Err(invalid(\"phone\", INVALID_FORMAT));\n         };\n-        if !digits.chars().all(|ch| ch.is_ascii_digit()) || !(10..=15).contains(&digits.len()) {\n+        if  /* ~ changed by cargo-mutants ~ */digits.chars().all(|ch| ch.is_ascii_digit()) || !(10..=15).contains(&digits.len()) {\n             return Err(invalid(\"phone\", INVALID_FORMAT));\n         }\n         Ok(Self(format!(\"+{digits}\")))\n     }\n \n     /// Nomor utuh dalam format `+62…`.\n     #[must_use]\n     pub fn as_str(&self) -> &str {\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Phone::parse",
+      "return_type": "-> Result<Self, ValidationError>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 58
+        },
+        "start": {
+          "column": 5,
+          "line": 30
+        }
+      }
+    },
+    "genre": "UnaryOperator",
+    "name": "crates/shared-kernel/src/address.rs:54:12: delete ! in Phone::parse",
+    "package": "shared-kernel",
+    "replacement": "",
+    "span": {
+      "end": {
+        "column": 13,
+        "line": 54
+      },
+      "start": {
+        "column": 12,
+        "line": 54
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ delete ! in Phone::parse\n@@ -46,17 +46,17 @@\n             format!(\"62{rest}\")\n         } else if let Some(rest) = compact.strip_prefix(\"62\") {\n             format!(\"62{rest}\")\n         } else if let Some(rest) = compact.strip_prefix(\"08\") {\n             format!(\"628{rest}\")\n         } else {\n             return Err(invalid(\"phone\", INVALID_FORMAT));\n         };\n-        if !digits.chars().all(|ch| ch.is_ascii_digit()) || !(10..=15).contains(&digits.len()) {\n+        if !digits.chars().all(|ch| ch.is_ascii_digit()) ||  /* ~ changed by cargo-mutants ~ */(10..=15).contains(&digits.len()) {\n             return Err(invalid(\"phone\", INVALID_FORMAT));\n         }\n         Ok(Self(format!(\"+{digits}\")))\n     }\n \n     /// Nomor utuh dalam format `+62…`.\n     #[must_use]\n     pub fn as_str(&self) -> &str {\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Phone::parse",
+      "return_type": "-> Result<Self, ValidationError>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 58
+        },
+        "start": {
+          "column": 5,
+          "line": 30
+        }
+      }
+    },
+    "genre": "UnaryOperator",
+    "name": "crates/shared-kernel/src/address.rs:54:61: delete ! in Phone::parse",
+    "package": "shared-kernel",
+    "replacement": "",
+    "span": {
+      "end": {
+        "column": 62,
+        "line": 54
+      },
+      "start": {
+        "column": 61,
+        "line": 54
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Phone::as_str -> &str with \"\"\n@@ -55,17 +55,17 @@\n             return Err(invalid(\"phone\", INVALID_FORMAT));\n         }\n         Ok(Self(format!(\"+{digits}\")))\n     }\n \n     /// Nomor utuh dalam format `+62…`.\n     #[must_use]\n     pub fn as_str(&self) -> &str {\n-        &self.0\n+        \"\" /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n impl fmt::Display for Phone {\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         f.write_str(&self.0)\n     }\n }\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Phone::as_str",
+      "return_type": "-> &str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 64
+        },
+        "start": {
+          "column": 5,
+          "line": 60
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:63:9: replace Phone::as_str -> &str with \"\"",
+    "package": "shared-kernel",
+    "replacement": "\"\"",
+    "span": {
+      "end": {
+        "column": 16,
+        "line": 63
+      },
+      "start": {
+        "column": 9,
+        "line": 63
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Phone::as_str -> &str with \"xyzzy\"\n@@ -55,17 +55,17 @@\n             return Err(invalid(\"phone\", INVALID_FORMAT));\n         }\n         Ok(Self(format!(\"+{digits}\")))\n     }\n \n     /// Nomor utuh dalam format `+62…`.\n     #[must_use]\n     pub fn as_str(&self) -> &str {\n-        &self.0\n+        \"xyzzy\" /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n impl fmt::Display for Phone {\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         f.write_str(&self.0)\n     }\n }\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Phone::as_str",
+      "return_type": "-> &str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 64
+        },
+        "start": {
+          "column": 5,
+          "line": 60
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:63:9: replace Phone::as_str -> &str with \"xyzzy\"",
+    "package": "shared-kernel",
+    "replacement": "\"xyzzy\"",
+    "span": {
+      "end": {
+        "column": 16,
+        "line": 63
+      },
+      "start": {
+        "column": 9,
+        "line": 63
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace <impl fmt::Display for Phone>::fmt -> fmt::Result with Ok(Default::default())\n@@ -61,17 +61,17 @@\n     #[must_use]\n     pub fn as_str(&self) -> &str {\n         &self.0\n     }\n }\n \n impl fmt::Display for Phone {\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n-        f.write_str(&self.0)\n+        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n impl fmt::Debug for Phone {\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         // Nomor sudah dipastikan ASCII, jadi pemotongan per byte aman.\n         let tail = &self.0[self.0.len() - 4..];\n         write!(f, \"Phone(+62****{tail})\")\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "<impl fmt::Display for Phone>::fmt",
+      "return_type": "-> fmt::Result",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 70
+        },
+        "start": {
+          "column": 5,
+          "line": 68
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:69:9: replace <impl fmt::Display for Phone>::fmt -> fmt::Result with Ok(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Ok(Default::default())",
+    "span": {
+      "end": {
+        "column": 29,
+        "line": 69
+      },
+      "start": {
+        "column": 9,
+        "line": 69
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace <impl fmt::Debug for Phone>::fmt -> fmt::Result with Ok(Default::default())\n@@ -68,18 +68,17 @@\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         f.write_str(&self.0)\n     }\n }\n \n impl fmt::Debug for Phone {\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         // Nomor sudah dipastikan ASCII, jadi pemotongan per byte aman.\n-        let tail = &self.0[self.0.len() - 4..];\n-        write!(f, \"Phone(+62****{tail})\")\n+        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n /// Kode pos Indonesia: tepat 5 digit.\n #[derive(Debug, Clone, PartialEq, Eq, Hash)]\n #[cfg_attr(feature = \"serde\", derive(serde::Serialize), serde(transparent))]\n pub struct PostalCode(String);\n \n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "<impl fmt::Debug for Phone>::fmt",
+      "return_type": "-> fmt::Result",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 74
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:76:9: replace <impl fmt::Debug for Phone>::fmt -> fmt::Result with Ok(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Ok(Default::default())",
+    "span": {
+      "end": {
+        "column": 42,
+        "line": 77
+      },
+      "start": {
+        "column": 9,
+        "line": 76
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace - with + in <impl fmt::Debug for Phone>::fmt\n@@ -68,17 +68,17 @@\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         f.write_str(&self.0)\n     }\n }\n \n impl fmt::Debug for Phone {\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         // Nomor sudah dipastikan ASCII, jadi pemotongan per byte aman.\n-        let tail = &self.0[self.0.len() - 4..];\n+        let tail = &self.0[self.0.len() + /* ~ changed by cargo-mutants ~ */ 4..];\n         write!(f, \"Phone(+62****{tail})\")\n     }\n }\n \n /// Kode pos Indonesia: tepat 5 digit.\n #[derive(Debug, Clone, PartialEq, Eq, Hash)]\n #[cfg_attr(feature = \"serde\", derive(serde::Serialize), serde(transparent))]\n pub struct PostalCode(String);\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "<impl fmt::Debug for Phone>::fmt",
+      "return_type": "-> fmt::Result",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 74
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/address.rs:76:41: replace - with + in <impl fmt::Debug for Phone>::fmt",
+    "package": "shared-kernel",
+    "replacement": "+",
+    "span": {
+      "end": {
+        "column": 42,
+        "line": 76
+      },
+      "start": {
+        "column": 41,
+        "line": 76
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace - with / in <impl fmt::Debug for Phone>::fmt\n@@ -68,17 +68,17 @@\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         f.write_str(&self.0)\n     }\n }\n \n impl fmt::Debug for Phone {\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         // Nomor sudah dipastikan ASCII, jadi pemotongan per byte aman.\n-        let tail = &self.0[self.0.len() - 4..];\n+        let tail = &self.0[self.0.len() / /* ~ changed by cargo-mutants ~ */ 4..];\n         write!(f, \"Phone(+62****{tail})\")\n     }\n }\n \n /// Kode pos Indonesia: tepat 5 digit.\n #[derive(Debug, Clone, PartialEq, Eq, Hash)]\n #[cfg_attr(feature = \"serde\", derive(serde::Serialize), serde(transparent))]\n pub struct PostalCode(String);\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "<impl fmt::Debug for Phone>::fmt",
+      "return_type": "-> fmt::Result",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 74
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/address.rs:76:41: replace - with / in <impl fmt::Debug for Phone>::fmt",
+    "package": "shared-kernel",
+    "replacement": "/",
+    "span": {
+      "end": {
+        "column": 42,
+        "line": 76
+      },
+      "start": {
+        "column": 41,
+        "line": 76
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace PostalCode::parse -> Result<Self, ValidationError> with Ok(Default::default())\n@@ -84,24 +84,17 @@\n pub struct PostalCode(String);\n \n impl PostalCode {\n     /// Memeriksa kode pos.\n     ///\n     /// # Errors\n     /// [`ValidationError`] (`ADDRESS_INVALID`, kolom `postal_code`) bila bukan 5 digit `0-9`.\n     pub fn parse(raw: &str) -> Result<Self, ValidationError> {\n-        let text = raw.trim();\n-        if text.is_empty() {\n-            return Err(invalid(\"postal_code\", REQUIRED));\n-        }\n-        if text.len() != 5 || !text.bytes().all(|byte| byte.is_ascii_digit()) {\n-            return Err(invalid(\"postal_code\", INVALID_FORMAT));\n-        }\n-        Ok(Self(text.to_owned()))\n+        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Kode pos 5 digit.\n     #[must_use]\n     pub fn as_str(&self) -> &str {\n         &self.0\n     }\n }\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "PostalCode::parse",
+      "return_type": "-> Result<Self, ValidationError>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 100
+        },
+        "start": {
+          "column": 5,
+          "line": 87
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:92:9: replace PostalCode::parse -> Result<Self, ValidationError> with Ok(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Ok(Default::default())",
+    "span": {
+      "end": {
+        "column": 34,
+        "line": 99
+      },
+      "start": {
+        "column": 9,
+        "line": 92
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace || with && in PostalCode::parse\n@@ -88,17 +88,17 @@\n     ///\n     /// # Errors\n     /// [`ValidationError`] (`ADDRESS_INVALID`, kolom `postal_code`) bila bukan 5 digit `0-9`.\n     pub fn parse(raw: &str) -> Result<Self, ValidationError> {\n         let text = raw.trim();\n         if text.is_empty() {\n             return Err(invalid(\"postal_code\", REQUIRED));\n         }\n-        if text.len() != 5 || !text.bytes().all(|byte| byte.is_ascii_digit()) {\n+        if text.len() != 5 && /* ~ changed by cargo-mutants ~ */ !text.bytes().all(|byte| byte.is_ascii_digit()) {\n             return Err(invalid(\"postal_code\", INVALID_FORMAT));\n         }\n         Ok(Self(text.to_owned()))\n     }\n \n     /// Kode pos 5 digit.\n     #[must_use]\n     pub fn as_str(&self) -> &str {\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "PostalCode::parse",
+      "return_type": "-> Result<Self, ValidationError>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 100
+        },
+        "start": {
+          "column": 5,
+          "line": 87
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/address.rs:96:28: replace || with && in PostalCode::parse",
+    "package": "shared-kernel",
+    "replacement": "&&",
+    "span": {
+      "end": {
+        "column": 30,
+        "line": 96
+      },
+      "start": {
+        "column": 28,
+        "line": 96
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace != with == in PostalCode::parse\n@@ -88,17 +88,17 @@\n     ///\n     /// # Errors\n     /// [`ValidationError`] (`ADDRESS_INVALID`, kolom `postal_code`) bila bukan 5 digit `0-9`.\n     pub fn parse(raw: &str) -> Result<Self, ValidationError> {\n         let text = raw.trim();\n         if text.is_empty() {\n             return Err(invalid(\"postal_code\", REQUIRED));\n         }\n-        if text.len() != 5 || !text.bytes().all(|byte| byte.is_ascii_digit()) {\n+        if text.len() == /* ~ changed by cargo-mutants ~ */ 5 || !text.bytes().all(|byte| byte.is_ascii_digit()) {\n             return Err(invalid(\"postal_code\", INVALID_FORMAT));\n         }\n         Ok(Self(text.to_owned()))\n     }\n \n     /// Kode pos 5 digit.\n     #[must_use]\n     pub fn as_str(&self) -> &str {\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "PostalCode::parse",
+      "return_type": "-> Result<Self, ValidationError>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 100
+        },
+        "start": {
+          "column": 5,
+          "line": 87
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/address.rs:96:23: replace != with == in PostalCode::parse",
+    "package": "shared-kernel",
+    "replacement": "==",
+    "span": {
+      "end": {
+        "column": 25,
+        "line": 96
+      },
+      "start": {
+        "column": 23,
+        "line": 96
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ delete ! in PostalCode::parse\n@@ -88,17 +88,17 @@\n     ///\n     /// # Errors\n     /// [`ValidationError`] (`ADDRESS_INVALID`, kolom `postal_code`) bila bukan 5 digit `0-9`.\n     pub fn parse(raw: &str) -> Result<Self, ValidationError> {\n         let text = raw.trim();\n         if text.is_empty() {\n             return Err(invalid(\"postal_code\", REQUIRED));\n         }\n-        if text.len() != 5 || !text.bytes().all(|byte| byte.is_ascii_digit()) {\n+        if text.len() != 5 ||  /* ~ changed by cargo-mutants ~ */text.bytes().all(|byte| byte.is_ascii_digit()) {\n             return Err(invalid(\"postal_code\", INVALID_FORMAT));\n         }\n         Ok(Self(text.to_owned()))\n     }\n \n     /// Kode pos 5 digit.\n     #[must_use]\n     pub fn as_str(&self) -> &str {\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "PostalCode::parse",
+      "return_type": "-> Result<Self, ValidationError>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 100
+        },
+        "start": {
+          "column": 5,
+          "line": 87
+        }
+      }
+    },
+    "genre": "UnaryOperator",
+    "name": "crates/shared-kernel/src/address.rs:96:31: delete ! in PostalCode::parse",
+    "package": "shared-kernel",
+    "replacement": "",
+    "span": {
+      "end": {
+        "column": 32,
+        "line": 96
+      },
+      "start": {
+        "column": 31,
+        "line": 96
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace PostalCode::as_str -> &str with \"\"\n@@ -97,17 +97,17 @@\n             return Err(invalid(\"postal_code\", INVALID_FORMAT));\n         }\n         Ok(Self(text.to_owned()))\n     }\n \n     /// Kode pos 5 digit.\n     #[must_use]\n     pub fn as_str(&self) -> &str {\n-        &self.0\n+        \"\" /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n /// Provinsi dan kota/kabupaten yang dinormalkan (huruf kecil, spasi tunggal).\n ///\n /// Dipakai konteks Pengiriman untuk mencocokkan tarif ongkir.\n #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]\n pub struct RegionKey {\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "PostalCode::as_str",
+      "return_type": "-> &str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 106
+        },
+        "start": {
+          "column": 5,
+          "line": 102
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:105:9: replace PostalCode::as_str -> &str with \"\"",
+    "package": "shared-kernel",
+    "replacement": "\"\"",
+    "span": {
+      "end": {
+        "column": 16,
+        "line": 105
+      },
+      "start": {
+        "column": 9,
+        "line": 105
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace PostalCode::as_str -> &str with \"xyzzy\"\n@@ -97,17 +97,17 @@\n             return Err(invalid(\"postal_code\", INVALID_FORMAT));\n         }\n         Ok(Self(text.to_owned()))\n     }\n \n     /// Kode pos 5 digit.\n     #[must_use]\n     pub fn as_str(&self) -> &str {\n-        &self.0\n+        \"xyzzy\" /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n /// Provinsi dan kota/kabupaten yang dinormalkan (huruf kecil, spasi tunggal).\n ///\n /// Dipakai konteks Pengiriman untuk mencocokkan tarif ongkir.\n #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]\n pub struct RegionKey {\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "PostalCode::as_str",
+      "return_type": "-> &str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 106
+        },
+        "start": {
+          "column": 5,
+          "line": 102
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:105:9: replace PostalCode::as_str -> &str with \"xyzzy\"",
+    "package": "shared-kernel",
+    "replacement": "\"xyzzy\"",
+    "span": {
+      "end": {
+        "column": 16,
+        "line": 105
+      },
+      "start": {
+        "column": 9,
+        "line": 105
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace RegionKey::province -> &str with \"\"\n@@ -123,17 +123,17 @@\n             province: collapse_spaces(province).to_lowercase(),\n             city: collapse_spaces(city).to_lowercase(),\n         }\n     }\n \n     /// Provinsi yang dinormalkan.\n     #[must_use]\n     pub fn province(&self) -> &str {\n-        &self.province\n+        \"\" /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Kota/kabupaten yang dinormalkan.\n     #[must_use]\n     pub fn city(&self) -> &str {\n         &self.city\n     }\n }\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "RegionKey::province",
+      "return_type": "-> &str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 132
+        },
+        "start": {
+          "column": 5,
+          "line": 128
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:131:9: replace RegionKey::province -> &str with \"\"",
+    "package": "shared-kernel",
+    "replacement": "\"\"",
+    "span": {
+      "end": {
+        "column": 23,
+        "line": 131
+      },
+      "start": {
+        "column": 9,
+        "line": 131
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace RegionKey::province -> &str with \"xyzzy\"\n@@ -123,17 +123,17 @@\n             province: collapse_spaces(province).to_lowercase(),\n             city: collapse_spaces(city).to_lowercase(),\n         }\n     }\n \n     /// Provinsi yang dinormalkan.\n     #[must_use]\n     pub fn province(&self) -> &str {\n-        &self.province\n+        \"xyzzy\" /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Kota/kabupaten yang dinormalkan.\n     #[must_use]\n     pub fn city(&self) -> &str {\n         &self.city\n     }\n }\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "RegionKey::province",
+      "return_type": "-> &str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 132
+        },
+        "start": {
+          "column": 5,
+          "line": 128
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:131:9: replace RegionKey::province -> &str with \"xyzzy\"",
+    "package": "shared-kernel",
+    "replacement": "\"xyzzy\"",
+    "span": {
+      "end": {
+        "column": 23,
+        "line": 131
+      },
+      "start": {
+        "column": 9,
+        "line": 131
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace RegionKey::city -> &str with \"\"\n@@ -129,17 +129,17 @@\n     #[must_use]\n     pub fn province(&self) -> &str {\n         &self.province\n     }\n \n     /// Kota/kabupaten yang dinormalkan.\n     #[must_use]\n     pub fn city(&self) -> &str {\n-        &self.city\n+        \"\" /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n /// Data alamat mentah dari API; belum divalidasi.\n #[derive(Clone)]\n #[cfg_attr(feature = \"serde\", derive(serde::Deserialize))]\n pub struct AddressInput {\n     /// Nama penerima.\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "RegionKey::city",
+      "return_type": "-> &str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 138
+        },
+        "start": {
+          "column": 5,
+          "line": 134
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:137:9: replace RegionKey::city -> &str with \"\"",
+    "package": "shared-kernel",
+    "replacement": "\"\"",
+    "span": {
+      "end": {
+        "column": 19,
+        "line": 137
+      },
+      "start": {
+        "column": 9,
+        "line": 137
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace RegionKey::city -> &str with \"xyzzy\"\n@@ -129,17 +129,17 @@\n     #[must_use]\n     pub fn province(&self) -> &str {\n         &self.province\n     }\n \n     /// Kota/kabupaten yang dinormalkan.\n     #[must_use]\n     pub fn city(&self) -> &str {\n-        &self.city\n+        \"xyzzy\" /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n /// Data alamat mentah dari API; belum divalidasi.\n #[derive(Clone)]\n #[cfg_attr(feature = \"serde\", derive(serde::Deserialize))]\n pub struct AddressInput {\n     /// Nama penerima.\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "RegionKey::city",
+      "return_type": "-> &str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 138
+        },
+        "start": {
+          "column": 5,
+          "line": 134
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:137:9: replace RegionKey::city -> &str with \"xyzzy\"",
+    "package": "shared-kernel",
+    "replacement": "\"xyzzy\"",
+    "span": {
+      "end": {
+        "column": 19,
+        "line": 137
+      },
+      "start": {
+        "column": 9,
+        "line": 137
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace <impl fmt::Debug for AddressInput>::fmt -> fmt::Result with Ok(Default::default())\n@@ -158,17 +158,17 @@\n     pub postal_code: String,\n     /// Catatan untuk kurir (opsional).\n     pub notes: Option<String>,\n }\n \n impl fmt::Debug for AddressInput {\n     // Data mentah berisi data pribadi; jangan sampai masuk log.\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n-        f.debug_struct(\"AddressInput\").finish_non_exhaustive()\n+        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n /// Alamat pengiriman yang sudah divalidasi. Hanya bisa dibuat lewat `Address::try_from`.\n ///\n /// ```\n /// use shared_kernel::{Address, AddressInput};\n /// let input = AddressInput {\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "<impl fmt::Debug for AddressInput>::fmt",
+      "return_type": "-> fmt::Result",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 167
+        },
+        "start": {
+          "column": 5,
+          "line": 165
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:166:9: replace <impl fmt::Debug for AddressInput>::fmt -> fmt::Result with Ok(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Ok(Default::default())",
+    "span": {
+      "end": {
+        "column": 63,
+        "line": 166
+      },
+      "start": {
+        "column": 9,
+        "line": 166
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace text_field -> Option<NonEmptyString> with None\n@@ -203,27 +203,17 @@\n \n /// Memeriksa satu kolom teks dan mencatat kesalahannya.\n fn text_field(\n     field: &'static str,\n     raw: &str,\n     max: usize,\n     errors: &mut Vec<FieldError>,\n ) -> Option<NonEmptyString> {\n-    match NonEmptyString::new(&collapse_spaces(raw), max) {\n-        Ok(text) => Some(text),\n-        Err(error) => {\n-            let code = match error {\n-                TextError::Empty => REQUIRED,\n-                TextError::TooLong { .. } => TOO_LONG,\n-            };\n-            errors.push(FieldError { field, code });\n-            None\n-        }\n-    }\n+    None /* ~ changed by cargo-mutants ~ */\n }\n \n /// Mengubah hasil validasi satu kolom menjadi nilai atau mencatat kesalahannya.\n fn collect<T>(result: Result<T, ValidationError>, errors: &mut Vec<FieldError>) -> Option<T> {\n     match result {\n         Ok(value) => Some(value),\n         Err(error) => {\n             errors.extend(error.fields);\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "text_field",
+      "return_type": "-> Option<NonEmptyString>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 222
+        },
+        "start": {
+          "column": 1,
+          "line": 204
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:211:5: replace text_field -> Option<NonEmptyString> with None",
+    "package": "shared-kernel",
+    "replacement": "None",
+    "span": {
+      "end": {
+        "column": 6,
+        "line": 221
+      },
+      "start": {
+        "column": 5,
+        "line": 211
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace text_field -> Option<NonEmptyString> with Some(Default::default())\n@@ -203,27 +203,17 @@\n \n /// Memeriksa satu kolom teks dan mencatat kesalahannya.\n fn text_field(\n     field: &'static str,\n     raw: &str,\n     max: usize,\n     errors: &mut Vec<FieldError>,\n ) -> Option<NonEmptyString> {\n-    match NonEmptyString::new(&collapse_spaces(raw), max) {\n-        Ok(text) => Some(text),\n-        Err(error) => {\n-            let code = match error {\n-                TextError::Empty => REQUIRED,\n-                TextError::TooLong { .. } => TOO_LONG,\n-            };\n-            errors.push(FieldError { field, code });\n-            None\n-        }\n-    }\n+    Some(Default::default()) /* ~ changed by cargo-mutants ~ */\n }\n \n /// Mengubah hasil validasi satu kolom menjadi nilai atau mencatat kesalahannya.\n fn collect<T>(result: Result<T, ValidationError>, errors: &mut Vec<FieldError>) -> Option<T> {\n     match result {\n         Ok(value) => Some(value),\n         Err(error) => {\n             errors.extend(error.fields);\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "text_field",
+      "return_type": "-> Option<NonEmptyString>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 222
+        },
+        "start": {
+          "column": 1,
+          "line": 204
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:211:5: replace text_field -> Option<NonEmptyString> with Some(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Some(Default::default())",
+    "span": {
+      "end": {
+        "column": 6,
+        "line": 221
+      },
+      "start": {
+        "column": 5,
+        "line": 211
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace collect -> Option<T> with None\n@@ -218,23 +218,17 @@\n             errors.push(FieldError { field, code });\n             None\n         }\n     }\n }\n \n /// Mengubah hasil validasi satu kolom menjadi nilai atau mencatat kesalahannya.\n fn collect<T>(result: Result<T, ValidationError>, errors: &mut Vec<FieldError>) -> Option<T> {\n-    match result {\n-        Ok(value) => Some(value),\n-        Err(error) => {\n-            errors.extend(error.fields);\n-            None\n-        }\n-    }\n+    None /* ~ changed by cargo-mutants ~ */\n }\n \n impl TryFrom<AddressInput> for Address {\n     type Error = ValidationError;\n \n     /// Semua kesalahan dikumpulkan sekaligus agar formulir bisa menandai semua kolom.\n     ///\n     /// Spasi berlebih dipangkas di semua kolom (rangkaian spasi, termasuk baris baru,\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "collect",
+      "return_type": "-> Option<T>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 233
+        },
+        "start": {
+          "column": 1,
+          "line": 224
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:226:5: replace collect -> Option<T> with None",
+    "package": "shared-kernel",
+    "replacement": "None",
+    "span": {
+      "end": {
+        "column": 6,
+        "line": 232
+      },
+      "start": {
+        "column": 5,
+        "line": 226
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace collect -> Option<T> with Some(Default::default())\n@@ -218,23 +218,17 @@\n             errors.push(FieldError { field, code });\n             None\n         }\n     }\n }\n \n /// Mengubah hasil validasi satu kolom menjadi nilai atau mencatat kesalahannya.\n fn collect<T>(result: Result<T, ValidationError>, errors: &mut Vec<FieldError>) -> Option<T> {\n-    match result {\n-        Ok(value) => Some(value),\n-        Err(error) => {\n-            errors.extend(error.fields);\n-            None\n-        }\n-    }\n+    Some(Default::default()) /* ~ changed by cargo-mutants ~ */\n }\n \n impl TryFrom<AddressInput> for Address {\n     type Error = ValidationError;\n \n     /// Semua kesalahan dikumpulkan sekaligus agar formulir bisa menandai semua kolom.\n     ///\n     /// Spasi berlebih dipangkas di semua kolom (rangkaian spasi, termasuk baris baru,\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "collect",
+      "return_type": "-> Option<T>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 233
+        },
+        "start": {
+          "column": 1,
+          "line": 224
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:226:5: replace collect -> Option<T> with Some(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Some(Default::default())",
+    "span": {
+      "end": {
+        "column": 6,
+        "line": 232
+      },
+      "start": {
+        "column": 5,
+        "line": 226
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace <impl TryFrom<AddressInput> for Address>::try_from -> Result<Self, Self::Error> with Ok(Default::default())\n@@ -235,63 +235,17 @@\n impl TryFrom<AddressInput> for Address {\n     type Error = ValidationError;\n \n     /// Semua kesalahan dikumpulkan sekaligus agar formulir bisa menandai semua kolom.\n     ///\n     /// Spasi berlebih dipangkas di semua kolom (rangkaian spasi, termasuk baris baru,\n     /// menjadi satu spasi); catatan yang kosong menjadi `None`.\n     fn try_from(input: AddressInput) -> Result<Self, Self::Error> {\n-        let mut errors = Vec::new();\n-        let recipient_name = text_field(\n-            \"recipient_name\",\n-            &input.recipient_name,\n-            MAX_RECIPIENT,\n-            &mut errors,\n-        );\n-        let phone = collect(Phone::parse(&input.phone), &mut errors);\n-        let street = text_field(\"street\", &input.street, MAX_STREET, &mut errors);\n-        let district = text_field(\"district\", &input.district, MAX_REGION, &mut errors);\n-        let city = text_field(\"city\", &input.city, MAX_REGION, &mut errors);\n-        let province = text_field(\"province\", &input.province, MAX_REGION, &mut errors);\n-        let postal_code = collect(PostalCode::parse(&input.postal_code), &mut errors);\n-        let notes = match input.notes.as_deref().map(collapse_spaces) {\n-            Some(text) if !text.is_empty() => text_field(\"notes\", &text, MAX_NOTES, &mut errors),\n-            _ => None,\n-        };\n-\n-        match (\n-            recipient_name,\n-            phone,\n-            street,\n-            district,\n-            city,\n-            province,\n-            postal_code,\n-        ) {\n-            (\n-                Some(recipient_name),\n-                Some(phone),\n-                Some(street),\n-                Some(district),\n-                Some(city),\n-                Some(province),\n-                Some(postal_code),\n-            ) if errors.is_empty() => Ok(Self {\n-                recipient_name,\n-                phone,\n-                street,\n-                district,\n-                city,\n-                province,\n-                postal_code,\n-                notes,\n-            }),\n-            _ => Err(ValidationError::new(ADDRESS_INVALID, errors)),\n-        }\n+        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n impl Address {\n     /// Kunci wilayah (provinsi + kota/kabupaten) untuk mencocokkan tarif ongkir.\n     #[must_use]\n     pub fn region_key(&self) -> RegionKey {\n         RegionKey::new(self.province.as_str(), self.city.as_str())\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "<impl TryFrom<AddressInput> for Address>::try_from",
+      "return_type": "-> Result<Self, Self::Error>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 290
+        },
+        "start": {
+          "column": 5,
+          "line": 238
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:243:9: replace <impl TryFrom<AddressInput> for Address>::try_from -> Result<Self, Self::Error> with Ok(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Ok(Default::default())",
+    "span": {
+      "end": {
+        "column": 10,
+        "line": 289
+      },
+      "start": {
+        "column": 9,
+        "line": 243
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace match guard !text.is_empty() with true in <impl TryFrom<AddressInput> for Address>::try_from\n@@ -249,17 +249,17 @@\n         );\n         let phone = collect(Phone::parse(&input.phone), &mut errors);\n         let street = text_field(\"street\", &input.street, MAX_STREET, &mut errors);\n         let district = text_field(\"district\", &input.district, MAX_REGION, &mut errors);\n         let city = text_field(\"city\", &input.city, MAX_REGION, &mut errors);\n         let province = text_field(\"province\", &input.province, MAX_REGION, &mut errors);\n         let postal_code = collect(PostalCode::parse(&input.postal_code), &mut errors);\n         let notes = match input.notes.as_deref().map(collapse_spaces) {\n-            Some(text) if !text.is_empty() => text_field(\"notes\", &text, MAX_NOTES, &mut errors),\n+            Some(text) if true /* ~ changed by cargo-mutants ~ */ => text_field(\"notes\", &text, MAX_NOTES, &mut errors),\n             _ => None,\n         };\n \n         match (\n             recipient_name,\n             phone,\n             street,\n             district,\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "<impl TryFrom<AddressInput> for Address>::try_from",
+      "return_type": "-> Result<Self, Self::Error>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 290
+        },
+        "start": {
+          "column": 5,
+          "line": 238
+        }
+      }
+    },
+    "genre": "MatchArmGuard",
+    "name": "crates/shared-kernel/src/address.rs:257:27: replace match guard !text.is_empty() with true in <impl TryFrom<AddressInput> for Address>::try_from",
+    "package": "shared-kernel",
+    "replacement": "true",
+    "span": {
+      "end": {
+        "column": 43,
+        "line": 257
+      },
+      "start": {
+        "column": 27,
+        "line": 257
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace match guard !text.is_empty() with false in <impl TryFrom<AddressInput> for Address>::try_from\n@@ -249,17 +249,17 @@\n         );\n         let phone = collect(Phone::parse(&input.phone), &mut errors);\n         let street = text_field(\"street\", &input.street, MAX_STREET, &mut errors);\n         let district = text_field(\"district\", &input.district, MAX_REGION, &mut errors);\n         let city = text_field(\"city\", &input.city, MAX_REGION, &mut errors);\n         let province = text_field(\"province\", &input.province, MAX_REGION, &mut errors);\n         let postal_code = collect(PostalCode::parse(&input.postal_code), &mut errors);\n         let notes = match input.notes.as_deref().map(collapse_spaces) {\n-            Some(text) if !text.is_empty() => text_field(\"notes\", &text, MAX_NOTES, &mut errors),\n+            Some(text) if false /* ~ changed by cargo-mutants ~ */ => text_field(\"notes\", &text, MAX_NOTES, &mut errors),\n             _ => None,\n         };\n \n         match (\n             recipient_name,\n             phone,\n             street,\n             district,\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "<impl TryFrom<AddressInput> for Address>::try_from",
+      "return_type": "-> Result<Self, Self::Error>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 290
+        },
+        "start": {
+          "column": 5,
+          "line": 238
+        }
+      }
+    },
+    "genre": "MatchArmGuard",
+    "name": "crates/shared-kernel/src/address.rs:257:27: replace match guard !text.is_empty() with false in <impl TryFrom<AddressInput> for Address>::try_from",
+    "package": "shared-kernel",
+    "replacement": "false",
+    "span": {
+      "end": {
+        "column": 43,
+        "line": 257
+      },
+      "start": {
+        "column": 27,
+        "line": 257
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ delete ! in <impl TryFrom<AddressInput> for Address>::try_from\n@@ -249,17 +249,17 @@\n         );\n         let phone = collect(Phone::parse(&input.phone), &mut errors);\n         let street = text_field(\"street\", &input.street, MAX_STREET, &mut errors);\n         let district = text_field(\"district\", &input.district, MAX_REGION, &mut errors);\n         let city = text_field(\"city\", &input.city, MAX_REGION, &mut errors);\n         let province = text_field(\"province\", &input.province, MAX_REGION, &mut errors);\n         let postal_code = collect(PostalCode::parse(&input.postal_code), &mut errors);\n         let notes = match input.notes.as_deref().map(collapse_spaces) {\n-            Some(text) if !text.is_empty() => text_field(\"notes\", &text, MAX_NOTES, &mut errors),\n+            Some(text) if  /* ~ changed by cargo-mutants ~ */text.is_empty() => text_field(\"notes\", &text, MAX_NOTES, &mut errors),\n             _ => None,\n         };\n \n         match (\n             recipient_name,\n             phone,\n             street,\n             district,\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "<impl TryFrom<AddressInput> for Address>::try_from",
+      "return_type": "-> Result<Self, Self::Error>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 290
+        },
+        "start": {
+          "column": 5,
+          "line": 238
+        }
+      }
+    },
+    "genre": "UnaryOperator",
+    "name": "crates/shared-kernel/src/address.rs:257:27: delete ! in <impl TryFrom<AddressInput> for Address>::try_from",
+    "package": "shared-kernel",
+    "replacement": "",
+    "span": {
+      "end": {
+        "column": 28,
+        "line": 257
+      },
+      "start": {
+        "column": 27,
+        "line": 257
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace match guard errors.is_empty() with true in <impl TryFrom<AddressInput> for Address>::try_from\n@@ -270,17 +270,17 @@\n             (\n                 Some(recipient_name),\n                 Some(phone),\n                 Some(street),\n                 Some(district),\n                 Some(city),\n                 Some(province),\n                 Some(postal_code),\n-            ) if errors.is_empty() => Ok(Self {\n+            ) if true /* ~ changed by cargo-mutants ~ */ => Ok(Self {\n                 recipient_name,\n                 phone,\n                 street,\n                 district,\n                 city,\n                 province,\n                 postal_code,\n                 notes,\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "<impl TryFrom<AddressInput> for Address>::try_from",
+      "return_type": "-> Result<Self, Self::Error>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 290
+        },
+        "start": {
+          "column": 5,
+          "line": 238
+        }
+      }
+    },
+    "genre": "MatchArmGuard",
+    "name": "crates/shared-kernel/src/address.rs:278:18: replace match guard errors.is_empty() with true in <impl TryFrom<AddressInput> for Address>::try_from",
+    "package": "shared-kernel",
+    "replacement": "true",
+    "span": {
+      "end": {
+        "column": 35,
+        "line": 278
+      },
+      "start": {
+        "column": 18,
+        "line": 278
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace match guard errors.is_empty() with false in <impl TryFrom<AddressInput> for Address>::try_from\n@@ -270,17 +270,17 @@\n             (\n                 Some(recipient_name),\n                 Some(phone),\n                 Some(street),\n                 Some(district),\n                 Some(city),\n                 Some(province),\n                 Some(postal_code),\n-            ) if errors.is_empty() => Ok(Self {\n+            ) if false /* ~ changed by cargo-mutants ~ */ => Ok(Self {\n                 recipient_name,\n                 phone,\n                 street,\n                 district,\n                 city,\n                 province,\n                 postal_code,\n                 notes,\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "<impl TryFrom<AddressInput> for Address>::try_from",
+      "return_type": "-> Result<Self, Self::Error>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 290
+        },
+        "start": {
+          "column": 5,
+          "line": 238
+        }
+      }
+    },
+    "genre": "MatchArmGuard",
+    "name": "crates/shared-kernel/src/address.rs:278:18: replace match guard errors.is_empty() with false in <impl TryFrom<AddressInput> for Address>::try_from",
+    "package": "shared-kernel",
+    "replacement": "false",
+    "span": {
+      "end": {
+        "column": 35,
+        "line": 278
+      },
+      "start": {
+        "column": 18,
+        "line": 278
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Address::region_key -> RegionKey with Default::default()\n@@ -289,17 +289,17 @@\n         }\n     }\n }\n \n impl Address {\n     /// Kunci wilayah (provinsi + kota/kabupaten) untuk mencocokkan tarif ongkir.\n     #[must_use]\n     pub fn region_key(&self) -> RegionKey {\n-        RegionKey::new(self.province.as_str(), self.city.as_str())\n+        Default::default() /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Nama penerima.\n     #[must_use]\n     pub fn recipient_name(&self) -> &str {\n         self.recipient_name.as_str()\n     }\n \n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Address::region_key",
+      "return_type": "-> RegionKey",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 298
+        },
+        "start": {
+          "column": 5,
+          "line": 294
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:297:9: replace Address::region_key -> RegionKey with Default::default()",
+    "package": "shared-kernel",
+    "replacement": "Default::default()",
+    "span": {
+      "end": {
+        "column": 67,
+        "line": 297
+      },
+      "start": {
+        "column": 9,
+        "line": 297
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Address::recipient_name -> &str with \"\"\n@@ -295,17 +295,17 @@\n     #[must_use]\n     pub fn region_key(&self) -> RegionKey {\n         RegionKey::new(self.province.as_str(), self.city.as_str())\n     }\n \n     /// Nama penerima.\n     #[must_use]\n     pub fn recipient_name(&self) -> &str {\n-        self.recipient_name.as_str()\n+        \"\" /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Nomor ponsel.\n     #[must_use]\n     pub fn phone(&self) -> &Phone {\n         &self.phone\n     }\n \n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Address::recipient_name",
+      "return_type": "-> &str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 304
+        },
+        "start": {
+          "column": 5,
+          "line": 300
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:303:9: replace Address::recipient_name -> &str with \"\"",
+    "package": "shared-kernel",
+    "replacement": "\"\"",
+    "span": {
+      "end": {
+        "column": 37,
+        "line": 303
+      },
+      "start": {
+        "column": 9,
+        "line": 303
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Address::recipient_name -> &str with \"xyzzy\"\n@@ -295,17 +295,17 @@\n     #[must_use]\n     pub fn region_key(&self) -> RegionKey {\n         RegionKey::new(self.province.as_str(), self.city.as_str())\n     }\n \n     /// Nama penerima.\n     #[must_use]\n     pub fn recipient_name(&self) -> &str {\n-        self.recipient_name.as_str()\n+        \"xyzzy\" /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Nomor ponsel.\n     #[must_use]\n     pub fn phone(&self) -> &Phone {\n         &self.phone\n     }\n \n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Address::recipient_name",
+      "return_type": "-> &str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 304
+        },
+        "start": {
+          "column": 5,
+          "line": 300
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:303:9: replace Address::recipient_name -> &str with \"xyzzy\"",
+    "package": "shared-kernel",
+    "replacement": "\"xyzzy\"",
+    "span": {
+      "end": {
+        "column": 37,
+        "line": 303
+      },
+      "start": {
+        "column": 9,
+        "line": 303
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Address::phone -> &Phone with Box::leak(Box::new(Default::default()))\n@@ -301,17 +301,17 @@\n     #[must_use]\n     pub fn recipient_name(&self) -> &str {\n         self.recipient_name.as_str()\n     }\n \n     /// Nomor ponsel.\n     #[must_use]\n     pub fn phone(&self) -> &Phone {\n-        &self.phone\n+        Box::leak(Box::new(Default::default())) /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Alamat jalan.\n     #[must_use]\n     pub fn street(&self) -> &str {\n         self.street.as_str()\n     }\n \n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Address::phone",
+      "return_type": "-> &Phone",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 310
+        },
+        "start": {
+          "column": 5,
+          "line": 306
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:309:9: replace Address::phone -> &Phone with Box::leak(Box::new(Default::default()))",
+    "package": "shared-kernel",
+    "replacement": "Box::leak(Box::new(Default::default()))",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 309
+      },
+      "start": {
+        "column": 9,
+        "line": 309
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Address::street -> &str with \"\"\n@@ -307,17 +307,17 @@\n     #[must_use]\n     pub fn phone(&self) -> &Phone {\n         &self.phone\n     }\n \n     /// Alamat jalan.\n     #[must_use]\n     pub fn street(&self) -> &str {\n-        self.street.as_str()\n+        \"\" /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Kecamatan.\n     #[must_use]\n     pub fn district(&self) -> &str {\n         self.district.as_str()\n     }\n \n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Address::street",
+      "return_type": "-> &str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 316
+        },
+        "start": {
+          "column": 5,
+          "line": 312
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:315:9: replace Address::street -> &str with \"\"",
+    "package": "shared-kernel",
+    "replacement": "\"\"",
+    "span": {
+      "end": {
+        "column": 29,
+        "line": 315
+      },
+      "start": {
+        "column": 9,
+        "line": 315
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Address::street -> &str with \"xyzzy\"\n@@ -307,17 +307,17 @@\n     #[must_use]\n     pub fn phone(&self) -> &Phone {\n         &self.phone\n     }\n \n     /// Alamat jalan.\n     #[must_use]\n     pub fn street(&self) -> &str {\n-        self.street.as_str()\n+        \"xyzzy\" /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Kecamatan.\n     #[must_use]\n     pub fn district(&self) -> &str {\n         self.district.as_str()\n     }\n \n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Address::street",
+      "return_type": "-> &str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 316
+        },
+        "start": {
+          "column": 5,
+          "line": 312
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:315:9: replace Address::street -> &str with \"xyzzy\"",
+    "package": "shared-kernel",
+    "replacement": "\"xyzzy\"",
+    "span": {
+      "end": {
+        "column": 29,
+        "line": 315
+      },
+      "start": {
+        "column": 9,
+        "line": 315
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Address::district -> &str with \"\"\n@@ -313,17 +313,17 @@\n     #[must_use]\n     pub fn street(&self) -> &str {\n         self.street.as_str()\n     }\n \n     /// Kecamatan.\n     #[must_use]\n     pub fn district(&self) -> &str {\n-        self.district.as_str()\n+        \"\" /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Kota/kabupaten.\n     #[must_use]\n     pub fn city(&self) -> &str {\n         self.city.as_str()\n     }\n \n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Address::district",
+      "return_type": "-> &str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 322
+        },
+        "start": {
+          "column": 5,
+          "line": 318
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:321:9: replace Address::district -> &str with \"\"",
+    "package": "shared-kernel",
+    "replacement": "\"\"",
+    "span": {
+      "end": {
+        "column": 31,
+        "line": 321
+      },
+      "start": {
+        "column": 9,
+        "line": 321
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Address::district -> &str with \"xyzzy\"\n@@ -313,17 +313,17 @@\n     #[must_use]\n     pub fn street(&self) -> &str {\n         self.street.as_str()\n     }\n \n     /// Kecamatan.\n     #[must_use]\n     pub fn district(&self) -> &str {\n-        self.district.as_str()\n+        \"xyzzy\" /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Kota/kabupaten.\n     #[must_use]\n     pub fn city(&self) -> &str {\n         self.city.as_str()\n     }\n \n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Address::district",
+      "return_type": "-> &str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 322
+        },
+        "start": {
+          "column": 5,
+          "line": 318
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:321:9: replace Address::district -> &str with \"xyzzy\"",
+    "package": "shared-kernel",
+    "replacement": "\"xyzzy\"",
+    "span": {
+      "end": {
+        "column": 31,
+        "line": 321
+      },
+      "start": {
+        "column": 9,
+        "line": 321
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Address::city -> &str with \"\"\n@@ -319,17 +319,17 @@\n     #[must_use]\n     pub fn district(&self) -> &str {\n         self.district.as_str()\n     }\n \n     /// Kota/kabupaten.\n     #[must_use]\n     pub fn city(&self) -> &str {\n-        self.city.as_str()\n+        \"\" /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Provinsi.\n     #[must_use]\n     pub fn province(&self) -> &str {\n         self.province.as_str()\n     }\n \n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Address::city",
+      "return_type": "-> &str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 328
+        },
+        "start": {
+          "column": 5,
+          "line": 324
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:327:9: replace Address::city -> &str with \"\"",
+    "package": "shared-kernel",
+    "replacement": "\"\"",
+    "span": {
+      "end": {
+        "column": 27,
+        "line": 327
+      },
+      "start": {
+        "column": 9,
+        "line": 327
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Address::city -> &str with \"xyzzy\"\n@@ -319,17 +319,17 @@\n     #[must_use]\n     pub fn district(&self) -> &str {\n         self.district.as_str()\n     }\n \n     /// Kota/kabupaten.\n     #[must_use]\n     pub fn city(&self) -> &str {\n-        self.city.as_str()\n+        \"xyzzy\" /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Provinsi.\n     #[must_use]\n     pub fn province(&self) -> &str {\n         self.province.as_str()\n     }\n \n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Address::city",
+      "return_type": "-> &str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 328
+        },
+        "start": {
+          "column": 5,
+          "line": 324
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:327:9: replace Address::city -> &str with \"xyzzy\"",
+    "package": "shared-kernel",
+    "replacement": "\"xyzzy\"",
+    "span": {
+      "end": {
+        "column": 27,
+        "line": 327
+      },
+      "start": {
+        "column": 9,
+        "line": 327
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Address::province -> &str with \"\"\n@@ -325,17 +325,17 @@\n     #[must_use]\n     pub fn city(&self) -> &str {\n         self.city.as_str()\n     }\n \n     /// Provinsi.\n     #[must_use]\n     pub fn province(&self) -> &str {\n-        self.province.as_str()\n+        \"\" /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Kode pos.\n     #[must_use]\n     pub fn postal_code(&self) -> &PostalCode {\n         &self.postal_code\n     }\n \n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Address::province",
+      "return_type": "-> &str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 334
+        },
+        "start": {
+          "column": 5,
+          "line": 330
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:333:9: replace Address::province -> &str with \"\"",
+    "package": "shared-kernel",
+    "replacement": "\"\"",
+    "span": {
+      "end": {
+        "column": 31,
+        "line": 333
+      },
+      "start": {
+        "column": 9,
+        "line": 333
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Address::province -> &str with \"xyzzy\"\n@@ -325,17 +325,17 @@\n     #[must_use]\n     pub fn city(&self) -> &str {\n         self.city.as_str()\n     }\n \n     /// Provinsi.\n     #[must_use]\n     pub fn province(&self) -> &str {\n-        self.province.as_str()\n+        \"xyzzy\" /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Kode pos.\n     #[must_use]\n     pub fn postal_code(&self) -> &PostalCode {\n         &self.postal_code\n     }\n \n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Address::province",
+      "return_type": "-> &str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 334
+        },
+        "start": {
+          "column": 5,
+          "line": 330
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:333:9: replace Address::province -> &str with \"xyzzy\"",
+    "package": "shared-kernel",
+    "replacement": "\"xyzzy\"",
+    "span": {
+      "end": {
+        "column": 31,
+        "line": 333
+      },
+      "start": {
+        "column": 9,
+        "line": 333
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Address::postal_code -> &PostalCode with Box::leak(Box::new(Default::default()))\n@@ -331,17 +331,17 @@\n     #[must_use]\n     pub fn province(&self) -> &str {\n         self.province.as_str()\n     }\n \n     /// Kode pos.\n     #[must_use]\n     pub fn postal_code(&self) -> &PostalCode {\n-        &self.postal_code\n+        Box::leak(Box::new(Default::default())) /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Catatan untuk kurir, bila ada.\n     #[must_use]\n     pub fn notes(&self) -> Option<&str> {\n         self.notes.as_ref().map(NonEmptyString::as_str)\n     }\n }\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Address::postal_code",
+      "return_type": "-> &PostalCode",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 340
+        },
+        "start": {
+          "column": 5,
+          "line": 336
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:339:9: replace Address::postal_code -> &PostalCode with Box::leak(Box::new(Default::default()))",
+    "package": "shared-kernel",
+    "replacement": "Box::leak(Box::new(Default::default()))",
+    "span": {
+      "end": {
+        "column": 26,
+        "line": 339
+      },
+      "start": {
+        "column": 9,
+        "line": 339
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Address::notes -> Option<&str> with None\n@@ -337,17 +337,17 @@\n     #[must_use]\n     pub fn postal_code(&self) -> &PostalCode {\n         &self.postal_code\n     }\n \n     /// Catatan untuk kurir, bila ada.\n     #[must_use]\n     pub fn notes(&self) -> Option<&str> {\n-        self.notes.as_ref().map(NonEmptyString::as_str)\n+        None /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n impl fmt::Debug for Address {\n     // Hanya data wilayah dan ponsel tersamar; nama dan jalan adalah data pribadi.\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         f.debug_struct(\"Address\")\n             .field(\"phone\", &self.phone)\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Address::notes",
+      "return_type": "-> Option<&str>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 346
+        },
+        "start": {
+          "column": 5,
+          "line": 342
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:345:9: replace Address::notes -> Option<&str> with None",
+    "package": "shared-kernel",
+    "replacement": "None",
+    "span": {
+      "end": {
+        "column": 56,
+        "line": 345
+      },
+      "start": {
+        "column": 9,
+        "line": 345
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Address::notes -> Option<&str> with Some(\"\")\n@@ -337,17 +337,17 @@\n     #[must_use]\n     pub fn postal_code(&self) -> &PostalCode {\n         &self.postal_code\n     }\n \n     /// Catatan untuk kurir, bila ada.\n     #[must_use]\n     pub fn notes(&self) -> Option<&str> {\n-        self.notes.as_ref().map(NonEmptyString::as_str)\n+        Some(\"\") /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n impl fmt::Debug for Address {\n     // Hanya data wilayah dan ponsel tersamar; nama dan jalan adalah data pribadi.\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         f.debug_struct(\"Address\")\n             .field(\"phone\", &self.phone)\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Address::notes",
+      "return_type": "-> Option<&str>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 346
+        },
+        "start": {
+          "column": 5,
+          "line": 342
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:345:9: replace Address::notes -> Option<&str> with Some(\"\")",
+    "package": "shared-kernel",
+    "replacement": "Some(\"\")",
+    "span": {
+      "end": {
+        "column": 56,
+        "line": 345
+      },
+      "start": {
+        "column": 9,
+        "line": 345
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace Address::notes -> Option<&str> with Some(\"xyzzy\")\n@@ -337,17 +337,17 @@\n     #[must_use]\n     pub fn postal_code(&self) -> &PostalCode {\n         &self.postal_code\n     }\n \n     /// Catatan untuk kurir, bila ada.\n     #[must_use]\n     pub fn notes(&self) -> Option<&str> {\n-        self.notes.as_ref().map(NonEmptyString::as_str)\n+        Some(\"xyzzy\") /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n impl fmt::Debug for Address {\n     // Hanya data wilayah dan ponsel tersamar; nama dan jalan adalah data pribadi.\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         f.debug_struct(\"Address\")\n             .field(\"phone\", &self.phone)\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "Address::notes",
+      "return_type": "-> Option<&str>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 346
+        },
+        "start": {
+          "column": 5,
+          "line": 342
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:345:9: replace Address::notes -> Option<&str> with Some(\"xyzzy\")",
+    "package": "shared-kernel",
+    "replacement": "Some(\"xyzzy\")",
+    "span": {
+      "end": {
+        "column": 56,
+        "line": 345
+      },
+      "start": {
+        "column": 9,
+        "line": 345
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/address.rs\n+++ replace <impl fmt::Debug for Address>::fmt -> fmt::Result with Ok(Default::default())\n@@ -344,22 +344,17 @@\n     pub fn notes(&self) -> Option<&str> {\n         self.notes.as_ref().map(NonEmptyString::as_str)\n     }\n }\n \n impl fmt::Debug for Address {\n     // Hanya data wilayah dan ponsel tersamar; nama dan jalan adalah data pribadi.\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n-        f.debug_struct(\"Address\")\n-            .field(\"phone\", &self.phone)\n-            .field(\"city\", &self.city.as_str())\n-            .field(\"province\", &self.province.as_str())\n-            .field(\"postal_code\", &self.postal_code.as_str())\n-            .finish_non_exhaustive()\n+        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n #[cfg(test)]\n #[allow(clippy::unwrap_used, clippy::expect_used)] // Kode uji (engineering-standards 2.1).\n mod tests {\n     use super::*;\n     use proptest::prelude::*;\n",
+    "file": "crates/shared-kernel/src/address.rs",
+    "function": {
+      "function_name": "<impl fmt::Debug for Address>::fmt",
+      "return_type": "-> fmt::Result",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 358
+        },
+        "start": {
+          "column": 5,
+          "line": 351
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/address.rs:352:9: replace <impl fmt::Debug for Address>::fmt -> fmt::Result with Ok(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Ok(Default::default())",
+    "span": {
+      "end": {
+        "column": 37,
+        "line": 357
+      },
+      "start": {
+        "column": 9,
+        "line": 352
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/ids.rs\n+++ replace <impl DomainError for IdError>::code -> &'static str with \"\"\n@@ -4,17 +4,17 @@\n \n /// Teks yang diberikan bukan UUID standar.\n #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]\n #[error(\"ID bukan UUID yang valid\")]\n pub struct IdError;\n \n impl DomainError for IdError {\n     fn code(&self) -> &'static str {\n-        \"INVALID_ID\"\n+        \"\" /* ~ changed by cargo-mutants ~ */\n     }\n \n     fn kind(&self) -> ErrorKind {\n         ErrorKind::Validation\n     }\n }\n \n /// Mem-parse UUID berformat standar 8-4-4-4-12 (huruf besar/kecil diterima).\n",
+    "file": "crates/shared-kernel/src/ids.rs",
+    "function": {
+      "function_name": "<impl DomainError for IdError>::code",
+      "return_type": "-> &'static str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 13
+        },
+        "start": {
+          "column": 5,
+          "line": 11
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/ids.rs:12:9: replace <impl DomainError for IdError>::code -> &'static str with \"\"",
+    "package": "shared-kernel",
+    "replacement": "\"\"",
+    "span": {
+      "end": {
+        "column": 21,
+        "line": 12
+      },
+      "start": {
+        "column": 9,
+        "line": 12
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/ids.rs\n+++ replace <impl DomainError for IdError>::code -> &'static str with \"xyzzy\"\n@@ -4,17 +4,17 @@\n \n /// Teks yang diberikan bukan UUID standar.\n #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]\n #[error(\"ID bukan UUID yang valid\")]\n pub struct IdError;\n \n impl DomainError for IdError {\n     fn code(&self) -> &'static str {\n-        \"INVALID_ID\"\n+        \"xyzzy\" /* ~ changed by cargo-mutants ~ */\n     }\n \n     fn kind(&self) -> ErrorKind {\n         ErrorKind::Validation\n     }\n }\n \n /// Mem-parse UUID berformat standar 8-4-4-4-12 (huruf besar/kecil diterima).\n",
+    "file": "crates/shared-kernel/src/ids.rs",
+    "function": {
+      "function_name": "<impl DomainError for IdError>::code",
+      "return_type": "-> &'static str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 13
+        },
+        "start": {
+          "column": 5,
+          "line": 11
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/ids.rs:12:9: replace <impl DomainError for IdError>::code -> &'static str with \"xyzzy\"",
+    "package": "shared-kernel",
+    "replacement": "\"xyzzy\"",
+    "span": {
+      "end": {
+        "column": 21,
+        "line": 12
+      },
+      "start": {
+        "column": 9,
+        "line": 12
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/ids.rs\n+++ replace <impl DomainError for IdError>::kind -> ErrorKind with Default::default()\n@@ -8,17 +8,17 @@\n pub struct IdError;\n \n impl DomainError for IdError {\n     fn code(&self) -> &'static str {\n         \"INVALID_ID\"\n     }\n \n     fn kind(&self) -> ErrorKind {\n-        ErrorKind::Validation\n+        Default::default() /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n /// Mem-parse UUID berformat standar 8-4-4-4-12 (huruf besar/kecil diterima).\n fn parse_uuid(text: &str) -> Result<uuid::Uuid, IdError> {\n     // `Uuid::parse_str` juga menerima bentuk `urn:` dan `{...}`; di sini hanya bentuk standar.\n     if text.len() != 36 {\n         return Err(IdError);\n",
+    "file": "crates/shared-kernel/src/ids.rs",
+    "function": {
+      "function_name": "<impl DomainError for IdError>::kind",
+      "return_type": "-> ErrorKind",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 17
+        },
+        "start": {
+          "column": 5,
+          "line": 15
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/ids.rs:16:9: replace <impl DomainError for IdError>::kind -> ErrorKind with Default::default()",
+    "package": "shared-kernel",
+    "replacement": "Default::default()",
+    "span": {
+      "end": {
+        "column": 30,
+        "line": 16
+      },
+      "start": {
+        "column": 9,
+        "line": 16
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/ids.rs\n+++ replace parse_uuid -> Result<uuid::Uuid, IdError> with Ok(Default::default())\n@@ -15,20 +15,17 @@\n     fn kind(&self) -> ErrorKind {\n         ErrorKind::Validation\n     }\n }\n \n /// Mem-parse UUID berformat standar 8-4-4-4-12 (huruf besar/kecil diterima).\n fn parse_uuid(text: &str) -> Result<uuid::Uuid, IdError> {\n     // `Uuid::parse_str` juga menerima bentuk `urn:` dan `{...}`; di sini hanya bentuk standar.\n-    if text.len() != 36 {\n-        return Err(IdError);\n-    }\n-    uuid::Uuid::parse_str(text).map_err(|_| IdError)\n+    Ok(Default::default()) /* ~ changed by cargo-mutants ~ */\n }\n \n /// Mendefinisikan newtype ID yang tidak bisa tertukar dengan ID jenis lain.\n macro_rules! define_id {\n     ($(#[$meta:meta])* $name:ident) => {\n         $(#[$meta])*\n         #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]\n         #[cfg_attr(feature = \"sqlx\", derive(sqlx::Type), sqlx(transparent))]\n",
+    "file": "crates/shared-kernel/src/ids.rs",
+    "function": {
+      "function_name": "parse_uuid",
+      "return_type": "-> Result<uuid::Uuid, IdError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 27
+        },
+        "start": {
+          "column": 1,
+          "line": 20
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/ids.rs:23:5: replace parse_uuid -> Result<uuid::Uuid, IdError> with Ok(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Ok(Default::default())",
+    "span": {
+      "end": {
+        "column": 53,
+        "line": 26
+      },
+      "start": {
+        "column": 5,
+        "line": 23
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/ids.rs\n+++ replace != with == in parse_uuid\n@@ -15,17 +15,17 @@\n     fn kind(&self) -> ErrorKind {\n         ErrorKind::Validation\n     }\n }\n \n /// Mem-parse UUID berformat standar 8-4-4-4-12 (huruf besar/kecil diterima).\n fn parse_uuid(text: &str) -> Result<uuid::Uuid, IdError> {\n     // `Uuid::parse_str` juga menerima bentuk `urn:` dan `{...}`; di sini hanya bentuk standar.\n-    if text.len() != 36 {\n+    if text.len() == /* ~ changed by cargo-mutants ~ */ 36 {\n         return Err(IdError);\n     }\n     uuid::Uuid::parse_str(text).map_err(|_| IdError)\n }\n \n /// Mendefinisikan newtype ID yang tidak bisa tertukar dengan ID jenis lain.\n macro_rules! define_id {\n     ($(#[$meta:meta])* $name:ident) => {\n",
+    "file": "crates/shared-kernel/src/ids.rs",
+    "function": {
+      "function_name": "parse_uuid",
+      "return_type": "-> Result<uuid::Uuid, IdError>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 27
+        },
+        "start": {
+          "column": 1,
+          "line": 20
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/ids.rs:23:19: replace != with == in parse_uuid",
+    "package": "shared-kernel",
+    "replacement": "==",
+    "span": {
+      "end": {
+        "column": 21,
+        "line": 23
+      },
+      "start": {
+        "column": 19,
+        "line": 23
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace <impl DomainError for MoneyError>::code -> &'static str with \"\"\n@@ -15,21 +15,17 @@\n     Overflow,\n     /// Persen diskon di luar 0–10.000 basis poin.\n     #[error(\"persen harus antara 0 dan 10.000 basis poin\")]\n     RateOutOfRange,\n }\n \n impl DomainError for MoneyError {\n     fn code(&self) -> &'static str {\n-        match self {\n-            Self::Negative => \"MONEY_NEGATIVE\",\n-            Self::Overflow => \"MONEY_OVERFLOW\",\n-            Self::RateOutOfRange => \"MONEY_RATE_INVALID\",\n-        }\n+        \"\" /* ~ changed by cargo-mutants ~ */\n     }\n \n     fn kind(&self) -> ErrorKind {\n         ErrorKind::Validation\n     }\n }\n \n /// Basis poin persen: 0 sampai 10.000 (100,00 %).\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "<impl DomainError for MoneyError>::code",
+      "return_type": "-> &'static str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 28
+        },
+        "start": {
+          "column": 5,
+          "line": 22
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:23:9: replace <impl DomainError for MoneyError>::code -> &'static str with \"\"",
+    "package": "shared-kernel",
+    "replacement": "\"\"",
+    "span": {
+      "end": {
+        "column": 10,
+        "line": 27
+      },
+      "start": {
+        "column": 9,
+        "line": 23
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace <impl DomainError for MoneyError>::code -> &'static str with \"xyzzy\"\n@@ -15,21 +15,17 @@\n     Overflow,\n     /// Persen diskon di luar 0–10.000 basis poin.\n     #[error(\"persen harus antara 0 dan 10.000 basis poin\")]\n     RateOutOfRange,\n }\n \n impl DomainError for MoneyError {\n     fn code(&self) -> &'static str {\n-        match self {\n-            Self::Negative => \"MONEY_NEGATIVE\",\n-            Self::Overflow => \"MONEY_OVERFLOW\",\n-            Self::RateOutOfRange => \"MONEY_RATE_INVALID\",\n-        }\n+        \"xyzzy\" /* ~ changed by cargo-mutants ~ */\n     }\n \n     fn kind(&self) -> ErrorKind {\n         ErrorKind::Validation\n     }\n }\n \n /// Basis poin persen: 0 sampai 10.000 (100,00 %).\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "<impl DomainError for MoneyError>::code",
+      "return_type": "-> &'static str",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 28
+        },
+        "start": {
+          "column": 5,
+          "line": 22
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:23:9: replace <impl DomainError for MoneyError>::code -> &'static str with \"xyzzy\"",
+    "package": "shared-kernel",
+    "replacement": "\"xyzzy\"",
+    "span": {
+      "end": {
+        "column": 10,
+        "line": 27
+      },
+      "start": {
+        "column": 9,
+        "line": 23
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace <impl DomainError for MoneyError>::kind -> ErrorKind with Default::default()\n@@ -23,17 +23,17 @@\n         match self {\n             Self::Negative => \"MONEY_NEGATIVE\",\n             Self::Overflow => \"MONEY_OVERFLOW\",\n             Self::RateOutOfRange => \"MONEY_RATE_INVALID\",\n         }\n     }\n \n     fn kind(&self) -> ErrorKind {\n-        ErrorKind::Validation\n+        Default::default() /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n /// Basis poin persen: 0 sampai 10.000 (100,00 %).\n #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]\n pub struct BasisPoints(u16);\n \n impl BasisPoints {\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "<impl DomainError for MoneyError>::kind",
+      "return_type": "-> ErrorKind",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 32
+        },
+        "start": {
+          "column": 5,
+          "line": 30
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:31:9: replace <impl DomainError for MoneyError>::kind -> ErrorKind with Default::default()",
+    "package": "shared-kernel",
+    "replacement": "Default::default()",
+    "span": {
+      "end": {
+        "column": 30,
+        "line": 31
+      },
+      "start": {
+        "column": 9,
+        "line": 31
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace BasisPoints::value -> u16 with 0\n@@ -49,17 +49,17 @@\n             return Err(MoneyError::RateOutOfRange);\n         }\n         Ok(Self(value))\n     }\n \n     /// Nilai dalam basis poin.\n     #[must_use]\n     pub fn value(self) -> u16 {\n-        self.0\n+        0 /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n /// Uang dalam rupiah bulat, 0 sampai `i64::MAX`.\n ///\n /// Tidak ada operator `+`, `-`, `*`; gunakan metode terperiksa agar overflow tidak diam-diam.\n ///\n /// ```\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "BasisPoints::value",
+      "return_type": "-> u16",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 58
+        },
+        "start": {
+          "column": 5,
+          "line": 54
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:57:9: replace BasisPoints::value -> u16 with 0",
+    "package": "shared-kernel",
+    "replacement": "0",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 57
+      },
+      "start": {
+        "column": 9,
+        "line": 57
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace BasisPoints::value -> u16 with 1\n@@ -49,17 +49,17 @@\n             return Err(MoneyError::RateOutOfRange);\n         }\n         Ok(Self(value))\n     }\n \n     /// Nilai dalam basis poin.\n     #[must_use]\n     pub fn value(self) -> u16 {\n-        self.0\n+        1 /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n /// Uang dalam rupiah bulat, 0 sampai `i64::MAX`.\n ///\n /// Tidak ada operator `+`, `-`, `*`; gunakan metode terperiksa agar overflow tidak diam-diam.\n ///\n /// ```\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "BasisPoints::value",
+      "return_type": "-> u16",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 58
+        },
+        "start": {
+          "column": 5,
+          "line": 54
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:57:9: replace BasisPoints::value -> u16 with 1",
+    "package": "shared-kernel",
+    "replacement": "1",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 57
+      },
+      "start": {
+        "column": 9,
+        "line": 57
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace Rupiah::value -> i64 with 0\n@@ -89,17 +89,17 @@\n             return Err(MoneyError::Negative);\n         }\n         Ok(Self(value))\n     }\n \n     /// Nilai dalam rupiah.\n     #[must_use]\n     pub fn value(self) -> i64 {\n-        self.0\n+        0 /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Penjumlahan terperiksa.\n     ///\n     /// # Errors\n     /// [`MoneyError::Overflow`] bila hasil melewati `i64::MAX`.\n     pub fn checked_add(self, other: Self) -> Result<Self, MoneyError> {\n         self.0\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "Rupiah::value",
+      "return_type": "-> i64",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 98
+        },
+        "start": {
+          "column": 5,
+          "line": 94
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:97:9: replace Rupiah::value -> i64 with 0",
+    "package": "shared-kernel",
+    "replacement": "0",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 97
+      },
+      "start": {
+        "column": 9,
+        "line": 97
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace Rupiah::value -> i64 with 1\n@@ -89,17 +89,17 @@\n             return Err(MoneyError::Negative);\n         }\n         Ok(Self(value))\n     }\n \n     /// Nilai dalam rupiah.\n     #[must_use]\n     pub fn value(self) -> i64 {\n-        self.0\n+        1 /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Penjumlahan terperiksa.\n     ///\n     /// # Errors\n     /// [`MoneyError::Overflow`] bila hasil melewati `i64::MAX`.\n     pub fn checked_add(self, other: Self) -> Result<Self, MoneyError> {\n         self.0\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "Rupiah::value",
+      "return_type": "-> i64",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 98
+        },
+        "start": {
+          "column": 5,
+          "line": 94
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:97:9: replace Rupiah::value -> i64 with 1",
+    "package": "shared-kernel",
+    "replacement": "1",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 97
+      },
+      "start": {
+        "column": 9,
+        "line": 97
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace Rupiah::value -> i64 with -1\n@@ -89,17 +89,17 @@\n             return Err(MoneyError::Negative);\n         }\n         Ok(Self(value))\n     }\n \n     /// Nilai dalam rupiah.\n     #[must_use]\n     pub fn value(self) -> i64 {\n-        self.0\n+        -1 /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Penjumlahan terperiksa.\n     ///\n     /// # Errors\n     /// [`MoneyError::Overflow`] bila hasil melewati `i64::MAX`.\n     pub fn checked_add(self, other: Self) -> Result<Self, MoneyError> {\n         self.0\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "Rupiah::value",
+      "return_type": "-> i64",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 98
+        },
+        "start": {
+          "column": 5,
+          "line": 94
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:97:9: replace Rupiah::value -> i64 with -1",
+    "package": "shared-kernel",
+    "replacement": "-1",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 97
+      },
+      "start": {
+        "column": 9,
+        "line": 97
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace Rupiah::checked_add -> Result<Self, MoneyError> with Ok(Default::default())\n@@ -97,20 +97,17 @@\n         self.0\n     }\n \n     /// Penjumlahan terperiksa.\n     ///\n     /// # Errors\n     /// [`MoneyError::Overflow`] bila hasil melewati `i64::MAX`.\n     pub fn checked_add(self, other: Self) -> Result<Self, MoneyError> {\n-        self.0\n-            .checked_add(other.0)\n-            .map(Self)\n-            .ok_or(MoneyError::Overflow)\n+        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Pengurangan terperiksa.\n     ///\n     /// # Errors\n     /// [`MoneyError::Negative`] bila `other` lebih besar dari `self`.\n     pub fn checked_sub(self, other: Self) -> Result<Self, MoneyError> {\n         if other.0 > self.0 {\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "Rupiah::checked_add",
+      "return_type": "-> Result<Self, MoneyError>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 109
+        },
+        "start": {
+          "column": 5,
+          "line": 100
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:105:9: replace Rupiah::checked_add -> Result<Self, MoneyError> with Ok(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Ok(Default::default())",
+    "span": {
+      "end": {
+        "column": 41,
+        "line": 108
+      },
+      "start": {
+        "column": 9,
+        "line": 105
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace Rupiah::checked_sub -> Result<Self, MoneyError> with Ok(Default::default())\n@@ -108,20 +108,17 @@\n             .ok_or(MoneyError::Overflow)\n     }\n \n     /// Pengurangan terperiksa.\n     ///\n     /// # Errors\n     /// [`MoneyError::Negative`] bila `other` lebih besar dari `self`.\n     pub fn checked_sub(self, other: Self) -> Result<Self, MoneyError> {\n-        if other.0 > self.0 {\n-            return Err(MoneyError::Negative);\n-        }\n-        Ok(Self(self.0 - other.0))\n+        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Pengurangan yang dibatasi nol, untuk diskon yang tidak boleh membuat total negatif.\n     #[must_use]\n     pub fn saturating_sub(self, other: Self) -> Self {\n         Self(self.0.saturating_sub(other.0).max(0))\n     }\n \n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "Rupiah::checked_sub",
+      "return_type": "-> Result<Self, MoneyError>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 120
+        },
+        "start": {
+          "column": 5,
+          "line": 111
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:116:9: replace Rupiah::checked_sub -> Result<Self, MoneyError> with Ok(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Ok(Default::default())",
+    "span": {
+      "end": {
+        "column": 35,
+        "line": 119
+      },
+      "start": {
+        "column": 9,
+        "line": 116
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace > with == in Rupiah::checked_sub\n@@ -108,17 +108,17 @@\n             .ok_or(MoneyError::Overflow)\n     }\n \n     /// Pengurangan terperiksa.\n     ///\n     /// # Errors\n     /// [`MoneyError::Negative`] bila `other` lebih besar dari `self`.\n     pub fn checked_sub(self, other: Self) -> Result<Self, MoneyError> {\n-        if other.0 > self.0 {\n+        if other.0 == /* ~ changed by cargo-mutants ~ */ self.0 {\n             return Err(MoneyError::Negative);\n         }\n         Ok(Self(self.0 - other.0))\n     }\n \n     /// Pengurangan yang dibatasi nol, untuk diskon yang tidak boleh membuat total negatif.\n     #[must_use]\n     pub fn saturating_sub(self, other: Self) -> Self {\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "Rupiah::checked_sub",
+      "return_type": "-> Result<Self, MoneyError>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 120
+        },
+        "start": {
+          "column": 5,
+          "line": 111
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/money.rs:116:20: replace > with == in Rupiah::checked_sub",
+    "package": "shared-kernel",
+    "replacement": "==",
+    "span": {
+      "end": {
+        "column": 21,
+        "line": 116
+      },
+      "start": {
+        "column": 20,
+        "line": 116
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace > with < in Rupiah::checked_sub\n@@ -108,17 +108,17 @@\n             .ok_or(MoneyError::Overflow)\n     }\n \n     /// Pengurangan terperiksa.\n     ///\n     /// # Errors\n     /// [`MoneyError::Negative`] bila `other` lebih besar dari `self`.\n     pub fn checked_sub(self, other: Self) -> Result<Self, MoneyError> {\n-        if other.0 > self.0 {\n+        if other.0 < /* ~ changed by cargo-mutants ~ */ self.0 {\n             return Err(MoneyError::Negative);\n         }\n         Ok(Self(self.0 - other.0))\n     }\n \n     /// Pengurangan yang dibatasi nol, untuk diskon yang tidak boleh membuat total negatif.\n     #[must_use]\n     pub fn saturating_sub(self, other: Self) -> Self {\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "Rupiah::checked_sub",
+      "return_type": "-> Result<Self, MoneyError>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 120
+        },
+        "start": {
+          "column": 5,
+          "line": 111
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/money.rs:116:20: replace > with < in Rupiah::checked_sub",
+    "package": "shared-kernel",
+    "replacement": "<",
+    "span": {
+      "end": {
+        "column": 21,
+        "line": 116
+      },
+      "start": {
+        "column": 20,
+        "line": 116
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace > with >= in Rupiah::checked_sub\n@@ -108,17 +108,17 @@\n             .ok_or(MoneyError::Overflow)\n     }\n \n     /// Pengurangan terperiksa.\n     ///\n     /// # Errors\n     /// [`MoneyError::Negative`] bila `other` lebih besar dari `self`.\n     pub fn checked_sub(self, other: Self) -> Result<Self, MoneyError> {\n-        if other.0 > self.0 {\n+        if other.0 >= /* ~ changed by cargo-mutants ~ */ self.0 {\n             return Err(MoneyError::Negative);\n         }\n         Ok(Self(self.0 - other.0))\n     }\n \n     /// Pengurangan yang dibatasi nol, untuk diskon yang tidak boleh membuat total negatif.\n     #[must_use]\n     pub fn saturating_sub(self, other: Self) -> Self {\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "Rupiah::checked_sub",
+      "return_type": "-> Result<Self, MoneyError>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 120
+        },
+        "start": {
+          "column": 5,
+          "line": 111
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/money.rs:116:20: replace > with >= in Rupiah::checked_sub",
+    "package": "shared-kernel",
+    "replacement": ">=",
+    "span": {
+      "end": {
+        "column": 21,
+        "line": 116
+      },
+      "start": {
+        "column": 20,
+        "line": 116
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace - with + in Rupiah::checked_sub\n@@ -111,17 +111,17 @@\n     /// Pengurangan terperiksa.\n     ///\n     /// # Errors\n     /// [`MoneyError::Negative`] bila `other` lebih besar dari `self`.\n     pub fn checked_sub(self, other: Self) -> Result<Self, MoneyError> {\n         if other.0 > self.0 {\n             return Err(MoneyError::Negative);\n         }\n-        Ok(Self(self.0 - other.0))\n+        Ok(Self(self.0 + /* ~ changed by cargo-mutants ~ */ other.0))\n     }\n \n     /// Pengurangan yang dibatasi nol, untuk diskon yang tidak boleh membuat total negatif.\n     #[must_use]\n     pub fn saturating_sub(self, other: Self) -> Self {\n         Self(self.0.saturating_sub(other.0).max(0))\n     }\n \n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "Rupiah::checked_sub",
+      "return_type": "-> Result<Self, MoneyError>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 120
+        },
+        "start": {
+          "column": 5,
+          "line": 111
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/money.rs:119:24: replace - with + in Rupiah::checked_sub",
+    "package": "shared-kernel",
+    "replacement": "+",
+    "span": {
+      "end": {
+        "column": 25,
+        "line": 119
+      },
+      "start": {
+        "column": 24,
+        "line": 119
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace - with / in Rupiah::checked_sub\n@@ -111,17 +111,17 @@\n     /// Pengurangan terperiksa.\n     ///\n     /// # Errors\n     /// [`MoneyError::Negative`] bila `other` lebih besar dari `self`.\n     pub fn checked_sub(self, other: Self) -> Result<Self, MoneyError> {\n         if other.0 > self.0 {\n             return Err(MoneyError::Negative);\n         }\n-        Ok(Self(self.0 - other.0))\n+        Ok(Self(self.0 / /* ~ changed by cargo-mutants ~ */ other.0))\n     }\n \n     /// Pengurangan yang dibatasi nol, untuk diskon yang tidak boleh membuat total negatif.\n     #[must_use]\n     pub fn saturating_sub(self, other: Self) -> Self {\n         Self(self.0.saturating_sub(other.0).max(0))\n     }\n \n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "Rupiah::checked_sub",
+      "return_type": "-> Result<Self, MoneyError>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 120
+        },
+        "start": {
+          "column": 5,
+          "line": 111
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/money.rs:119:24: replace - with / in Rupiah::checked_sub",
+    "package": "shared-kernel",
+    "replacement": "/",
+    "span": {
+      "end": {
+        "column": 25,
+        "line": 119
+      },
+      "start": {
+        "column": 24,
+        "line": 119
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace Rupiah::saturating_sub -> Self with Default::default()\n@@ -117,17 +117,17 @@\n             return Err(MoneyError::Negative);\n         }\n         Ok(Self(self.0 - other.0))\n     }\n \n     /// Pengurangan yang dibatasi nol, untuk diskon yang tidak boleh membuat total negatif.\n     #[must_use]\n     pub fn saturating_sub(self, other: Self) -> Self {\n-        Self(self.0.saturating_sub(other.0).max(0))\n+        Default::default() /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Perkalian dengan jumlah barang.\n     ///\n     /// # Errors\n     /// [`MoneyError::Overflow`] bila hasil melewati `i64::MAX`.\n     pub fn checked_mul_qty(self, qty: u32) -> Result<Self, MoneyError> {\n         self.0\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "Rupiah::saturating_sub",
+      "return_type": "-> Self",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 126
+        },
+        "start": {
+          "column": 5,
+          "line": 122
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:125:9: replace Rupiah::saturating_sub -> Self with Default::default()",
+    "package": "shared-kernel",
+    "replacement": "Default::default()",
+    "span": {
+      "end": {
+        "column": 52,
+        "line": 125
+      },
+      "start": {
+        "column": 9,
+        "line": 125
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace Rupiah::checked_mul_qty -> Result<Self, MoneyError> with Ok(Default::default())\n@@ -125,20 +125,17 @@\n         Self(self.0.saturating_sub(other.0).max(0))\n     }\n \n     /// Perkalian dengan jumlah barang.\n     ///\n     /// # Errors\n     /// [`MoneyError::Overflow`] bila hasil melewati `i64::MAX`.\n     pub fn checked_mul_qty(self, qty: u32) -> Result<Self, MoneyError> {\n-        self.0\n-            .checked_mul(i64::from(qty))\n-            .map(Self)\n-            .ok_or(MoneyError::Overflow)\n+        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Besar diskon persen, dibulatkan ke bawah: `floor(nilai * rate / 10_000)`.\n     ///\n     /// Hasilnya tidak pernah melebihi nilai asal.\n     #[must_use]\n     pub fn percent_off(self, rate: BasisPoints) -> Self {\n         let product = i128::from(self.0) * i128::from(rate.0);\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "Rupiah::checked_mul_qty",
+      "return_type": "-> Result<Self, MoneyError>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 137
+        },
+        "start": {
+          "column": 5,
+          "line": 128
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:133:9: replace Rupiah::checked_mul_qty -> Result<Self, MoneyError> with Ok(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Ok(Default::default())",
+    "span": {
+      "end": {
+        "column": 41,
+        "line": 136
+      },
+      "start": {
+        "column": 9,
+        "line": 133
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace Rupiah::percent_off -> Self with Default::default()\n@@ -136,19 +136,17 @@\n             .ok_or(MoneyError::Overflow)\n     }\n \n     /// Besar diskon persen, dibulatkan ke bawah: `floor(nilai * rate / 10_000)`.\n     ///\n     /// Hasilnya tidak pernah melebihi nilai asal.\n     #[must_use]\n     pub fn percent_off(self, rate: BasisPoints) -> Self {\n-        let product = i128::from(self.0) * i128::from(rate.0);\n-        // Hasil <= nilai asal (rate <= 10.000), jadi selalu muat di i64.\n-        Self(i64::try_from(product / 10_000).unwrap_or(self.0))\n+        Default::default() /* ~ changed by cargo-mutants ~ */\n     }\n \n     /// Menjumlahkan banyak nilai.\n     ///\n     /// # Errors\n     /// [`MoneyError::Overflow`] bila jumlah melewati `i64::MAX`.\n     pub fn sum<I: IntoIterator<Item = Self>>(items: I) -> Result<Self, MoneyError> {\n         items.into_iter().try_fold(Self::ZERO, Self::checked_add)\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "Rupiah::percent_off",
+      "return_type": "-> Self",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 147
+        },
+        "start": {
+          "column": 5,
+          "line": 139
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:144:9: replace Rupiah::percent_off -> Self with Default::default()",
+    "package": "shared-kernel",
+    "replacement": "Default::default()",
+    "span": {
+      "end": {
+        "column": 64,
+        "line": 146
+      },
+      "start": {
+        "column": 9,
+        "line": 144
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace * with + in Rupiah::percent_off\n@@ -136,17 +136,17 @@\n             .ok_or(MoneyError::Overflow)\n     }\n \n     /// Besar diskon persen, dibulatkan ke bawah: `floor(nilai * rate / 10_000)`.\n     ///\n     /// Hasilnya tidak pernah melebihi nilai asal.\n     #[must_use]\n     pub fn percent_off(self, rate: BasisPoints) -> Self {\n-        let product = i128::from(self.0) * i128::from(rate.0);\n+        let product = i128::from(self.0) + /* ~ changed by cargo-mutants ~ */ i128::from(rate.0);\n         // Hasil <= nilai asal (rate <= 10.000), jadi selalu muat di i64.\n         Self(i64::try_from(product / 10_000).unwrap_or(self.0))\n     }\n \n     /// Menjumlahkan banyak nilai.\n     ///\n     /// # Errors\n     /// [`MoneyError::Overflow`] bila jumlah melewati `i64::MAX`.\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "Rupiah::percent_off",
+      "return_type": "-> Self",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 147
+        },
+        "start": {
+          "column": 5,
+          "line": 139
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/money.rs:144:42: replace * with + in Rupiah::percent_off",
+    "package": "shared-kernel",
+    "replacement": "+",
+    "span": {
+      "end": {
+        "column": 43,
+        "line": 144
+      },
+      "start": {
+        "column": 42,
+        "line": 144
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace * with / in Rupiah::percent_off\n@@ -136,17 +136,17 @@\n             .ok_or(MoneyError::Overflow)\n     }\n \n     /// Besar diskon persen, dibulatkan ke bawah: `floor(nilai * rate / 10_000)`.\n     ///\n     /// Hasilnya tidak pernah melebihi nilai asal.\n     #[must_use]\n     pub fn percent_off(self, rate: BasisPoints) -> Self {\n-        let product = i128::from(self.0) * i128::from(rate.0);\n+        let product = i128::from(self.0) / /* ~ changed by cargo-mutants ~ */ i128::from(rate.0);\n         // Hasil <= nilai asal (rate <= 10.000), jadi selalu muat di i64.\n         Self(i64::try_from(product / 10_000).unwrap_or(self.0))\n     }\n \n     /// Menjumlahkan banyak nilai.\n     ///\n     /// # Errors\n     /// [`MoneyError::Overflow`] bila jumlah melewati `i64::MAX`.\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "Rupiah::percent_off",
+      "return_type": "-> Self",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 147
+        },
+        "start": {
+          "column": 5,
+          "line": 139
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/money.rs:144:42: replace * with / in Rupiah::percent_off",
+    "package": "shared-kernel",
+    "replacement": "/",
+    "span": {
+      "end": {
+        "column": 43,
+        "line": 144
+      },
+      "start": {
+        "column": 42,
+        "line": 144
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace / with % in Rupiah::percent_off\n@@ -138,17 +138,17 @@\n \n     /// Besar diskon persen, dibulatkan ke bawah: `floor(nilai * rate / 10_000)`.\n     ///\n     /// Hasilnya tidak pernah melebihi nilai asal.\n     #[must_use]\n     pub fn percent_off(self, rate: BasisPoints) -> Self {\n         let product = i128::from(self.0) * i128::from(rate.0);\n         // Hasil <= nilai asal (rate <= 10.000), jadi selalu muat di i64.\n-        Self(i64::try_from(product / 10_000).unwrap_or(self.0))\n+        Self(i64::try_from(product % /* ~ changed by cargo-mutants ~ */ 10_000).unwrap_or(self.0))\n     }\n \n     /// Menjumlahkan banyak nilai.\n     ///\n     /// # Errors\n     /// [`MoneyError::Overflow`] bila jumlah melewati `i64::MAX`.\n     pub fn sum<I: IntoIterator<Item = Self>>(items: I) -> Result<Self, MoneyError> {\n         items.into_iter().try_fold(Self::ZERO, Self::checked_add)\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "Rupiah::percent_off",
+      "return_type": "-> Self",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 147
+        },
+        "start": {
+          "column": 5,
+          "line": 139
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/money.rs:146:36: replace / with % in Rupiah::percent_off",
+    "package": "shared-kernel",
+    "replacement": "%",
+    "span": {
+      "end": {
+        "column": 37,
+        "line": 146
+      },
+      "start": {
+        "column": 36,
+        "line": 146
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace / with * in Rupiah::percent_off\n@@ -138,17 +138,17 @@\n \n     /// Besar diskon persen, dibulatkan ke bawah: `floor(nilai * rate / 10_000)`.\n     ///\n     /// Hasilnya tidak pernah melebihi nilai asal.\n     #[must_use]\n     pub fn percent_off(self, rate: BasisPoints) -> Self {\n         let product = i128::from(self.0) * i128::from(rate.0);\n         // Hasil <= nilai asal (rate <= 10.000), jadi selalu muat di i64.\n-        Self(i64::try_from(product / 10_000).unwrap_or(self.0))\n+        Self(i64::try_from(product * /* ~ changed by cargo-mutants ~ */ 10_000).unwrap_or(self.0))\n     }\n \n     /// Menjumlahkan banyak nilai.\n     ///\n     /// # Errors\n     /// [`MoneyError::Overflow`] bila jumlah melewati `i64::MAX`.\n     pub fn sum<I: IntoIterator<Item = Self>>(items: I) -> Result<Self, MoneyError> {\n         items.into_iter().try_fold(Self::ZERO, Self::checked_add)\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "Rupiah::percent_off",
+      "return_type": "-> Self",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 147
+        },
+        "start": {
+          "column": 5,
+          "line": 139
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/money.rs:146:36: replace / with * in Rupiah::percent_off",
+    "package": "shared-kernel",
+    "replacement": "*",
+    "span": {
+      "end": {
+        "column": 37,
+        "line": 146
+      },
+      "start": {
+        "column": 36,
+        "line": 146
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace Rupiah::sum -> Result<Self, MoneyError> with Ok(Default::default())\n@@ -146,17 +146,17 @@\n         Self(i64::try_from(product / 10_000).unwrap_or(self.0))\n     }\n \n     /// Menjumlahkan banyak nilai.\n     ///\n     /// # Errors\n     /// [`MoneyError::Overflow`] bila jumlah melewati `i64::MAX`.\n     pub fn sum<I: IntoIterator<Item = Self>>(items: I) -> Result<Self, MoneyError> {\n-        items.into_iter().try_fold(Self::ZERO, Self::checked_add)\n+        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n impl TryFrom<i64> for Rupiah {\n     type Error = MoneyError;\n \n     fn try_from(value: i64) -> Result<Self, Self::Error> {\n         Self::new(value)\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "Rupiah::sum",
+      "return_type": "-> Result<Self, MoneyError>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 155
+        },
+        "start": {
+          "column": 5,
+          "line": 149
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:154:9: replace Rupiah::sum -> Result<Self, MoneyError> with Ok(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Ok(Default::default())",
+    "span": {
+      "end": {
+        "column": 66,
+        "line": 154
+      },
+      "start": {
+        "column": 9,
+        "line": 154
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace <impl TryFrom<i64> for Rupiah>::try_from -> Result<Self, Self::Error> with Ok(Default::default())\n@@ -154,17 +154,17 @@\n         items.into_iter().try_fold(Self::ZERO, Self::checked_add)\n     }\n }\n \n impl TryFrom<i64> for Rupiah {\n     type Error = MoneyError;\n \n     fn try_from(value: i64) -> Result<Self, Self::Error> {\n-        Self::new(value)\n+        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n impl From<Rupiah> for i64 {\n     fn from(value: Rupiah) -> Self {\n         value.0\n     }\n }\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "<impl TryFrom<i64> for Rupiah>::try_from",
+      "return_type": "-> Result<Self, Self::Error>",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 163
+        },
+        "start": {
+          "column": 5,
+          "line": 161
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:162:9: replace <impl TryFrom<i64> for Rupiah>::try_from -> Result<Self, Self::Error> with Ok(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Ok(Default::default())",
+    "span": {
+      "end": {
+        "column": 25,
+        "line": 162
+      },
+      "start": {
+        "column": 9,
+        "line": 162
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace <impl From<Rupiah> for i64>::from -> Self with Default::default()\n@@ -160,17 +160,17 @@\n \n     fn try_from(value: i64) -> Result<Self, Self::Error> {\n         Self::new(value)\n     }\n }\n \n impl From<Rupiah> for i64 {\n     fn from(value: Rupiah) -> Self {\n-        value.0\n+        Default::default() /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n impl fmt::Debug for Rupiah {\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         write!(f, \"Rupiah({})\", self.0)\n     }\n }\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "<impl From<Rupiah> for i64>::from",
+      "return_type": "-> Self",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 169
+        },
+        "start": {
+          "column": 5,
+          "line": 167
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:168:9: replace <impl From<Rupiah> for i64>::from -> Self with Default::default()",
+    "package": "shared-kernel",
+    "replacement": "Default::default()",
+    "span": {
+      "end": {
+        "column": 16,
+        "line": 168
+      },
+      "start": {
+        "column": 9,
+        "line": 168
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace <impl fmt::Debug for Rupiah>::fmt -> fmt::Result with Ok(Default::default())\n@@ -166,17 +166,17 @@\n impl From<Rupiah> for i64 {\n     fn from(value: Rupiah) -> Self {\n         value.0\n     }\n }\n \n impl fmt::Debug for Rupiah {\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n-        write!(f, \"Rupiah({})\", self.0)\n+        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n impl fmt::Display for Rupiah {\n     /// Format Indonesia dengan titik pemisah ribuan: `Rp 1.250.000`.\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         let digits = self.0.to_string();\n         let mut grouped = String::with_capacity(digits.len() + digits.len() / 3);\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "<impl fmt::Debug for Rupiah>::fmt",
+      "return_type": "-> fmt::Result",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 175
+        },
+        "start": {
+          "column": 5,
+          "line": 173
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:174:9: replace <impl fmt::Debug for Rupiah>::fmt -> fmt::Result with Ok(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Ok(Default::default())",
+    "span": {
+      "end": {
+        "column": 40,
+        "line": 174
+      },
+      "start": {
+        "column": 9,
+        "line": 174
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace <impl fmt::Display for Rupiah>::fmt -> fmt::Result with Ok(Default::default())\n@@ -173,25 +173,17 @@\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         write!(f, \"Rupiah({})\", self.0)\n     }\n }\n \n impl fmt::Display for Rupiah {\n     /// Format Indonesia dengan titik pemisah ribuan: `Rp 1.250.000`.\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n-        let digits = self.0.to_string();\n-        let mut grouped = String::with_capacity(digits.len() + digits.len() / 3);\n-        for (index, ch) in digits.chars().enumerate() {\n-            if index > 0 && (digits.len() - index).is_multiple_of(3) {\n-                grouped.push('.');\n-            }\n-            grouped.push(ch);\n-        }\n-        write!(f, \"Rp {grouped}\")\n+        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */\n     }\n }\n \n #[cfg(feature = \"sqlx\")]\n mod sqlx_support {\n     use super::Rupiah;\n     use sqlx::encode::IsNull;\n     use sqlx::error::BoxDynError;\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "<impl fmt::Display for Rupiah>::fmt",
+      "return_type": "-> fmt::Result",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 190
+        },
+        "start": {
+          "column": 5,
+          "line": 179
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:181:9: replace <impl fmt::Display for Rupiah>::fmt -> fmt::Result with Ok(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Ok(Default::default())",
+    "span": {
+      "end": {
+        "column": 34,
+        "line": 189
+      },
+      "start": {
+        "column": 9,
+        "line": 181
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace && with || in <impl fmt::Display for Rupiah>::fmt\n@@ -176,17 +176,17 @@\n }\n \n impl fmt::Display for Rupiah {\n     /// Format Indonesia dengan titik pemisah ribuan: `Rp 1.250.000`.\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         let digits = self.0.to_string();\n         let mut grouped = String::with_capacity(digits.len() + digits.len() / 3);\n         for (index, ch) in digits.chars().enumerate() {\n-            if index > 0 && (digits.len() - index).is_multiple_of(3) {\n+            if index > 0 || /* ~ changed by cargo-mutants ~ */ (digits.len() - index).is_multiple_of(3) {\n                 grouped.push('.');\n             }\n             grouped.push(ch);\n         }\n         write!(f, \"Rp {grouped}\")\n     }\n }\n \n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "<impl fmt::Display for Rupiah>::fmt",
+      "return_type": "-> fmt::Result",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 190
+        },
+        "start": {
+          "column": 5,
+          "line": 179
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/money.rs:184:26: replace && with || in <impl fmt::Display for Rupiah>::fmt",
+    "package": "shared-kernel",
+    "replacement": "||",
+    "span": {
+      "end": {
+        "column": 28,
+        "line": 184
+      },
+      "start": {
+        "column": 26,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace > with == in <impl fmt::Display for Rupiah>::fmt\n@@ -176,17 +176,17 @@\n }\n \n impl fmt::Display for Rupiah {\n     /// Format Indonesia dengan titik pemisah ribuan: `Rp 1.250.000`.\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         let digits = self.0.to_string();\n         let mut grouped = String::with_capacity(digits.len() + digits.len() / 3);\n         for (index, ch) in digits.chars().enumerate() {\n-            if index > 0 && (digits.len() - index).is_multiple_of(3) {\n+            if index == /* ~ changed by cargo-mutants ~ */ 0 && (digits.len() - index).is_multiple_of(3) {\n                 grouped.push('.');\n             }\n             grouped.push(ch);\n         }\n         write!(f, \"Rp {grouped}\")\n     }\n }\n \n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "<impl fmt::Display for Rupiah>::fmt",
+      "return_type": "-> fmt::Result",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 190
+        },
+        "start": {
+          "column": 5,
+          "line": 179
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/money.rs:184:22: replace > with == in <impl fmt::Display for Rupiah>::fmt",
+    "package": "shared-kernel",
+    "replacement": "==",
+    "span": {
+      "end": {
+        "column": 23,
+        "line": 184
+      },
+      "start": {
+        "column": 22,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace > with < in <impl fmt::Display for Rupiah>::fmt\n@@ -176,17 +176,17 @@\n }\n \n impl fmt::Display for Rupiah {\n     /// Format Indonesia dengan titik pemisah ribuan: `Rp 1.250.000`.\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         let digits = self.0.to_string();\n         let mut grouped = String::with_capacity(digits.len() + digits.len() / 3);\n         for (index, ch) in digits.chars().enumerate() {\n-            if index > 0 && (digits.len() - index).is_multiple_of(3) {\n+            if index < /* ~ changed by cargo-mutants ~ */ 0 && (digits.len() - index).is_multiple_of(3) {\n                 grouped.push('.');\n             }\n             grouped.push(ch);\n         }\n         write!(f, \"Rp {grouped}\")\n     }\n }\n \n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "<impl fmt::Display for Rupiah>::fmt",
+      "return_type": "-> fmt::Result",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 190
+        },
+        "start": {
+          "column": 5,
+          "line": 179
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/money.rs:184:22: replace > with < in <impl fmt::Display for Rupiah>::fmt",
+    "package": "shared-kernel",
+    "replacement": "<",
+    "span": {
+      "end": {
+        "column": 23,
+        "line": 184
+      },
+      "start": {
+        "column": 22,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace > with >= in <impl fmt::Display for Rupiah>::fmt\n@@ -176,17 +176,17 @@\n }\n \n impl fmt::Display for Rupiah {\n     /// Format Indonesia dengan titik pemisah ribuan: `Rp 1.250.000`.\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         let digits = self.0.to_string();\n         let mut grouped = String::with_capacity(digits.len() + digits.len() / 3);\n         for (index, ch) in digits.chars().enumerate() {\n-            if index > 0 && (digits.len() - index).is_multiple_of(3) {\n+            if index >= /* ~ changed by cargo-mutants ~ */ 0 && (digits.len() - index).is_multiple_of(3) {\n                 grouped.push('.');\n             }\n             grouped.push(ch);\n         }\n         write!(f, \"Rp {grouped}\")\n     }\n }\n \n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "<impl fmt::Display for Rupiah>::fmt",
+      "return_type": "-> fmt::Result",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 190
+        },
+        "start": {
+          "column": 5,
+          "line": 179
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/money.rs:184:22: replace > with >= in <impl fmt::Display for Rupiah>::fmt",
+    "package": "shared-kernel",
+    "replacement": ">=",
+    "span": {
+      "end": {
+        "column": 23,
+        "line": 184
+      },
+      "start": {
+        "column": 22,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace - with + in <impl fmt::Display for Rupiah>::fmt\n@@ -176,17 +176,17 @@\n }\n \n impl fmt::Display for Rupiah {\n     /// Format Indonesia dengan titik pemisah ribuan: `Rp 1.250.000`.\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         let digits = self.0.to_string();\n         let mut grouped = String::with_capacity(digits.len() + digits.len() / 3);\n         for (index, ch) in digits.chars().enumerate() {\n-            if index > 0 && (digits.len() - index).is_multiple_of(3) {\n+            if index > 0 && (digits.len() + /* ~ changed by cargo-mutants ~ */ index).is_multiple_of(3) {\n                 grouped.push('.');\n             }\n             grouped.push(ch);\n         }\n         write!(f, \"Rp {grouped}\")\n     }\n }\n \n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "<impl fmt::Display for Rupiah>::fmt",
+      "return_type": "-> fmt::Result",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 190
+        },
+        "start": {
+          "column": 5,
+          "line": 179
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/money.rs:184:43: replace - with + in <impl fmt::Display for Rupiah>::fmt",
+    "package": "shared-kernel",
+    "replacement": "+",
+    "span": {
+      "end": {
+        "column": 44,
+        "line": 184
+      },
+      "start": {
+        "column": 43,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace - with / in <impl fmt::Display for Rupiah>::fmt\n@@ -176,17 +176,17 @@\n }\n \n impl fmt::Display for Rupiah {\n     /// Format Indonesia dengan titik pemisah ribuan: `Rp 1.250.000`.\n     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n         let digits = self.0.to_string();\n         let mut grouped = String::with_capacity(digits.len() + digits.len() / 3);\n         for (index, ch) in digits.chars().enumerate() {\n-            if index > 0 && (digits.len() - index).is_multiple_of(3) {\n+            if index > 0 && (digits.len() / /* ~ changed by cargo-mutants ~ */ index).is_multiple_of(3) {\n                 grouped.push('.');\n             }\n             grouped.push(ch);\n         }\n         write!(f, \"Rp {grouped}\")\n     }\n }\n \n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "<impl fmt::Display for Rupiah>::fmt",
+      "return_type": "-> fmt::Result",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 190
+        },
+        "start": {
+          "column": 5,
+          "line": 179
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "crates/shared-kernel/src/money.rs:184:43: replace - with / in <impl fmt::Display for Rupiah>::fmt",
+    "package": "shared-kernel",
+    "replacement": "/",
+    "span": {
+      "end": {
+        "column": 44,
+        "line": 184
+      },
+      "start": {
+        "column": 43,
+        "line": 184
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace sqlx_support::<impl Type<Postgres> for Rupiah>::type_info -> PgTypeInfo with Default::default()\n@@ -195,17 +195,17 @@\n     use super::Rupiah;\n     use sqlx::encode::IsNull;\n     use sqlx::error::BoxDynError;\n     use sqlx::postgres::{PgArgumentBuffer, PgTypeInfo, PgValueRef};\n     use sqlx::{Decode, Encode, Postgres, Type};\n \n     impl Type<Postgres> for Rupiah {\n         fn type_info() -> PgTypeInfo {\n-            <i64 as Type<Postgres>>::type_info()\n+            Default::default() /* ~ changed by cargo-mutants ~ */\n         }\n \n         fn compatible(ty: &PgTypeInfo) -> bool {\n             <i64 as Type<Postgres>>::compatible(ty)\n         }\n     }\n \n     impl Encode<'_, Postgres> for Rupiah {\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "sqlx_support::<impl Type<Postgres> for Rupiah>::type_info",
+      "return_type": "-> PgTypeInfo",
+      "span": {
+        "end": {
+          "column": 10,
+          "line": 204
+        },
+        "start": {
+          "column": 9,
+          "line": 202
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:203:13: replace sqlx_support::<impl Type<Postgres> for Rupiah>::type_info -> PgTypeInfo with Default::default()",
+    "package": "shared-kernel",
+    "replacement": "Default::default()",
+    "span": {
+      "end": {
+        "column": 49,
+        "line": 203
+      },
+      "start": {
+        "column": 13,
+        "line": 203
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace sqlx_support::<impl Type<Postgres> for Rupiah>::compatible -> bool with true\n@@ -199,17 +199,17 @@\n     use sqlx::{Decode, Encode, Postgres, Type};\n \n     impl Type<Postgres> for Rupiah {\n         fn type_info() -> PgTypeInfo {\n             <i64 as Type<Postgres>>::type_info()\n         }\n \n         fn compatible(ty: &PgTypeInfo) -> bool {\n-            <i64 as Type<Postgres>>::compatible(ty)\n+            true /* ~ changed by cargo-mutants ~ */\n         }\n     }\n \n     impl Encode<'_, Postgres> for Rupiah {\n         fn encode_by_ref(&self, buf: &mut PgArgumentBuffer) -> Result<IsNull, BoxDynError> {\n             <i64 as Encode<Postgres>>::encode_by_ref(&self.0, buf)\n         }\n     }\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "sqlx_support::<impl Type<Postgres> for Rupiah>::compatible",
+      "return_type": "-> bool",
+      "span": {
+        "end": {
+          "column": 10,
+          "line": 208
+        },
+        "start": {
+          "column": 9,
+          "line": 206
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:207:13: replace sqlx_support::<impl Type<Postgres> for Rupiah>::compatible -> bool with true",
+    "package": "shared-kernel",
+    "replacement": "true",
+    "span": {
+      "end": {
+        "column": 52,
+        "line": 207
+      },
+      "start": {
+        "column": 13,
+        "line": 207
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace sqlx_support::<impl Type<Postgres> for Rupiah>::compatible -> bool with false\n@@ -199,17 +199,17 @@\n     use sqlx::{Decode, Encode, Postgres, Type};\n \n     impl Type<Postgres> for Rupiah {\n         fn type_info() -> PgTypeInfo {\n             <i64 as Type<Postgres>>::type_info()\n         }\n \n         fn compatible(ty: &PgTypeInfo) -> bool {\n-            <i64 as Type<Postgres>>::compatible(ty)\n+            false /* ~ changed by cargo-mutants ~ */\n         }\n     }\n \n     impl Encode<'_, Postgres> for Rupiah {\n         fn encode_by_ref(&self, buf: &mut PgArgumentBuffer) -> Result<IsNull, BoxDynError> {\n             <i64 as Encode<Postgres>>::encode_by_ref(&self.0, buf)\n         }\n     }\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "sqlx_support::<impl Type<Postgres> for Rupiah>::compatible",
+      "return_type": "-> bool",
+      "span": {
+        "end": {
+          "column": 10,
+          "line": 208
+        },
+        "start": {
+          "column": 9,
+          "line": 206
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:207:13: replace sqlx_support::<impl Type<Postgres> for Rupiah>::compatible -> bool with false",
+    "package": "shared-kernel",
+    "replacement": "false",
+    "span": {
+      "end": {
+        "column": 52,
+        "line": 207
+      },
+      "start": {
+        "column": 13,
+        "line": 207
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace sqlx_support::<impl Encode<'_, Postgres> for Rupiah>::encode_by_ref -> Result<IsNull, BoxDynError> with Ok(Default::default())\n@@ -205,17 +205,17 @@\n \n         fn compatible(ty: &PgTypeInfo) -> bool {\n             <i64 as Type<Postgres>>::compatible(ty)\n         }\n     }\n \n     impl Encode<'_, Postgres> for Rupiah {\n         fn encode_by_ref(&self, buf: &mut PgArgumentBuffer) -> Result<IsNull, BoxDynError> {\n-            <i64 as Encode<Postgres>>::encode_by_ref(&self.0, buf)\n+            Ok(Default::default()) /* ~ changed by cargo-mutants ~ */\n         }\n     }\n \n     impl Decode<'_, Postgres> for Rupiah {\n         fn decode(value: PgValueRef<'_>) -> Result<Self, BoxDynError> {\n             let raw = <i64 as Decode<Postgres>>::decode(value)?;\n             Ok(Self::new(raw)?)\n         }\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "sqlx_support::<impl Encode<'_, Postgres> for Rupiah>::encode_by_ref",
+      "return_type": "-> Result<IsNull, BoxDynError>",
+      "span": {
+        "end": {
+          "column": 10,
+          "line": 214
+        },
+        "start": {
+          "column": 9,
+          "line": 212
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:213:13: replace sqlx_support::<impl Encode<'_, Postgres> for Rupiah>::encode_by_ref -> Result<IsNull, BoxDynError> with Ok(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Ok(Default::default())",
+    "span": {
+      "end": {
+        "column": 67,
+        "line": 213
+      },
+      "start": {
+        "column": 13,
+        "line": 213
+      }
+    }
+  },
+  {
+    "diff": "--- crates/shared-kernel/src/money.rs\n+++ replace sqlx_support::<impl Decode<'_, Postgres> for Rupiah>::decode -> Result<Self, BoxDynError> with Ok(Default::default())\n@@ -211,18 +211,17 @@\n     impl Encode<'_, Postgres> for Rupiah {\n         fn encode_by_ref(&self, buf: &mut PgArgumentBuffer) -> Result<IsNull, BoxDynError> {\n             <i64 as Encode<Postgres>>::encode_by_ref(&self.0, buf)\n         }\n     }\n \n     impl Decode<'_, Postgres> for Rupiah {\n         fn decode(value: PgValueRef<'_>) -> Result<Self, BoxDynError> {\n-            let raw = <i64 as Decode<Postgres>>::decode(value)?;\n-            Ok(Self::new(raw)?)\n+            Ok(Default::default()) /* ~ changed by cargo-mutants ~ */\n         }\n     }\n }\n \n #[cfg(test)]\n #[allow(clippy::unwrap_used, clippy::expect_used)] // Kode uji (engineering-standards 2.1).\n mod tests {\n     use super::*;\n",
+    "file": "crates/shared-kernel/src/money.rs",
+    "function": {
+      "function_name": "sqlx_support::<impl Decode<'_, Postgres> for Rupiah>::decode",
+      "return_type": "-> Result<Self, BoxDynError>",
+      "span": {
+        "end": {
+          "column": 10,
+          "line": 221
+        },
+        "start": {
+          "column": 9,
+          "line": 218
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/shared-kernel/src/money.rs:219:13: replace sqlx_support::<impl Decode<'_, Postgres> for Rupiah>::decode -> Result<Self, BoxDynError> with Ok(Default::default())",
+    "package": "shared-kernel",
+    "replacement": "Ok(Default::default())",
+    "span": {
+      "end": {
+        "column": 32,
+        "line": 220
+      },
+      "start": {
+        "column": 13,
+        "line": 219
+      }
+    }
+  }
+]

@@ -7,5 +7,25 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[features]
+default = ["serde"]
+# Serialisasi JSON untuk semua tipe publik (SPEC-002 design, bagian Components and Interfaces).
+serde = ["dep:serde", "time/serde"]
+# Dukungan SQLx untuk Rupiah dan ID; hanya diaktifkan lapisan infrastructure (keputusan 3).
+sqlx = ["dep:sqlx"]
+
+# Daftar izin dependensi: lihat SPEC-002 design dan uji arsitektur (context-map R19).
+[dependencies]
+base64 = { workspace = true }
+serde = { workspace = true, optional = true }
+sqlx = { workspace = true, optional = true }
+thiserror = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+serde_json = { workspace = true }
+
 [lints]
 workspace = true

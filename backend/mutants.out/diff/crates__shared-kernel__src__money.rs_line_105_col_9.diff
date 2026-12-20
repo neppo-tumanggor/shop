@@ -1,0 +1,24 @@
+--- crates/shared-kernel/src/money.rs
++++ replace Rupiah::checked_add -> Result<Self, MoneyError> with Ok(Default::default())
+@@ -97,20 +97,17 @@
+         self.0
+     }
+ 
+     /// Penjumlahan terperiksa.
+     ///
+     /// # Errors
+     /// [`MoneyError::Overflow`] bila hasil melewati `i64::MAX`.
+     pub fn checked_add(self, other: Self) -> Result<Self, MoneyError> {
+-        self.0
+-            .checked_add(other.0)
+-            .map(Self)
+-            .ok_or(MoneyError::Overflow)
++        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */
+     }
+ 
+     /// Pengurangan terperiksa.
+     ///
+     /// # Errors
+     /// [`MoneyError::Negative`] bila `other` lebih besar dari `self`.
+     pub fn checked_sub(self, other: Self) -> Result<Self, MoneyError> {
+         if other.0 > self.0 {

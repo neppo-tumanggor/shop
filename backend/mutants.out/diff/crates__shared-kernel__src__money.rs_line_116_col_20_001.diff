@@ -1,0 +1,21 @@
+--- crates/shared-kernel/src/money.rs
++++ replace > with < in Rupiah::checked_sub
+@@ -108,17 +108,17 @@
+             .ok_or(MoneyError::Overflow)
+     }
+ 
+     /// Pengurangan terperiksa.
+     ///
+     /// # Errors
+     /// [`MoneyError::Negative`] bila `other` lebih besar dari `self`.
+     pub fn checked_sub(self, other: Self) -> Result<Self, MoneyError> {
+-        if other.0 > self.0 {
++        if other.0 < /* ~ changed by cargo-mutants ~ */ self.0 {
+             return Err(MoneyError::Negative);
+         }
+         Ok(Self(self.0 - other.0))
+     }
+ 
+     /// Pengurangan yang dibatasi nol, untuk diskon yang tidak boleh membuat total negatif.
+     #[must_use]
+     pub fn saturating_sub(self, other: Self) -> Self {

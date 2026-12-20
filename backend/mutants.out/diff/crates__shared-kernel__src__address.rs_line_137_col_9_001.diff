@@ -1,0 +1,21 @@
+--- crates/shared-kernel/src/address.rs
++++ replace RegionKey::city -> &str with "xyzzy"
+@@ -129,17 +129,17 @@
+     #[must_use]
+     pub fn province(&self) -> &str {
+         &self.province
+     }
+ 
+     /// Kota/kabupaten yang dinormalkan.
+     #[must_use]
+     pub fn city(&self) -> &str {
+-        &self.city
++        "xyzzy" /* ~ changed by cargo-mutants ~ */
+     }
+ }
+ 
+ /// Data alamat mentah dari API; belum divalidasi.
+ #[derive(Clone)]
+ #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
+ pub struct AddressInput {
+     /// Nama penerima.

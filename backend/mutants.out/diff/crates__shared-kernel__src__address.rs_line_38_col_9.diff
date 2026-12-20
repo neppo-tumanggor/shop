@@ -1,0 +1,40 @@
+--- crates/shared-kernel/src/address.rs
++++ replace Phone::parse -> Result<Self, ValidationError> with Ok(Default::default())
+@@ -30,36 +30,17 @@
+     /// Menormalkan dan memeriksa nomor ponsel.
+     ///
+     /// Spasi, `-`, dan `.` dihapus; awalan `08`, `62`, atau `+62` diubah menjadi `+62…`.
+     ///
+     /// # Errors
+     /// [`ValidationError`] (`ADDRESS_INVALID`, kolom `phone`) bila kosong, berawalan lain,
+     /// memuat bukan digit, atau tidak 10–15 digit.
+     pub fn parse(raw: &str) -> Result<Self, ValidationError> {
+-        let compact: String = raw
+-            .chars()
+-            .filter(|ch| !matches!(ch, ' ' | '-' | '.'))
+-            .collect();
+-        if compact.is_empty() {
+-            return Err(invalid("phone", REQUIRED));
+-        }
+-        let digits = if let Some(rest) = compact.strip_prefix("+62") {
+-            format!("62{rest}")
+-        } else if let Some(rest) = compact.strip_prefix("62") {
+-            format!("62{rest}")
+-        } else if let Some(rest) = compact.strip_prefix("08") {
+-            format!("628{rest}")
+-        } else {
+-            return Err(invalid("phone", INVALID_FORMAT));
+-        };
+-        if !digits.chars().all(|ch| ch.is_ascii_digit()) || !(10..=15).contains(&digits.len()) {
+-            return Err(invalid("phone", INVALID_FORMAT));
+-        }
+-        Ok(Self(format!("+{digits}")))
++        Ok(Default::default()) /* ~ changed by cargo-mutants ~ */
+     }
+ 
+     /// Nomor utuh dalam format `+62…`.
+     #[must_use]
+     pub fn as_str(&self) -> &str {
+         &self.0
+     }
+ }

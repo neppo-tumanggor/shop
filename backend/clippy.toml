@@ -1,4 +1,7 @@
 disallowed-methods = [
     { path = "tokio::spawn", reason = "pakai supervisor::spawn_supervised (ADR-014)" },
     { path = "std::thread::spawn", reason = "pakai supervisor::spawn_supervised (ADR-014)" },
+    { path = "time::OffsetDateTime::now_utc", reason = "pakai shared_kernel::Clock (SPEC-002)" },
+    { path = "time::OffsetDateTime::now_local", reason = "pakai shared_kernel::Clock (SPEC-002)", allow-invalid = true },
+    { path = "std::time::SystemTime::now", reason = "pakai shared_kernel::Clock (SPEC-002)" },
 ]

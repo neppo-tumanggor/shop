@@ -1,0 +1,118 @@
+
+*** crates/shared-kernel/src/address.rs:19:5: replace invalid -> ValidationError with Default::default()
+
+*** mutation diff:
+--- crates/shared-kernel/src/address.rs
++++ replace invalid -> ValidationError with Default::default()
+@@ -11,17 +11,17 @@
+ const INVALID_FORMAT: &str = "INVALID_FORMAT";
+ 
+ const MAX_RECIPIENT: usize = 100;
+ const MAX_STREET: usize = 200;
+ const MAX_REGION: usize = 100;
+ const MAX_NOTES: usize = 200;
+ 
+ fn invalid(field: &'static str, code: &'static str) -> ValidationError {
+-    ValidationError::new(ADDRESS_INVALID, vec![FieldError { field, code }])
++    Default::default() /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// Nomor ponsel Indonesia dalam format `+62…` (10–15 digit setelah `+`).
+ ///
+ /// `Debug` menyamarkan nomor (`+62****1234`); `Display` menampilkan utuh untuk label kirim.
+ #[derive(Clone, PartialEq, Eq, Hash)]
+ #[cfg_attr(feature = "serde", derive(serde::Serialize), serde(transparent))]
+ pub struct Phone(String);
+
+
+*** /root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo test --no-run --verbose --package=shared-kernel@0.0.0
+    Blocking waiting for file lock on package cache
+       Fresh rand_core v0.10.1
+       Fresh libc v0.2.191
+       Fresh unicode-ident v1.0.27
+       Fresh cfg-if v1.0.5
+       Fresh proc-macro2 v1.0.107
+       Fresh quote v1.0.47
+       Fresh bitflags v2.13.2
+       Fresh getrandom v0.4.4
+       Fresh syn v3.0.10
+       Fresh serde_core v1.0.230
+       Fresh linux-raw-sys v0.12.1
+       Fresh autocfg v1.5.2
+       Fresh rustix v1.1.6
+       Fresh time-core v0.1.9
+       Fresh num-conv v0.2.2
+       Fresh fastrand v2.5.0
+       Fresh once_cell v1.21.4
+       Fresh cpufeatures v0.3.2
+       Fresh tempfile v3.27.0
+       Fresh time-macros v0.2.32
+       Fresh serde_derive v1.0.230
+       Fresh thiserror-impl v2.0.21
+       Fresh deranged v0.5.9
+       Fresh wait-timeout v0.2.1
+       Fresh quick-error v1.2.3
+       Fresh bit-vec v0.10.2
+       Fresh fnv v1.0.7
+       Fresh powerfmt v0.2.1
+       Fresh thiserror v2.0.21
+       Fresh bit-set v0.11.1
+       Fresh time v0.3.55
+       Fresh rusty-fork v0.3.1
+       Fresh zmij v1.0.23
+       Fresh serde v1.0.230
+       Fresh num-traits v0.2.19
+       Fresh chacha20 v0.10.2
+       Fresh rand v0.10.5
+       Fresh uuid v1.29.3
+       Fresh rand_xorshift v0.5.0
+       Fresh memchr v2.8.4
+       Fresh itoa v1.0.19
+       Fresh base64 v0.22.1
+       Fresh core_detect v1.0.0
+       Fresh unarray v0.1.4
+       Fresh regex-syntax v0.8.12
+       Fresh serde_json v1.0.157
+       Dirty shared-kernel v0.0.0 (/tmp/cargo-mutants-backend-KNXQ9a.tmp/crates/shared-kernel): the file `crates/shared-kernel/src/address.rs` has changed (1797761536.086071212s, 6s after last build at 1797761530.294592386s)
+   Compiling shared-kernel v0.0.0 (/tmp/cargo-mutants-backend-KNXQ9a.tmp/crates/shared-kernel)
+       Fresh proptest v1.12.0
+     Running `/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc --crate-name shared_kernel --edition=2024 crates/shared-kernel/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 '--warn=clippy::pedantic' '--deny=clippy::unwrap_used' --warn=unused_crate_dependencies --forbid=unsafe_code '--deny=clippy::todo' '--deny=clippy::panic' '--warn=clippy::missing_errors_doc' --warn=missing_docs '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::await_holding_lock' --test --cfg 'feature="default"' --cfg 'feature="serde"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "serde", "sqlx"))' -C metadata=88292f9462accab1 -C extra-filename=-2c6a1df366c028b6 --out-dir /tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/shared-kernel/2c6a1df366c028b6/out -C incremental=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/incremental -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/bit-set/11ad962c56203120/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/bit-vec/33999ec29c4f3635/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/bitflags/9fb96b359d15815d/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/cfg-if/b7340caefaa515bf/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/chacha20/509a2205926fc1f8/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/core_detect/e24a140286e2f4e8/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/cpufeatures/109c7e21ff52ee1d/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/deranged/8bede0c538f8fc85/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/fastrand/84376b04927b398b/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/fnv/38b01ba095f2bcb8/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/getrandom/681f6a92c4be002a/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/itoa/d94c6f6a50ab65b9/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/libc/5173b18be4158b34/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/linux-raw-sys/036aac98ca5df03a/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/memchr/643a835571c79686/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/num-conv/33027cdf922e8d7e/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/num-traits/36dda7faaef3b447/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/once_cell/ebcbc72b90b5d4ec/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/powerfmt/65ad94f60c57392a/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/quick-error/9447858a2384b450/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/rand/3c18d053bfa1fd8a/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/rand_core/67dbcb59f8baa104/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/rand_xorshift/d10421b3e0331e2f/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/regex-syntax/a3c0800831ce59eb/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/rustix/44f1969ffbd06143/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/rusty-fork/11fae9177708b97c/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/serde_core/a06c2f8aa77c232b/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/serde_derive/bc37ec79dd98fc08/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/tempfile/e2742954797e9560/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/thiserror-impl/ac952acd9dcfb98b/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/time-core/046dde4ea835a37f/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/time-macros/d56b468ea65bfa47/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/unarray/9b7fb317ca77e1e7/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/wait-timeout/55985a1ab48dc47e/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/zmij/032728c4c52d8a52/out --extern base64=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/base64/d904d287250395e2/out/libbase64-d904d287250395e2.rlib --extern proptest=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/proptest/18c2f97dd48273ad/out/libproptest-18c2f97dd48273ad.rlib --extern serde=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/serde/690f9423d6700725/out/libserde-690f9423d6700725.rlib --extern serde_json=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/serde_json/7e008a5e61f2bb1f/out/libserde_json-7e008a5e61f2bb1f.rlib --extern thiserror=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/thiserror/54b4f819f8dfcd0e/out/libthiserror-54b4f819f8dfcd0e.rlib --extern time=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/time/06ff7afe4b4dabb9/out/libtime-06ff7afe4b4dabb9.rlib --extern uuid=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/uuid/1dcad1abb2390937/out/libuuid-1dcad1abb2390937.rlib --force-warn=unused_crate_dependencies`
+     Running `/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc --crate-name shared_kernel --edition=2024 crates/shared-kernel/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 '--warn=clippy::pedantic' '--deny=clippy::unwrap_used' --warn=unused_crate_dependencies --forbid=unsafe_code '--deny=clippy::todo' '--deny=clippy::panic' '--warn=clippy::missing_errors_doc' --warn=missing_docs '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::await_holding_lock' --cfg 'feature="default"' --cfg 'feature="serde"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "serde", "sqlx"))' -C metadata=cb795435f608bfa0 -C extra-filename=-79cff9d2a24ed465 --out-dir /tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/shared-kernel/79cff9d2a24ed465/out -C incremental=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/incremental -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/cfg-if/b7340caefaa515bf/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/deranged/8bede0c538f8fc85/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/getrandom/681f6a92c4be002a/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/libc/5173b18be4158b34/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/num-conv/33027cdf922e8d7e/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/powerfmt/65ad94f60c57392a/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/rand_core/67dbcb59f8baa104/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/serde_core/a06c2f8aa77c232b/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/serde_derive/bc37ec79dd98fc08/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/thiserror-impl/ac952acd9dcfb98b/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/time-core/046dde4ea835a37f/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/time-macros/d56b468ea65bfa47/out --extern base64=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/base64/d904d287250395e2/out/libbase64-d904d287250395e2.rmeta --extern serde=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/serde/690f9423d6700725/out/libserde-690f9423d6700725.rmeta --extern thiserror=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/thiserror/54b4f819f8dfcd0e/out/libthiserror-54b4f819f8dfcd0e.rmeta --extern time=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/time/06ff7afe4b4dabb9/out/libtime-06ff7afe4b4dabb9.rmeta --extern uuid=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/uuid/1dcad1abb2390937/out/libuuid-1dcad1abb2390937.rmeta --force-warn=unused_crate_dependencies`
+error[E0277]: the trait bound `ValidationError: Default` is not satisfied
+  --> crates/shared-kernel/src/address.rs:19:5
+   |
+19 |     Default::default() /* ~ changed by cargo-mutants ~ */
+   |     ^^^^^^^^^^^^^^^^^^ the trait `Default` is not implemented for `ValidationError`
+   |
+help: consider annotating `ValidationError` with `#[derive(Default)]`
+  --> crates/shared-kernel/src/error.rs:45:1
+   |
+45 + #[derive(Default)]
+46 | pub struct ValidationError {
+   |
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `shared-kernel` (lib) due to 1 previous error
+
+Caused by:
+  process didn't exit successfully: `/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc --crate-name shared_kernel --edition=2024 crates/shared-kernel/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 '--warn=clippy::pedantic' '--deny=clippy::unwrap_used' --warn=unused_crate_dependencies --forbid=unsafe_code '--deny=clippy::todo' '--deny=clippy::panic' '--warn=clippy::missing_errors_doc' --warn=missing_docs '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::await_holding_lock' --cfg 'feature="default"' --cfg 'feature="serde"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "serde", "sqlx"))' -C metadata=cb795435f608bfa0 -C extra-filename=-79cff9d2a24ed465 --out-dir /tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/shared-kernel/79cff9d2a24ed465/out -C incremental=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/incremental -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/cfg-if/b7340caefaa515bf/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/deranged/8bede0c538f8fc85/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/getrandom/681f6a92c4be002a/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/libc/5173b18be4158b34/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/num-conv/33027cdf922e8d7e/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/powerfmt/65ad94f60c57392a/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/rand_core/67dbcb59f8baa104/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/serde_core/a06c2f8aa77c232b/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/serde_derive/bc37ec79dd98fc08/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/thiserror-impl/ac952acd9dcfb98b/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/time-core/046dde4ea835a37f/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/time-macros/d56b468ea65bfa47/out --extern base64=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/base64/d904d287250395e2/out/libbase64-d904d287250395e2.rmeta --extern serde=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/serde/690f9423d6700725/out/libserde-690f9423d6700725.rmeta --extern thiserror=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/thiserror/54b4f819f8dfcd0e/out/libthiserror-54b4f819f8dfcd0e.rmeta --extern time=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/time/06ff7afe4b4dabb9/out/libtime-06ff7afe4b4dabb9.rmeta --extern uuid=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/uuid/1dcad1abb2390937/out/libuuid-1dcad1abb2390937.rmeta --force-warn=unused_crate_dependencies` (exit status: 1)
+warning: build failed, waiting for other jobs to finish...
+error[E0277]: the trait bound `error::ValidationError: Default` is not satisfied
+  --> crates/shared-kernel/src/address.rs:19:5
+   |
+19 |     Default::default() /* ~ changed by cargo-mutants ~ */
+   |     ^^^^^^^^^^^^^^^^^^ the trait `Default` is not implemented for `error::ValidationError`
+   |
+help: consider annotating `error::ValidationError` with `#[derive(Default)]`
+  --> crates/shared-kernel/src/error.rs:45:1
+   |
+45 + #[derive(Default)]
+46 | pub struct ValidationError {
+   |
+
+error: could not compile `shared-kernel` (lib test) due to 1 previous error
+
+Caused by:
+  process didn't exit successfully: `/root/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc --crate-name shared_kernel --edition=2024 crates/shared-kernel/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 '--warn=clippy::pedantic' '--deny=clippy::unwrap_used' --warn=unused_crate_dependencies --forbid=unsafe_code '--deny=clippy::todo' '--deny=clippy::panic' '--warn=clippy::missing_errors_doc' --warn=missing_docs '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::await_holding_lock' --test --cfg 'feature="default"' --cfg 'feature="serde"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "serde", "sqlx"))' -C metadata=88292f9462accab1 -C extra-filename=-2c6a1df366c028b6 --out-dir /tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/shared-kernel/2c6a1df366c028b6/out -C incremental=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/incremental -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/bit-set/11ad962c56203120/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/bit-vec/33999ec29c4f3635/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/bitflags/9fb96b359d15815d/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/cfg-if/b7340caefaa515bf/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/chacha20/509a2205926fc1f8/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/core_detect/e24a140286e2f4e8/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/cpufeatures/109c7e21ff52ee1d/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/deranged/8bede0c538f8fc85/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/fastrand/84376b04927b398b/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/fnv/38b01ba095f2bcb8/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/getrandom/681f6a92c4be002a/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/itoa/d94c6f6a50ab65b9/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/libc/5173b18be4158b34/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/linux-raw-sys/036aac98ca5df03a/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/memchr/643a835571c79686/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/num-conv/33027cdf922e8d7e/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/num-traits/36dda7faaef3b447/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/once_cell/ebcbc72b90b5d4ec/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/powerfmt/65ad94f60c57392a/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/quick-error/9447858a2384b450/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/rand/3c18d053bfa1fd8a/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/rand_core/67dbcb59f8baa104/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/rand_xorshift/d10421b3e0331e2f/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/regex-syntax/a3c0800831ce59eb/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/rustix/44f1969ffbd06143/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/rusty-fork/11fae9177708b97c/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/serde_core/a06c2f8aa77c232b/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/serde_derive/bc37ec79dd98fc08/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/tempfile/e2742954797e9560/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/thiserror-impl/ac952acd9dcfb98b/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/time-core/046dde4ea835a37f/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/time-macros/d56b468ea65bfa47/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/unarray/9b7fb317ca77e1e7/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/wait-timeout/55985a1ab48dc47e/out -L dependency=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/zmij/032728c4c52d8a52/out --extern base64=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/base64/d904d287250395e2/out/libbase64-d904d287250395e2.rlib --extern proptest=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/proptest/18c2f97dd48273ad/out/libproptest-18c2f97dd48273ad.rlib --extern serde=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/serde/690f9423d6700725/out/libserde-690f9423d6700725.rlib --extern serde_json=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/serde_json/7e008a5e61f2bb1f/out/libserde_json-7e008a5e61f2bb1f.rlib --extern thiserror=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/thiserror/54b4f819f8dfcd0e/out/libthiserror-54b4f819f8dfcd0e.rlib --extern time=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/time/06ff7afe4b4dabb9/out/libtime-06ff7afe4b4dabb9.rlib --extern uuid=/tmp/cargo-mutants-backend-KNXQ9a.tmp/target/debug/build/uuid/1dcad1abb2390937/out/libuuid-1dcad1abb2390937.rlib --force-warn=unused_crate_dependencies` (exit status: 1)
+
+*** result: Failure(101)

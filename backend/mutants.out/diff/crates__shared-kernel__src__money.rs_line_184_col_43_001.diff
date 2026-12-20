@@ -1,0 +1,21 @@
+--- crates/shared-kernel/src/money.rs
++++ replace - with / in <impl fmt::Display for Rupiah>::fmt
+@@ -176,17 +176,17 @@
+ }
+ 
+ impl fmt::Display for Rupiah {
+     /// Format Indonesia dengan titik pemisah ribuan: `Rp 1.250.000`.
+     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+         let digits = self.0.to_string();
+         let mut grouped = String::with_capacity(digits.len() + digits.len() / 3);
+         for (index, ch) in digits.chars().enumerate() {
+-            if index > 0 && (digits.len() - index).is_multiple_of(3) {
++            if index > 0 && (digits.len() / /* ~ changed by cargo-mutants ~ */ index).is_multiple_of(3) {
+                 grouped.push('.');
+             }
+             grouped.push(ch);
+         }
+         write!(f, "Rp {grouped}")
+     }
+ }
+ 

@@ -1,0 +1,25 @@
+--- crates/shared-kernel/src/money.rs
++++ replace <impl DomainError for MoneyError>::code -> &'static str with "xyzzy"
+@@ -15,21 +15,17 @@
+     Overflow,
+     /// Persen diskon di luar 0–10.000 basis poin.
+     #[error("persen harus antara 0 dan 10.000 basis poin")]
+     RateOutOfRange,
+ }
+ 
+ impl DomainError for MoneyError {
+     fn code(&self) -> &'static str {
+-        match self {
+-            Self::Negative => "MONEY_NEGATIVE",
+-            Self::Overflow => "MONEY_OVERFLOW",
+-            Self::RateOutOfRange => "MONEY_RATE_INVALID",
+-        }
++        "xyzzy" /* ~ changed by cargo-mutants ~ */
+     }
+ 
+     fn kind(&self) -> ErrorKind {
+         ErrorKind::Validation
+     }
+ }
+ 
+ /// Basis poin persen: 0 sampai 10.000 (100,00 %).

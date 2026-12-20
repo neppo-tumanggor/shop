@@ -52,6 +52,10 @@ const DOMAIN_CRATES: &[&str] = &[
     "domain-audit",
 ];
 
+/// Dependensi pihak ketiga yang boleh dipakai `shared-kernel` (SPEC-002 design, context-map R19).
+const SHARED_KERNEL_ALLOWED_THIRD_PARTY: &[&str] =
+    &["base64", "serde", "sqlx", "thiserror", "time", "uuid"];
+
 /// Semua crate di workspace (module-map 2.2).
 const ALL_CRATES: &[&str] = &[
     "shared-kernel",
@@ -163,6 +167,27 @@ fn check_dependency_graph(graph: &Graph, allowed: &Graph) -> Vec<Violation> {
             }
         }
     }
+    violations.sort();
+    violations
+}
+
+/// Memeriksa daftar izin dependensi `shared-kernel` (SPEC-002, Requirement 1.3 dan 1.4).
+///
+/// Dependensi normal dan build harus subset [`SHARED_KERNEL_ALLOWED_THIRD_PARTY`]; dependensi ke
+/// crate workspace ikut ditolak karena bukan anggota daftar. Dev-dependency sudah disaring.
+fn check_shared_kernel_dependencies(graph: &Graph) -> Vec<Violation> {
+    let mut violations: Vec<Violation> = graph
+        .get(SHARED_KERNEL)
+        .into_iter()
+        .flatten()
+        .filter(|dep| !SHARED_KERNEL_ALLOWED_THIRD_PARTY.contains(&dep.as_str()))
+        .map(|dep| {
+            Violation(format!(
+                "shared-kernel hanya boleh bergantung pada daftar izin SPEC-002 (context-map R19): \
+                 dependensi {dep} tidak diizinkan"
+            ))
+        })
+        .collect();
     violations.sort();
     violations
 }
@@ -609,6 +634,11 @@ fn real_workspace_follows_dependency_graph() {
 }
 
 #[test]
+fn real_shared_kernel_uses_only_allowed_dependencies() {
+    assert_no_violations(&check_shared_kernel_dependencies(&real_graph()));
+}
+
+#[test]
 fn real_sql_uses_owner_prefixes() {
     let map = prefix_map();
     let mut files = real_source_files();
@@ -647,6 +677,42 @@ fn fixture_forbidden_graph_is_rejected_with_all_violations() {
              (context-map 5.2)",
             "crate domain-catalog tidak boleh bergantung pada crate domain-sales (context-map 5.2)",
             "crate domain-payment tidak boleh bergantung pada crate app-api (context-map 5.2)",
+        ]
+    );
+}
+
+#[test]
+fn shared_kernel_allows_listed_dependencies() {
+    let graph = Graph::from([(
+        SHARED_KERNEL.to_owned(),
+        SHARED_KERNEL_ALLOWED_THIRD_PARTY
+            .iter()
+            .map(|name| (*name).to_owned())
+            .collect(),
+    )]);
+    assert_eq!(check_shared_kernel_dependencies(&graph), Vec::new());
+}
+
+#[test]
+fn shared_kernel_rejects_unlisted_and_workspace_dependencies() {
+    let graph = Graph::from([(
+        SHARED_KERNEL.to_owned(),
+        ["uuid", "tokio", "domain-catalog"]
+            .iter()
+            .map(|name| (*name).to_owned())
+            .collect(),
+    )]);
+    let violations: Vec<String> = check_shared_kernel_dependencies(&graph)
+        .iter()
+        .map(ToString::to_string)
+        .collect();
+    assert_eq!(
+        violations,
+        vec![
+            "shared-kernel hanya boleh bergantung pada daftar izin SPEC-002 (context-map R19): \
+             dependensi domain-catalog tidak diizinkan",
+            "shared-kernel hanya boleh bergantung pada daftar izin SPEC-002 (context-map R19): \
+             dependensi tokio tidak diizinkan",
         ]
     );
 }
