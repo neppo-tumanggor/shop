@@ -4,7 +4,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.6 | 2026-12-20 | Neppo | Draf |
+| 0.7 | 2026-12-20 | Neppo | Draf |
 
 ## 1. Tujuan dan ruang lingkup pengujian
 
@@ -176,6 +176,15 @@ Prioritas pengujian ditentukan berdasarkan risiko (risk-based testing).
 | TC-033 | SPEC-001 | Uji arsitektur dengan SQL contoh tanpa awalan konteks | Ditolak | Unit |
 | TC-034 | SPEC-001 | PR percobaan berisi unwrap, tokio::spawn, lisensi terlarang, rahasia, `any` | Gagal di job CI yang tepat | Manual sekali |
 | TC-035 | SPEC-001 | Build dari klon baru tanpa cache | Backend dan frontend ter-build tanpa peringatan | Manual sekali |
+| TC-036 | SPEC-002 | PBT aritmetika `Rupiah` dan diskon persen (P1–P5) | Tidak pernah negatif atau overflow diam-diam; diskon ≤ nilai asal | Unit (PBT) |
+| TC-037 | SPEC-002, BR-004 | Contoh tetap `Rupiah`: 0, 1.250.000, batas maksimum, JSON negatif | Format `Rp 1.250.000`; negatif ditolak | Unit |
+| TC-038 | SPEC-002, ADR-010 | ID bertipe: roundtrip, urutan UUID v7, teks salah | Roundtrip sama; urut waktu; `INVALID_ID` | Unit (PBT) |
+| TC-039 | SPEC-002 | `ManualClock` dan konversi ke WIB | Waktu hanya berubah saat dimajukan; UTC 17:00 → 00:00 WIB | Unit (PBT) |
+| TC-040 | SPEC-002 | PR percobaan memanggil `Utc::now()` di crate domain | Gagal di gate lint | Manual sekali |
+| TC-041 | SPEC-002, FR-008, FR-024 | Validasi alamat: kode pos, ponsel, kolom kosong, Unicode, teks panjang | Semua kesalahan dilaporkan sekaligus; tidak pernah panic; ponsel disamarkan di log | Unit (PBT) |
+| TC-042 | SPEC-002 | Paginasi: kursor acak/rusak, batas 0/1/100/101 | Tidak pernah panic; `PAGINATION_INVALID` | Unit (PBT) |
+| TC-043 | SPEC-002 | Uji arsitektur dengan dependensi `shared-kernel` di luar daftar izin | Ditolak dengan pesan merujuk R19 | Unit |
+| TC-044 | SPEC-002, Q-21 | Cakupan dan skor mutasi `shared-kernel` | Cakupan ≥ 95 %; skor mutasi ≥ 80 % | CI |
 | TC-025 | Q-18, Q-20 | Pindai OWASP ZAP dan SSL Labs di staging | 0 temuan sedang ke atas, SSL Labs A+ | Keamanan |
 
 ## 7. Pengelolaan cacat (defect)
@@ -203,3 +212,4 @@ Setiap rilis memiliki laporan uji berisi: jumlah kasus uji lulus/gagal, cakupan 
 | 0.4 | 2026-12-20 | Reservasi stok saat pesanan dibuat; status Selesai otomatis 7 hari setelah dikirim | Neppo, Claude |
 | 0.5 | 2026-12-20 | Isolasi kegagalan ala Erlang/OTP (ADR-014) | Neppo, Claude |
 | 0.6 | 2026-12-20 | Tambah TC-032 sampai TC-035 (SPEC-001) | Neppo, Claude |
+| 0.7 | 2026-12-20 | Tambah TC-036 sampai TC-044 (SPEC-002) | Neppo, Claude |
