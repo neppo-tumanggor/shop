@@ -1,0 +1,225 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Toko Online API",
+    "description": "Binary API HTTP (komposisi) dan fondasinya: error seragam, middleware, OpenAPI.",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "Proprietary"
+    },
+    "version": "0.0.0"
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Memeriksa proses API hidup",
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "Proses hidup",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                },
+                "example": {
+                  "status": "ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "public"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiError": {
+        "type": "object",
+        "description": "Badan error di kawat.",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Kode stabil `SCREAMING_SNAKE_CASE`."
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ErrorDetails",
+                "description": "Detail tambahan; `null` bila tidak ada."
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "Kalimat bahasa Indonesia yang dapat ditampilkan ke pengguna."
+          }
+        }
+      },
+      "ErrorDetails": {
+        "type": "object",
+        "description": "Rincian error validasi.",
+        "required": [
+          "fields"
+        ],
+        "properties": {
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "description": "Kesalahan per kolom, tanpa nilai masukan."
+          }
+        }
+      },
+      "FieldError": {
+        "type": "object",
+        "description": "Satu kesalahan kolom.",
+        "required": [
+          "field",
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Kode kesalahan."
+          },
+          "field": {
+            "type": "string",
+            "description": "Nama kolom (nama JSON)."
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "description": "Badan respons `health`.",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Selalu `ok`."
+          }
+        }
+      },
+      "Page": {
+        "type": "object",
+        "description": "Bentuk satu halaman hasil (cermin `shared_kernel::Page`); `items` diganti tipe item tiap endpoint.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {},
+            "description": "Item pada halaman ini."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kursor halaman berikutnya; `null` bila sudah habis."
+          }
+        }
+      },
+      "PageRequest": {
+        "type": "object",
+        "description": "Permintaan satu halaman (parameter kueri paginasi kursor; cermin `shared_kernel::PageRequest`).",
+        "properties": {
+          "after": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kursor dari `next_cursor` halaman sebelumnya."
+          },
+          "limit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Jumlah item, 1–100 (bawaan 20).",
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "system",
+      "description": "Pemeriksaan proses"
+    }
+  ]
+}

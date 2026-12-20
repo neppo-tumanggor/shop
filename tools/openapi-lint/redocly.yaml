@@ -1,0 +1,3 @@
+# Validasi struktur OpenAPI 3.1. Aturan gaya per operasi diperiksa Doc_Lint di Rust (SPEC-005).
+extends:
+  - minimal

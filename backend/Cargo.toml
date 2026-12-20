@@ -37,10 +37,12 @@ publish = false
 [workspace.dependencies]
 axum = "0.8"
 base64 = "0.22"
+http-body-util = "0.1"
 outbox = { path = "crates/outbox", version = "0.0.0" }
 proptest = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+serde_path_to_error = "0.1"
 shared-kernel = { path = "crates/shared-kernel", version = "0.0.0" }
 sqlx = { version = "0.9", default-features = false, features = [
     "postgres",
@@ -56,9 +58,13 @@ thiserror = "2"
 time = { version = "0.3", default-features = false, features = ["std", "macros"] }
 tokio = "1.53" # jalur LTS (sampai Sep 2027); jangan naik ke 1.54+ tanpa ADR
 tokio-util = "0.7"
+tower = "0.5"
+tower-http = { version = "0.6", default-features = false }
 supervisor = { path = "crates/supervisor", version = "0.0.0" }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["std", "fmt", "json", "env-filter", "registry"] }
+utoipa = { version = "5", features = ["axum_extras", "uuid", "time"] }
+utoipa-axum = "0.2"
 uuid = { version = "1", features = ["v7"] }
 
 [workspace.lints.rust]

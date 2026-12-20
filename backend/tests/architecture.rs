@@ -604,6 +604,46 @@ fn real_migrations() -> (Vec<SqlFile>, Vec<Violation>) {
 }
 
 /// Gagal dengan **semua** pelanggaran sekaligus, bukan hanya yang pertama.
+/// Berkas (relatif terhadap `crates/app-api/src`) yang boleh memakai `.route(` mentah
+/// (SPEC-005 Req 8.1): rute internal yang sengaja tidak masuk `OpenAPI`.
+const RAW_ROUTE_ALLOWLIST: &[&str] = &["routes/internal.rs"];
+
+/// Aturan SPEC-005: rute bisnis hanya lewat `OpenApiRouter::routes(routes!(..))`, jadi `.route(`
+/// mentah di `app-api` hanya boleh muncul di daftar izin. Baris komentar diabaikan.
+fn check_raw_routes(files: &[(String, String)]) -> Vec<Violation> {
+    let mut violations = Vec::new();
+    for (path, source) in files {
+        if RAW_ROUTE_ALLOWLIST.contains(&path.as_str()) {
+            continue;
+        }
+        for (index, line) in source.lines().enumerate() {
+            if !line.trim_start().starts_with("//") && line.contains(".route(") {
+                violations.push(Violation(format!(
+                    "app-api/src/{path}:{}: `.route(` mentah; daftarkan lewat OpenApiRouter \
+                     `routes!(..)` agar rute terdokumentasi (SPEC-005 Req 8.1)",
+                    index + 1
+                )));
+            }
+        }
+    }
+    violations
+}
+
+fn app_api_sources() -> Vec<(String, String)> {
+    let root = backend_dir().join("crates/app-api/src");
+    files_with_extension(&root, "rs")
+        .into_iter()
+        .map(|path| {
+            let relative = path
+                .strip_prefix(&root)
+                .unwrap()
+                .to_string_lossy()
+                .replace('\\', "/");
+            (relative, fs::read_to_string(&path).unwrap())
+        })
+        .collect()
+}
+
 fn assert_no_violations(violations: &[Violation]) {
     assert!(
         violations.is_empty(),
@@ -651,6 +691,26 @@ fn real_sql_uses_owner_prefixes() {
 // ---------------------------------------------------------------------------------------------
 // Uji negatif dengan fixture (TC-032, TC-033)
 // ---------------------------------------------------------------------------------------------
+
+#[test]
+fn real_app_api_has_no_undocumented_raw_routes() {
+    let files = app_api_sources();
+    assert!(files.iter().any(|(path, _)| path == "routes/internal.rs"));
+    assert_no_violations(&check_raw_routes(&files));
+}
+
+#[test]
+fn raw_routes_are_flagged_outside_the_allowlist_only() {
+    let source = "let r = Router::new().route(\"/x\", get(h));\n// .route( di komentar\n";
+    let flagged = check_raw_routes(&[("routes/orders.rs".to_owned(), source.to_owned())]);
+    assert_eq!(flagged.len(), 1);
+    assert!(flagged[0].to_string().contains("routes/orders.rs:1"));
+    let allowed = check_raw_routes(&[("routes/internal.rs".to_owned(), source.to_owned())]);
+    assert_eq!(allowed, Vec::<Violation>::new());
+    let documented = "OpenApiRouter::new().routes(routes!(list_orders))";
+    let clean = check_raw_routes(&[("routes/orders.rs".to_owned(), documented.to_owned())]);
+    assert_eq!(clean, Vec::<Violation>::new());
+}
 
 fn fixture(name: &str) -> String {
     fs::read_to_string(backend_dir().join("tests/fixtures").join(name))
