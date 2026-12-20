@@ -128,9 +128,6 @@ version = "0.0.0"
 [[package]]
 name = "domain-catalog"
 version = "0.0.0"
-dependencies = [
- "domain-sales",
-]
 
 [[package]]
 name = "domain-customer"
