@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT\n             count(*) FILTER (WHERE processed_at IS NULL AND dead_at IS NULL) AS \"waiting!\",\n             min(occurred_at) FILTER (WHERE processed_at IS NULL AND dead_at IS NULL) AS oldest,\n             count(*) FILTER (WHERE dead_at IS NOT NULL) AS \"dead!\",\n             count(*) FILTER (WHERE processed_at IS NULL AND dead_at IS NULL\n                                AND locked_until > $1) AS \"leased!\"\n           FROM outbox_events",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "waiting!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "oldest",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "dead!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "leased!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "b8c996aa5403571d01008b5373ca8b1c9aa058251590f4c1a03f51aacaeac18e"
+}

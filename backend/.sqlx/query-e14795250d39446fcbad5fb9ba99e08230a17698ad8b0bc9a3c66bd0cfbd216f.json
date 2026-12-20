@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "ALTER TABLE outbox_events DROP CONSTRAINT outbox_events_actor_kind_check",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "e14795250d39446fcbad5fb9ba99e08230a17698ad8b0bc9a3c66bd0cfbd216f"
+}

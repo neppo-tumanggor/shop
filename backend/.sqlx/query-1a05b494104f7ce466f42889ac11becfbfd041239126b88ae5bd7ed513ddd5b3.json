@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(pg_terminate_backend(pid)) AS \"n!\" FROM pg_stat_activity\n                WHERE datname = current_database() AND query LIKE 'LISTEN%'\n                  AND pid <> pg_backend_pid()",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "1a05b494104f7ce466f42889ac11becfbfd041239126b88ae5bd7ed513ddd5b3"
+}

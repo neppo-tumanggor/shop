@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DROP TABLE outbox_events",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "b9a14f9ba329f2943cfb77ea78ced4bf88eab3264940ba4373425a5bb6852a03"
+}

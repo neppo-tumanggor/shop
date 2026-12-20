@@ -2,56 +2,82 @@
 //!
 //! Job baru: tulis satu fungsi, lalu tambahkan satu baris di [`register_all`].
 
-use std::time::Duration;
+use std::sync::Arc;
 
-use supervisor::{RestartPolicy, SupervisorError, SupervisorHandle, spawn_supervised};
+use shared_kernel::SystemClock;
+use sqlx::PgPool;
+use supervisor::SupervisorHandle;
 
-use crate::scheduler::periodic;
+use crate::WorkerError;
 
-/// Selang detak job contoh.
-const HEARTBEAT_EVERY: Duration = Duration::from_secs(30);
+pub mod outbox;
 
-/// Mendaftarkan semua job ke Supervisor. SPEC-004 dan seterusnya menambah job di sini.
+/// Mendaftarkan semua job ke Supervisor: `outbox_dispatch` dan `outbox_cleanup` (SPEC-004).
 ///
 /// # Errors
 ///
-/// [`SupervisorError`] bila pendaftaran gagal (nama ganda, kebijakan salah, atau shutdown).
-pub fn register_all(sup: &SupervisorHandle) -> Result<(), SupervisorError> {
-    // Job contoh sebagai bukti kerja dan pola; hapus saat job nyata pertama masuk (SPEC-004).
-    spawn_supervised(
+/// [`WorkerError`] bila pendaftaran gagal (nama ganda, kebijakan salah, shutdown, atau nama
+/// Consumer ganda).
+pub fn register_all(sup: &SupervisorHandle, pool: &PgPool) -> Result<(), WorkerError> {
+    outbox::register(
         sup,
-        "heartbeat",
-        RestartPolicy::default(),
-        periodic(HEARTBEAT_EVERY, |ctx| async move {
-            tracing::debug!(job = ctx.name, attempt = ctx.attempt, "heartbeat");
-            Ok(())
-        }),
-    )?;
-    Ok(())
+        pool.clone(),
+        Arc::new(SystemClock),
+        outbox::consumers(),
+    )
 }
 
-#[allow(clippy::unwrap_used, clippy::expect_used)] // Kode uji (engineering-standards 2.1).
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // Kode uji (standards 2.1).
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::Arc;
-    use supervisor::{JobStatus, Supervisor};
+    use std::time::Duration;
+    use supervisor::{JobStatus, Supervisor, SupervisorError};
 
-    #[tokio::test(start_paused = true)]
-    async fn registers_heartbeat_once() {
-        let sup = Supervisor::new(Arc::new(shared_kernel::SystemClock));
-        register_all(&sup.handle()).unwrap();
-        tokio::time::sleep(Duration::from_secs(61)).await;
+    // TC-066: dengan database, kedua job berstatus Running; mendaftar dua kali ditolak.
+    #[sqlx::test(migrations = "../../migrations")]
+    async fn registers_dispatch_and_cleanup_as_running_jobs(pool: PgPool) {
+        let sup = Supervisor::new(Arc::new(SystemClock));
+        register_all(&sup.handle(), &pool).unwrap();
+        tokio::time::sleep(Duration::from_millis(500)).await;
         let health = sup.health().snapshot();
-        assert_eq!(health.len(), 1);
+        let seen: Vec<_> = health.iter().map(|job| (job.name, job.status)).collect();
         assert_eq!(
-            (health[0].name, health[0].status),
-            ("heartbeat", JobStatus::Running)
+            seen,
+            [
+                ("outbox_dispatch", JobStatus::Running),
+                ("outbox_cleanup", JobStatus::Running)
+            ]
         );
-        assert_eq!(
-            register_all(&sup.handle()),
-            Err(SupervisorError::JobNameDuplicate)
-        );
-        assert!(sup.shutdown(Duration::from_secs(1)).await.is_clean());
+        let again = register_all(&sup.handle(), &pool).unwrap_err();
+        assert!(matches!(
+            again,
+            WorkerError::Supervisor(SupervisorError::JobNameDuplicate)
+        ));
+        assert!(sup.shutdown(Duration::from_secs(5)).await.is_clean());
+    }
+
+    // Database gagal: kedua job melaporkan OUTBOX_DB dan dimulai ulang dengan Backoff, bukan
+    // berputar sibuk atau jatuh diam-diam.
+    #[sqlx::test(migrations = "../../migrations")]
+    async fn database_failure_surfaces_as_outbox_db_in_both_jobs(pool: PgPool) {
+        sqlx::query!("DROP TABLE outbox_events")
+            .execute(&pool)
+            .await
+            .unwrap();
+        let sup = Supervisor::new(Arc::new(SystemClock));
+        register_all(&sup.handle(), &pool).unwrap();
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        for job in sup.health().snapshot() {
+            assert!(job.errors >= 1, "{job:?}");
+            assert_eq!(job.last_failure_code, Some("OUTBOX_DB"), "{job:?}");
+            assert!(job.attempts < 20, "tidak boleh loop sibuk: {job:?}");
+        }
+        sup.shutdown(Duration::from_secs(5)).await;
+    }
+
+    #[test]
+    fn the_consumer_list_is_empty_until_notification_and_audit_exist() {
+        assert!(outbox::consumers().is_empty());
     }
 }

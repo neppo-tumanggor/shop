@@ -2,12 +2,16 @@
 
 use std::process::ExitCode;
 
+use app_worker::db::connect_from_env;
 use app_worker::{SHUTDOWN_GRACE, run_until};
 use tracing_subscriber::EnvFilter;
 
 // Dependensi ini dipakai oleh crate pustaka dan target uji, bukan oleh binary.
+use outbox as _;
 use shared_kernel as _;
+use sqlx as _;
 use supervisor as _;
+use thiserror as _;
 use tokio_util as _;
 
 /// Menyalakan log terstruktur JSON; level dari `RUST_LOG` (bawaan `info`).
@@ -82,8 +86,16 @@ async fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    // Requirement 9.2: tanpa database worker tidak berguna; keluar dengan pesan yang jelas.
+    let pool = match connect_from_env().await {
+        Ok(pool) => pool,
+        Err(error) => {
+            eprintln!("app-worker: startup gagal: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
     let stop = signals.wait();
-    match run_until(stop, SHUTDOWN_GRACE).await {
+    match run_until(stop, SHUTDOWN_GRACE, &pool).await {
         Ok(report) if report.is_clean() => ExitCode::SUCCESS,
         Ok(report) => {
             tracing::error!(aborted = ?report.aborted, "job dihentikan paksa saat shutdown");

@@ -7,8 +7,11 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 // Dependensi pustaka dan binary tidak dipakai langsung oleh uji proses.
+use outbox as _;
 use shared_kernel as _;
+use sqlx as _;
 use supervisor as _;
+use thiserror as _;
 use tokio as _;
 use tokio_util as _;
 use tracing as _;
@@ -85,4 +88,37 @@ fn resilience_startup_failure_exits_non_zero_with_message() {
     assert_ne!(output.status.code(), Some(0));
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("startup gagal"), "{stderr}");
+}
+
+#[test]
+fn startup_without_database_url_exits_non_zero_with_a_clear_message() {
+    let output = Command::new(BIN)
+        .env("RUST_LOG", "info")
+        .env_remove("DATABASE_URL")
+        .output()
+        .unwrap();
+    assert_ne!(output.status.code(), Some(0));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("startup gagal"), "{stderr}");
+    assert!(stderr.contains("DATABASE_URL"), "{stderr}");
+}
+
+#[test]
+fn startup_with_unreachable_database_fails_without_printing_the_password() {
+    let output = Command::new(BIN)
+        .env("RUST_LOG", "info")
+        .env(
+            "DATABASE_URL",
+            "postgres://pengguna:KataSandiRahasia@127.0.0.1:1/toko",
+        )
+        .output()
+        .unwrap();
+    assert_ne!(output.status.code(), Some(0));
+    let all = format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stderr),
+        String::from_utf8_lossy(&output.stdout)
+    );
+    assert!(all.contains("startup gagal"), "{all}");
+    assert!(!all.contains("KataSandiRahasia"), "kata sandi bocor: {all}");
 }

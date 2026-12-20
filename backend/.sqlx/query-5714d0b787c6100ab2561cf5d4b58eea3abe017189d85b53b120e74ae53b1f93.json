@@ -1,0 +1,138 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH picked AS (\n                 SELECT id FROM outbox_events\n                  WHERE processed_at IS NULL AND dead_at IS NULL\n                    AND next_attempt_at <= $1\n                    AND (locked_until IS NULL OR locked_until <= $1)\n                  ORDER BY next_attempt_at, id\n                  LIMIT $2\n                  FOR UPDATE SKIP LOCKED)\n               UPDATE outbox_events e\n                  SET locked_until = $3, updated_at = $1\n                 FROM picked WHERE e.id = picked.id\n               RETURNING e.id AS \"id!\", e.event_type AS \"event_type!\",\n                         e.event_version AS \"event_version!\", e.occurred_at AS \"occurred_at!\",\n                         e.next_attempt_at AS \"next_attempt_at!\", e.actor_kind AS \"actor_kind!\",\n                         e.actor_id, e.payload AS \"payload!\", e.delivered_to AS \"delivered_to!\",\n                         e.attempts AS \"attempts!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "event_type!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "event_type"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "event_version!",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "event_version"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "occurred_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "occurred_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "next_attempt_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "next_attempt_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "actor_kind!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "actor_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "actor_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "actor_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "payload!",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "payload"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "delivered_to!",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "delivered_to"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "attempts!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "attempts"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Int8",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "5714d0b787c6100ab2561cf5d4b58eea3abe017189d85b53b120e74ae53b1f93"
+}
