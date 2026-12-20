@@ -217,3 +217,18 @@ async fn declared_content_length_is_checked_against_the_limit_exactly() {
         assert_eq!(after - before, usize::from(status == 200), "{length}");
     }
 }
+
+#[tokio::test]
+async fn valid_query_and_path_parameters_reach_the_handler() {
+    let router = router();
+    let (status, _, body) = send(&router, get_req("/t/query?limit=5")).await;
+    assert_eq!(
+        (status.as_u16(), json_of(&body)),
+        (200, serde_json::json!(5))
+    );
+    let (status, _, body) = send(&router, get_req("/t/path/42")).await;
+    assert_eq!(
+        (status.as_u16(), json_of(&body)),
+        (200, serde_json::json!(42))
+    );
+}

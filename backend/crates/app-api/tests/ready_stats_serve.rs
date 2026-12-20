@@ -149,3 +149,36 @@ async fn serve_gives_up_when_the_grace_period_is_exceeded() {
     let (served, (), ()) = tokio::join!(server, client, signal);
     assert!(matches!(served, Err(ServeError::GraceExceeded)));
 }
+
+#[sqlx::test(migrations = "../../migrations")]
+async fn stats_fail_with_a_plain_500_when_the_database_is_gone(pool: PgPool) {
+    let state = state_with(pool.clone());
+    let router = test_router(&state, &Arc::new(Gauge::default()), None);
+    pool.close().await;
+    let (status, headers, body) = send(&router, get_req("/internal/stats")).await;
+    assert_eq!(status.as_u16(), 500);
+    assert_eq!(assert_api_error(&headers, &body), "INTERNAL_ERROR");
+}
+
+#[tokio::test]
+async fn ready_gives_up_after_one_second_when_the_database_does_not_answer() {
+    let url = std::env::var("DATABASE_URL").unwrap();
+    let pool = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(1)
+        .connect(&url)
+        .await
+        .unwrap();
+    // Satu-satunya koneksi dipegang, sehingga `SELECT 1` menunggu tanpa jawaban.
+    let held = pool.acquire().await.unwrap();
+    let router = test_router(&state_with(pool.clone()), &Arc::new(Gauge::default()), None);
+    let started = std::time::Instant::now();
+    let (status, headers, body) = send(&router, get_req("/api/v1/ready")).await;
+    assert_eq!(status.as_u16(), 503);
+    assert_eq!(assert_api_error(&headers, &body), "NOT_READY");
+    let waited = started.elapsed();
+    assert!(
+        waited >= Duration::from_millis(900) && waited < Duration::from_millis(2500),
+        "{waited:?}"
+    );
+    drop(held);
+}

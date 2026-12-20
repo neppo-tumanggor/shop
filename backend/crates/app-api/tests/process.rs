@@ -114,3 +114,29 @@ fn sigterm_stops_the_server_with_exit_code_zero() {
         "{logs}"
     );
 }
+
+#[test]
+fn startup_fails_with_an_invalid_rust_log() {
+    let database_url = std::env::var("DATABASE_URL").unwrap();
+    let (code, text) = run_failing(
+        api()
+            .env("DATABASE_URL", database_url)
+            .env("RUST_LOG", "=[tidak-sah"),
+    );
+    assert_eq!(code, Some(1));
+    assert!(text.contains("RUST_LOG"), "{text}");
+}
+
+#[test]
+fn startup_fails_when_the_port_is_already_taken() {
+    let database_url = std::env::var("DATABASE_URL").unwrap();
+    let taken = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let bind = taken.local_addr().unwrap().to_string();
+    let (code, text) = run_failing(
+        api()
+            .env("DATABASE_URL", database_url)
+            .env("API_BIND", &bind),
+    );
+    assert_eq!(code, Some(1));
+    assert!(text.contains(&bind), "{text}");
+}
