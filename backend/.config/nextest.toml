@@ -1,0 +1,5 @@
+# Profil nextest untuk gate-resilience (SPEC-003 Requirement 8.1): hanya uji ketahanan,
+# yaitu semua uji bernama `resilience_*` di crate supervisor dan app-worker.
+[profile.resilience]
+default-filter = "(package(supervisor) | package(app-worker)) & test(/resilience_/)"
+fail-fast = false

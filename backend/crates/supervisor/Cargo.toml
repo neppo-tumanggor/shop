@@ -7,5 +7,24 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[features]
+default = []
+# Serialisasi JSON untuk JobHealth (dipakai /ready di SPEC-005); bawaan mati.
+serde = ["dep:serde", "shared-kernel/serde"]
+
+[dependencies]
+serde = { workspace = true, optional = true }
+shared-kernel = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["rt", "time", "sync", "macros"] }
+tokio-util = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+time = { workspace = true }
+tokio = { workspace = true, features = ["rt", "time", "sync", "macros", "test-util"] }
+tracing-subscriber = { workspace = true }
+
 [lints]
 workspace = true
