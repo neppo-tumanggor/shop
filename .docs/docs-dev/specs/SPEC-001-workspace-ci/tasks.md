@@ -10,69 +10,69 @@
 
 ## Wave 1 — Kerangka
 
-- [ ] 1. Buat struktur repositori dan berkas dasar
+- [x] 1. Buat struktur repositori dan berkas dasar
   - Buat folder `backend/`, `frontend/`, `deploy/`, `tools/`, `.github/` sesuai design "Struktur repositori"
   - Tambahkan `.gitignore`, `README.md` root (prasyarat, pemeriksaan lokal, alur spec-driven), `deploy/README.md`, `tools/README.md`
   - _Requirements: 1.1, 1.4_
 
-- [ ] 2. Siapkan workspace Rust
-  - [ ] 2.1 Tulis `backend/Cargo.toml` dengan `[workspace]`, `[workspace.package]`, `[workspace.dependencies]`, `[profile.release]` sesuai design C1
+- [x] 2. Siapkan workspace Rust
+  - [x] 2.1 Tulis `backend/Cargo.toml` dengan `[workspace]`, `[workspace.package]`, `[workspace.dependencies]`, `[profile.release]` sesuai design C1
     - _Requirements: 2.2, 2.3, 2.5_
-  - [ ] 2.2 Tambahkan `rust-toolchain.toml` (1.100.0), `.cargo/config.toml` (`global-min-publish-age`), `rustfmt.toml`
+  - [x] 2.2 Tambahkan `rust-toolchain.toml` (1.100.0), `.cargo/config.toml` (`global-min-publish-age`), `rustfmt.toml`
     - _Requirements: 2.1, 4.5_
-  - [ ] 2.3 Buat semua crate dari `module-map.md` 2.2 sebagai crate kosong (`lib.rs` atau `main.rs` minimal dengan dokumentasi crate), masing-masing `[lints] workspace = true`
+  - [x] 2.3 Buat semua crate dari `module-map.md` 2.2 sebagai crate kosong (`lib.rs` atau `main.rs` minimal dengan dokumentasi crate), masing-masing `[lints] workspace = true`
     - _Requirements: 1.2, 3.1_
-  - [ ] 2.4 Tulis `[workspace.lints]` dan `clippy.toml` (`disallowed-methods`)
+  - [x] 2.4 Tulis `[workspace.lints]` dan `clippy.toml` (`disallowed-methods`)
     - _Requirements: 3.1, 3.4, 3.5_
-  - [ ] 2.5 Tulis `deny.toml` dan `sqlx.toml`; buat `migrations/.gitkeep`
+  - [x] 2.5 Tulis `deny.toml` dan `sqlx.toml`; buat `migrations/.gitkeep`
     - _Requirements: 4.1_
 
-- [ ] 3. Siapkan kerangka frontend
-  - [ ] 3.1 Inisialisasi Next.js 16 dengan pnpm, Node 26 (`.nvmrc`, `engines`, `packageManager`, `minimumReleaseAge`)
+- [x] 3. Siapkan kerangka frontend
+  - [x] 3.1 Inisialisasi Next.js 16 dengan pnpm, Node 26 (`.nvmrc`, `engines`, `packageManager`, `minimumReleaseAge`)
     - _Requirements: 5.1, 4.5_
-  - [ ] 3.2 Konfigurasi `tsconfig.json` strict, ESLint flat config (termasuk `import/no-restricted-paths`), Prettier
+  - [x] 3.2 Konfigurasi `tsconfig.json` strict, ESLint flat config (termasuk `import/no-restricted-paths`), Prettier
     - _Requirements: 5.2, 5.3, 5.4_
-  - [ ] 3.3 Pasang Tailwind CSS 4, `@base-ui/react`, `lucide-react`; buat folder `src/{app,features,components/ui,lib,styles}`
+  - [x] 3.3 Pasang Tailwind CSS 4, `@base-ui/react`, `lucide-react`; buat folder `src/{app,features,components/ui,lib,styles}`
     - _Requirements: 5.1_
-  - [ ] 3.4 Tambahkan halaman placeholder dan satu uji Vitest dengan cakupan V8
+  - [x] 3.4 Tambahkan halaman placeholder dan satu uji Vitest dengan cakupan V8
     - _Requirements: 5.5_
 
 ## Wave 2 — Uji arsitektur dan pemeriksaan lokal
 
-- [ ] 4. Implementasikan uji arsitektur `backend/tests/architecture.rs`
-  - [ ] 4.1 Tulis fungsi murni `check_dependency_graph` dan daftar izin dari `context-map.md` 5.1
+- [x] 4. Implementasikan uji arsitektur `backend/tests/architecture.rs`
+  - [x] 4.1 Tulis fungsi murni `check_dependency_graph` dan daftar izin dari `context-map.md` 5.1
     - _Requirements: 6.1, 6.2_
-  - [ ] 4.2 Tulis fungsi murni `check_sql_prefixes` dan pemetaan awalan → crate
+  - [x] 4.2 Tulis fungsi murni `check_sql_prefixes` dan pemetaan awalan → crate
     - _Requirements: 6.3_
-  - [ ] 4.3 Hubungkan ke data nyata (`cargo metadata`, berkas `.rs` dan `.sql`), kumpulkan semua pelanggaran sebelum gagal
+  - [x] 4.3 Hubungkan ke data nyata (`cargo metadata`, berkas `.rs` dan `.sql`), kumpulkan semua pelanggaran sebelum gagal
     - _Requirements: 6.1, 6.3_
-  - [ ] 4.4 Tulis uji negatif dengan fixture graf dan SQL palsu (TC-032, TC-033)
+  - [x] 4.4 Tulis uji negatif dengan fixture graf dan SQL palsu (TC-032, TC-033)
     - _Requirements: 6.4_
-  - [ ]* 4.5 Tulis uji berbasis properti untuk P1 dan P2 dengan `proptest`
+  - [x]* 4.5 Tulis uji berbasis properti untuk P1 dan P2 dengan `proptest`
     - _Requirements: 6.1, 6.3_
 
-- [ ] 5. Siapkan pemeriksaan lokal
-  - [ ] 5.1 Tulis `tools/check.sh` sesuai design C7
+- [x] 5. Siapkan pemeriksaan lokal
+  - [x] 5.1 Tulis `tools/check.sh` sesuai design C7
     - _Requirements: 9.1_
-  - [ ] 5.2 Tulis `lefthook.yml` (pre-commit dan commit-msg) dan `.gitleaks.toml`
+  - [x] 5.2 Tulis `lefthook.yml` (pre-commit dan commit-msg) dan `.gitleaks.toml`
     - _Requirements: 9.2, 9.3, 4.3_
 
 ## Wave 3 — CI dan perlindungan repositori
 
-- [ ] 6. Tulis workflow `.github/workflows/ci.yml`
-  - [ ] 6.1 Job `rust-check`, `rust-test` (service PostgreSQL 18), `rust-arch`, `rust-security`, termasuk cek `workspace = true`
+- [x] 6. Tulis workflow `.github/workflows/ci.yml`
+  - [x] 6.1 Job `rust-check`, `rust-test` (service PostgreSQL 18), `rust-arch`, `rust-security`, termasuk cek `workspace = true`
     - _Requirements: 2.4, 3.2, 3.3, 3.4, 3.5, 4.1, 6.1_
-  - [ ] 6.2 Job `frontend-check`, `frontend-test`, `frontend-security`
+  - [x] 6.2 Job `frontend-check`, `frontend-test`, `frontend-security`
     - _Requirements: 4.2, 5.3_
-  - [ ] 6.3 Job `secrets` (gitleaks pada diff PR)
+  - [x] 6.3 Job `secrets` (gitleaks pada diff PR)
     - _Requirements: 4.3_
-  - [ ] 6.4 Job `ci-ok` dengan `needs:` semua job aktif; `concurrency`; `permissions: contents: read`; semua action dikunci SHA; cache Rust dan pnpm
+  - [x] 6.4 Job `ci-ok` dengan `needs:` semua job aktif; `concurrency`; `permissions: contents: read`; semua action dikunci SHA; cache Rust dan pnpm
     - _Requirements: 4.4, 4.6, 7.1, 7.2, 7.3_
-  - [ ] 6.5 Tambahkan job gate bertahap dalam keadaan dilewati sesuai design C5
+  - [x] 6.5 Tambahkan job gate bertahap dalam keadaan dilewati sesuai design C5
     - _Requirements: 7.5_
 
-- [ ] 7. Lindungi repositori
-  - [ ] 7.1 Tulis `.github/pull_request_template.md` dan `.github/dependabot.yml`
+- [x] 7. Lindungi repositori
+  - [x] 7.1 Tulis `.github/pull_request_template.md` dan `.github/dependabot.yml`
     - _Requirements: 8.4, 8.5_
   - [ ] 7.2 Aktifkan ruleset `main` (wajib PR, `ci-ok`, 1 persetujuan, linear, squash saja, tanpa force push) — dilakukan oleh Neppo di pengaturan GitHub; AI agent menyiapkan langkahnya di PR
     - _Requirements: 8.1, 8.2, 8.3_
@@ -82,7 +82,7 @@
 - [ ] 8. Buktikan semua gate bekerja
   - [ ] 8.1 Buka PR percobaan untuk S2 (`unwrap`), S4 (`tokio::spawn`), S5 (lisensi GPL), S6 (rahasia), S7 (`any`); catat tautan run yang gagal di PR SPEC-001, lalu tutup PR percobaan (TC-034)
     - _Requirements: 3.4, 3.5, 4.1, 4.3, 5.3_
-  - [ ] 8.2 Build dari klon baru tanpa cache (TC-035)
+  - [x] 8.2 Build dari klon baru tanpa cache (TC-035) — lulus lokal pada klon bersih (`cargo build --workspace --locked`, `pnpm build`, tanpa peringatan kompilator); ulangi di CI pada PR ini
     - _Requirements: 1.3_
   - [ ] 8.3 Pastikan total waktu CI pada PR SPEC-001 < 10 menit; catat waktu tiap job
     - _Requirements: 7.4_

@@ -1,0 +1,7 @@
+# Konfigurasi gitleaks (RISK-010): aturan bawaan ditambah pengecualian untuk fixture uji.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fixture uji arsitektur tidak memuat rahasia"
+paths = ['''backend/tests/fixtures/''']

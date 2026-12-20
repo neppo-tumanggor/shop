@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+/* Token desain (ui-ux-design.md bagian 3). Nilai awal; disempurnakan oleh SPEC-007. */
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #171717;
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+}

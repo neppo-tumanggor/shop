@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.4 | 2026-12-20 | Neppo | Draf |
+| 0.5 | 2026-12-20 | Neppo | Draf |
 
 > Daftar induk semua spesifikasi (spec) untuk pengembangan **spec-driven**. Setiap fitur atau modul dikerjakan hanya setelah spec-nya berstatus **Disetujui**. Spec menurunkan kebutuhan dari dokumen di atasnya (`../../02-srs.md`, `../prd.md`) menjadi rancangan yang cukup rinci untuk langsung diimplementasikan dan diuji oleh AI agent.
 
@@ -107,7 +107,7 @@ Kata kunci EARS dalam bahasa Inggris, isi dalam bahasa Indonesia. Setiap kriteri
 ### M1 — Fondasi
 | ID | Judul | Modul | Rujukan | Bergantung pada | Status |
 |----|-------|-------|---------|-----------------|--------|
-| [SPEC-001](SPEC-001-workspace-ci/) | Workspace, CI, dan gerbang kualitas | repo, `.github/workflows` | Q-21–Q-23, `engineering-standards` 8, TC-032–TC-035 | — | **Disetujui** |
+| [SPEC-001](SPEC-001-workspace-ci/) | Workspace, CI, dan gerbang kualitas | repo, `.github/workflows` | Q-21–Q-23, `engineering-standards` 8, TC-032–TC-035 | — | **Dikerjakan** |
 | SPEC-002 | Shared kernel: Rupiah, ID bertipe, Clock, Address, error | `shared-kernel` | BR-004, ADR-010 | SPEC-001 | Belum ditulis |
 | SPEC-003 | Supervisor dan isolasi kegagalan | `supervisor`, `app-worker` | ADR-014, QS-8, QS-9, TC-029–TC-031 | SPEC-001 | Belum ditulis |
 | SPEC-004 | Transactional outbox dan amplop event | `outbox` | ADR-009, `context-map` 4 | SPEC-002, SPEC-003 | Belum ditulis |
@@ -205,3 +205,4 @@ SPEC-001 → 002 → 003 → 005 → 004 → 006 → 007 (M1 selesai), lalu ikut
 | 0.2 | 2026-12-20 | SPEC-001 ditulis, status Ditinjau | Neppo, Claude |
 | 0.3 | 2026-12-20 | Ganti ke gaya Kiro: folder per spec dengan requirements.md, design.md, tasks.md; SPEC-001 dipecah | Neppo, Claude |
 | 0.4 | 2026-12-20 | SPEC-001 Disetujui | Neppo |
+| 0.5 | 2026-12-20 | SPEC-001 Dikerjakan: implementasi di PR; verifikasi Wave 4 menunggu CI di GitHub | Claude |
