@@ -4,7 +4,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.10 | 2026-12-20 | Neppo | Draf |
+| 0.11 | 2026-12-20 | Neppo | Draf |
 
 ## 1. Tujuan dan ruang lingkup pengujian
 
@@ -218,6 +218,22 @@ Prioritas pengujian ditentukan berdasarkan risiko (risk-based testing).
 | TC-075 | SPEC-005 | Startup tanpa/dengan `DATABASE_URL` salah, database mati, bind publik | Kode keluar ≠ 0 tanpa kata sandi di pesan; bind publik ditolak tanpa izin | Unit (PBT) + integrasi |
 | TC-076 | SPEC-005 | `/internal/stats` setelah lalu lintas uji | Hitungan status, in-flight, panic, histogram, pool, dan outbox benar; tanpa data pribadi | Integrasi |
 | TC-077 | SPEC-005, Q-21 | Cakupan dan skor mutasi `errors`, `request_id`, `limits` | Cakupan ≥ 90 %; skor mutasi ≥ 80 % | CI |
+| TC-078 | SPEC-006 | Matriks izin: `permissions_of` total, Staf ⊂ Admin ⊂ Owner, sesuai tabel | Sesuai Correctness Properties di design SPEC-006 | Unit (PBT) |
+| TC-079 | SPEC-006 | Kebijakan dan hash kata sandi, rehash, hash dummy | Sesuai Correctness Properties di design SPEC-006 | Unit (PBT) + integrasi |
+| TC-080 | SPEC-006 | TOTP: vektor RFC 6238, ±1 langkah, anti-pakai-ulang atomik | Sesuai Correctness Properties di design SPEC-006 | Unit (PBT) + integrasi |
+| TC-081 | SPEC-006 | Pendaftaran 2FA dan rahasia terenkripsi terikat akun | Sesuai Correctness Properties di design SPEC-006 | Integrasi |
+| TC-082 | SPEC-006 | Token, sesi, atribut cookie, kedaluwarsa idle dan mutlak, maksimal 5 sesi | Sesuai Correctness Properties di design SPEC-006 | Unit (PBT) + integrasi |
+| TC-083 | SPEC-006 | Respons identik untuk akun tak ada, kata sandi salah, nonaktif; timing tak membedakan | Sesuai Correctness Properties di design SPEC-006 | Integrasi |
+| TC-084 | SPEC-006 | CSRF dan Origin pada semua metode pengubah | Sesuai Correctness Properties di design SPEC-006 | Integrasi |
+| TC-085 | SPEC-006 | Sapuan otorisasi setiap rute admin × peran; `x-permission` = izin tegak | Sesuai Correctness Properties di design SPEC-006 | Integrasi + CI |
+| TC-086 | SPEC-006 | Pemilik terakhir, ubah diri sendiri, perubahan serentak, email ganda | Sesuai Correctness Properties di design SPEC-006 | Integrasi (PBT) |
+| TC-087 | SPEC-006 | Pencabutan sesi saat nonaktif, ubah peran, reset 2FA, ganti kata sandi | Sesuai Correctness Properties di design SPEC-006 | Integrasi |
+| TC-088 | SPEC-006 | `must_change_password`: hanya tiga rute terbuka | Sesuai Correctness Properties di design SPEC-006 | Integrasi |
+| TC-089 | SPEC-006 | Event admin dalam transaksi yang sama, payload bersih | Sesuai Correctness Properties di design SPEC-006 | Integrasi |
+| TC-090 | SPEC-006 | Migrasi `admin_*` dan pembersihan kedaluwarsa per kelompok | Sesuai Correctness Properties di design SPEC-006 | Integrasi + CI |
+| TC-091 | SPEC-006 | Startup tanpa `APP_SECRET_KEY`/`PUBLIC_ORIGIN` gagal; `create-owner` | Sesuai Correctness Properties di design SPEC-006 | Integrasi (proses) |
+| TC-092 | SPEC-006 | Tanpa kebocoran sentinel; enkripsi roundtrip dan penolakan | Sesuai Correctness Properties di design SPEC-006 | Unit (PBT) + integrasi |
+| TC-093 | SPEC-006 | Cakupan ≥ 95 % dan mutasi ≥ 80 % `domain-admin-access` | Sesuai Correctness Properties di design SPEC-006 | CI |
 | TC-025 | Q-18, Q-20 | Pindai OWASP ZAP dan SSL Labs di staging | 0 temuan sedang ke atas, SSL Labs A+ | Keamanan |
 
 ## 7. Pengelolaan cacat (defect)
@@ -249,3 +265,4 @@ Setiap rilis memiliki laporan uji berisi: jumlah kasus uji lulus/gagal, cakupan 
 | 0.8 | 2026-12-20 | Tambah TC-045 sampai TC-054 (SPEC-003) | Neppo, Claude |
 | 0.9 | 2026-12-20 | Tambah TC-055 sampai TC-067 (SPEC-004) | Neppo, Claude |
 | 0.10 | 2026-12-20 | Tambah TC-068 sampai TC-077 (SPEC-005) | Neppo, Claude |
+| 0.11 | 2026-12-20 | Tambah TC-078 sampai TC-093 (SPEC-006) | Neppo, Claude |
