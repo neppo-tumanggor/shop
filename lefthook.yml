@@ -1,0 +1,21 @@
+# Hook lokal (SPEC-001, Req 9.2 dan 9.3). Pasang sekali per klon: `lefthook install`
+# (atau `pnpm --dir frontend exec lefthook install`). AI agent WAJIB memasang dan menjalankannya
+# sebelum setiap commit.
+pre-commit:
+  parallel: true
+  commands:
+    rust-fmt:
+      root: backend/
+      glob: "*.rs"
+      run: cargo fmt --all --check
+    prettier:
+      root: frontend/
+      glob: "*.{ts,tsx,mts,js,mjs,json,css,md,yml,yaml}"
+      run: pnpm exec prettier --check {staged_files}
+    gitleaks:
+      run: gitleaks protect --staged --redact --config .gitleaks.toml
+
+commit-msg:
+  commands:
+    conventional-commits:
+      run: tools/check-commit-msg.sh {1}

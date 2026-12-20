@@ -1,0 +1,4 @@
+disallowed-methods = [
+    { path = "tokio::spawn", reason = "pakai supervisor::spawn_supervised (ADR-014)" },
+    { path = "std::thread::spawn", reason = "pakai supervisor::spawn_supervised (ADR-014)" },
+]

@@ -1,0 +1,304 @@
+# CI toko online (SPEC-001). Satu status wajib: `ci-ok`.
+# Semua action dikunci ke SHA commit (komentar menunjukkan versinya); jangan pakai tag.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  rust-check:
+    name: rust-check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
+        with:
+          workspaces: backend
+      # Kegagalan jaringan dicoba ulang sekali; kegagalan kedua menggagalkan job.
+      - run: cargo fetch --locked || cargo fetch --locked
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Lint (clippy, pedantic, -D warnings)
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - name: Dependensi memakai workspace = true
+        run: python3 ../tools/check_workspace_deps.py .
+
+  rust-test:
+    name: rust-test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: shop
+          POSTGRES_PASSWORD: shop
+          POSTGRES_DB: shop_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shop -d shop_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://shop:shop@localhost:5432/shop_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
+        with:
+          workspaces: backend
+      - uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2.91.5
+        with:
+          tool: cargo-nextest,cargo-llvm-cov
+      - run: cargo fetch --locked || cargo fetch --locked
+      - name: Uji dengan cakupan (nextest + llvm-cov)
+        run: cargo llvm-cov nextest --workspace --locked --json --summary-only --output-path ../backend-coverage.json
+      - name: Gerbang cakupan (tidak boleh turun)
+        working-directory: .
+        run: |
+          percent="$(jq -r '.data[0].totals.lines.percent' backend-coverage.json)"
+          tools/coverage-gate.sh backend "$percent"
+
+  rust-arch:
+    name: rust-arch
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
+        with:
+          workspaces: backend
+      - run: cargo fetch --locked || cargo fetch --locked
+      - run: cargo test --test architecture --locked
+
+  rust-security:
+    name: rust-security
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2.91.5
+        with:
+          tool: cargo-deny,cargo-audit
+      - name: Lisensi, advisori, sumber (cargo deny)
+        run: cargo deny --workspace check
+      - name: Advisori RustSec (cargo audit)
+        run: cargo audit
+
+  frontend-check:
+    name: frontend-check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile || pnpm install --frozen-lockfile
+      - name: Format
+        run: pnpm exec prettier --check .
+      - name: Lint (0 peringatan)
+        run: pnpm exec eslint --max-warnings 0 .
+      - name: Tipe
+        run: pnpm exec tsc --noEmit
+
+  frontend-test:
+    name: frontend-test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile || pnpm install --frozen-lockfile
+      - name: Uji dengan cakupan V8
+        run: pnpm exec vitest run --coverage
+      - name: Gerbang cakupan (tidak boleh turun)
+        working-directory: .
+        run: |
+          percent="$(jq -r '.total.lines.pct' frontend/coverage/coverage-summary.json)"
+          tools/coverage-gate.sh frontend "$percent"
+      - name: Build produksi
+        run: pnpm build
+
+  frontend-security:
+    name: frontend-security
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+      - run: pnpm audit --audit-level moderate
+
+  secrets:
+    name: secrets
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      # SHA-256 gitleaks_8.30.1_linux_x64.tar.gz dari berkas checksums resmi rilis.
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+      PR_BASE: ${{ github.event.pull_request.base.sha }}
+      PR_HEAD: ${{ github.event.pull_request.head.sha }}
+      PUSH_BEFORE: ${{ github.event.before }}
+      PUSH_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pasang gitleaks (diverifikasi checksum)
+        run: |
+          url="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl --fail --silent --show-error --location --retry 2 --output gitleaks.tgz "$url"
+          echo "${GITLEAKS_SHA256}  gitleaks.tgz" | sha256sum --check
+          tar -xzf gitleaks.tgz gitleaks
+      - name: Pindai diff
+        run: |
+          range=""
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            range="${PR_BASE}..${PR_HEAD}"
+          elif [ "${{ github.event_name }}" = "push" ] && [ "${PUSH_BEFORE#0000000}" = "${PUSH_BEFORE}" ]; then
+            range="${PUSH_BEFORE}..${PUSH_SHA}"
+          fi
+          if [ -n "$range" ]; then
+            ./gitleaks git --redact --config .gitleaks.toml --log-opts "$range" .
+          else
+            ./gitleaks git --redact --config .gitleaks.toml .
+          fi
+
+  # --- Gate bertahap: job ada tetapi dilewati sampai spec pemiliknya mengaktifkannya (design C5) ---
+  # Ganti `if: false` dengan kondisi sebenarnya dan tambahkan job ke `needs` pada `ci-ok`.
+
+  gate-openapi:
+    name: gate-openapi (dilewati; diaktifkan SPEC-005)
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Dilewati sampai SPEC-005"
+
+  gate-e2e:
+    name: gate-e2e (dilewati; diaktifkan SPEC-007)
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Dilewati sampai SPEC-007 (Playwright + axe)"
+
+  gate-lighthouse-bundle:
+    name: gate-lighthouse-bundle (dilewati; diaktifkan SPEC-013)
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Dilewati sampai SPEC-013 (Lighthouse CI, next build --analyze)"
+
+  gate-k6:
+    name: gate-k6 (dilewati; diaktifkan SPEC-013)
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Dilewati sampai SPEC-013 (k6 ringkas)"
+
+  gate-migrations:
+    name: gate-migrations (dilewati; diaktifkan SPEC-002)
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Dilewati sampai SPEC-002 (migrasi dari nol dan dari rilis sebelumnya)"
+
+  gate-resilience:
+    name: gate-resilience (dilewati; diaktifkan SPEC-003)
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Dilewati sampai SPEC-003 (TC-029, TC-030)"
+
+  # Status wajib untuk merge: lulus hanya jika SEMUA job aktif lulus (skipped dianggap gagal).
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs:
+      - rust-check
+      - rust-test
+      - rust-arch
+      - rust-security
+      - frontend-check
+      - frontend-test
+      - frontend-security
+      - secrets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Periksa hasil semua job aktif
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          if echo "$NEEDS" | jq -e 'to_entries | all(.value.result == "success")' >/dev/null; then
+            echo "Semua gate aktif lulus."
+          else
+            echo "Ada gate yang tidak lulus." >&2
+            exit 1
+          fi

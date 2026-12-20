@@ -1,0 +1,13 @@
+# Rust
+target/
+
+# Node / Next.js
+node_modules/
+.next/
+
+# Rahasia dan konfigurasi lokal (jangan pernah di-commit)
+*.env
+.env*
+shop.env
+
+# Catatan: `.sqlx/` (data kueri offline SQLx) dan `pnpm-lock.yaml` tetap di-commit.

@@ -1,0 +1,11 @@
+[package]
+name = "domain-payment"
+description = "Konteks Pembayaran: pembayaran, bukti, trait PaymentProvider."
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,33 @@
+# Pembaruan dependensi otomatis mingguan (SPEC-001, Req 8.5). Patch dan minor dikelompokkan per
+# ekosistem; versi mayor datang sebagai PR tersendiri dengan catatan di changelog.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /backend
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3 # selaras dengan global-min-publish-age (RISK-009)
+    groups:
+      cargo-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3 # selaras dengan minimumReleaseAge (RISK-009)
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]

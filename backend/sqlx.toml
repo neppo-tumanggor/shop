@@ -1,0 +1,6 @@
+# Konfigurasi dasar SQLx 0.9 (SPEC-001). Belum ada kueri; diperluas oleh SPEC-002.
+[common]
+database-url-var = "DATABASE_URL"
+
+[migrate]
+migrations-dir = "migrations"

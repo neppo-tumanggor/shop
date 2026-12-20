@@ -1,0 +1,66 @@
+# Platform Toko Online
+
+Platform toko online (backend Rust, frontend Next.js) yang dikembangkan dengan alur **spec-driven**.
+Dokumen proyek ada di [`.docs/`](.docs/README.md); templatnya di [`.docs-master/`](.docs-master/README.md).
+
+## Struktur
+
+```
+backend/    Workspace Rust (crate per konteks, migrasi, uji arsitektur)
+frontend/   Next.js 16 (App Router, TypeScript ketat)
+deploy/     Skrip pasang, perbarui, backup
+tools/      Skrip pemeriksaan lokal dan pendukung CI
+.github/    Workflow CI, templat PR, Dependabot
+.docs/      Dokumen proyek (ISO + docs-dev + spec)
+```
+
+## Prasyarat
+
+| Alat | Versi | Catatan |
+|------|-------|---------|
+| Rust | 1.100.0 | Dikunci di `backend/rust-toolchain.toml`; pasang lewat [rustup](https://rustup.rs) |
+| Node.js | 26 | Dikunci di `frontend/.nvmrc` |
+| pnpm | 12.30.1 | Dikunci di `frontend/package.json` (`packageManager`); aktifkan dengan `corepack enable` |
+| PostgreSQL | 18 | Belum dipakai oleh uji pada SPEC-001 |
+| cargo-nextest, cargo-deny | terbaru | `cargo install --locked cargo-nextest cargo-deny` |
+| gitleaks, lefthook | terbaru | Untuk hook lokal; lefthook juga tersedia lewat `pnpm --dir frontend exec lefthook` |
+| Python | 3.11+ | Hanya untuk `tools/check_workspace_deps.py` |
+
+## Pemeriksaan lokal
+
+Satu perintah menjalankan gerbang yang sama dengan CI (format, lint, uji, uji arsitektur, audit):
+
+```sh
+tools/check.sh              # backend lalu frontend
+tools/check.sh backend      # hanya backend
+tools/check.sh frontend     # hanya frontend
+```
+
+### Hook commit (wajib untuk AI agent)
+
+Pasang sekali per klon, lalu hook berjalan otomatis pada setiap commit:
+
+```sh
+pnpm --dir frontend install --frozen-lockfile
+pnpm --dir frontend exec lefthook install
+```
+
+Hook memeriksa format file yang di-stage, rahasia (`gitleaks protect --staged`), dan pesan commit
+Conventional Commits (`feat(sales): ...`, `fix: ...`).
+
+## CI dan merge
+
+CI (`.github/workflows/ci.yml`) menjalankan semua gerbang secara paralel dan menerbitkan satu status
+wajib, **`ci-ok`**. Aturan `main`: wajib PR, `ci-ok`, satu persetujuan, riwayat linear, hanya squash
+merge, tanpa force push. Langkah mengaktifkannya ada di
+[`.docs/docs-dev/specs/SPEC-001-workspace-ci/`](.docs/docs-dev/specs/SPEC-001-workspace-ci/design.md)
+(Req 8) dan di deskripsi PR SPEC-001.
+
+## Alur spec-driven
+
+1. Setiap fitur dimulai dari spec berstatus **Disetujui** di `.docs/docs-dev/specs/`
+   (`requirements.md` → `design.md` → `tasks.md`; indeks di `specification-index.md`).
+2. Implementasi mengikuti `tasks.md` dan [`engineering-standards.md`](.docs/docs-dev/engineering-standards.md);
+   kotak centang dicentang saat tugas selesai.
+3. PR menyebut `SPEC-xxx` dan ID kebutuhan, lalu ditinjau dan disetujui pemilik produk.
+4. Perubahan perilaku memperbarui `.docs` dalam PR yang sama.

@@ -1,0 +1,79 @@
+# Workspace Rust toko online. Versi dependensi pihak ketiga dideklarasikan sekali di sini
+# ([workspace.dependencies]); crate memakai `dep = { workspace = true }` (SPEC-001, Req 2.3).
+#
+# Paket `shop-backend` di akar hanya menjadi rumah uji arsitektur (`tests/architecture.rs`)
+# karena workspace virtual tidak dapat memiliki target uji sendiri.
+
+[workspace]
+resolver = "3"
+members = [".", "crates/*"]
+
+[package]
+name = "shop-backend"
+description = "Rumah uji arsitektur workspace (batas konteks dan awalan tabel)."
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[test]]
+name = "architecture"
+path = "tests/architecture.rs"
+
+[dev-dependencies]
+proptest = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.100"
+license = "Proprietary"
+publish = false
+
+[workspace.dependencies]
+axum = "0.8"
+proptest = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.9", default-features = false, features = [
+    "postgres",
+    "runtime-tokio",
+    "tls-rustls",
+    "uuid",
+    "time",
+    "macros",
+    "migrate",
+] }
+thiserror = "2"
+tokio = "1.53" # jalur LTS (sampai Sep 2027); jangan naik ke 1.54+ tanpa ADR
+tracing = "0.1"
+uuid = { version = "1", features = ["v7"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_crate_dependencies = "warn"
+missing_docs = "warn"
+
+[workspace.lints.cargo]
+# Versi dikunci lebih dulu di sini; crate pertama yang memakainya datang di SPEC-002 dst.
+unused_workspace_dependencies = "allow"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+dbg_macro = "deny"
+await_holding_lock = "deny"
+missing_errors_doc = "warn"
+
+[profile.release]
+panic = "unwind" # ADR-014: dilarang diubah ke abort
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

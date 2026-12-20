@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.3 | 2026-12-20 | Neppo | Disetujui |
+| 0.4 | 2026-12-20 | Neppo | Disetujui (catatan implementasi menunggu tinjauan) |
 
 ## Overview
 
@@ -151,6 +151,21 @@ Tidak ada. Semua keputusan sudah dijawab Neppo pada 2026-12-20:
 2. **Hook lokal:** **lefthook**, wajib untuk AI agent.
 3. **Pelari tugas lokal:** **`tools/check.sh`**.
 
+## Catatan implementasi
+
+Penyimpangan kecil yang ditemukan saat implementasi; menunggu tinjauan Neppo di PR SPEC-001.
+
+1. **Paket akar `shop-backend`.** Workspace virtual tidak dapat memiliki target uji, sehingga `backend/Cargo.toml` memuat paket kecil `shop-backend` (hanya `src/lib.rs` kosong dan `tests/architecture.rs`) agar perintah `cargo test --test architecture` di C3 dan C4 berlaku. Paket ini bukan crate dari `module-map.md` 2.2 dan tidak berisi logika.
+2. **`global-min-publish-age`** berada di tabel `[registry]` pada `.cargo/config.toml` (Cargo 1.100), bukan di tingkat atas.
+3. **`cargo deny --workspace check`.** Tanpa `--workspace`, `cargo deny` hanya memeriksa paket akar dan melewatkan crate di `crates/*`.
+4. **ESLint 9 dan TypeScript 6.0.** `typescript-eslint` 8 dan `eslint-config-next` 16.5 belum mendukung TypeScript 7 (`<6.1.0`), dan plugin `import`/`jsx-a11y` belum mendukung ESLint 10. Naikkan setelah dukungan tersedia. Versi paket lain mengikuti rilis terbaru yang lolos `minimumReleaseAge`.
+5. **Opsi `rustfmt` `imports_granularity` dan `group_imports`** hanya berlaku di toolchain nightly; di stable `cargo fmt` mencetak peringatan dan mengabaikannya. Tetap dicantumkan sesuai standar.
+6. **Gate cakupan "tidak boleh turun"** memakai baseline di `tools/coverage-baseline/*.txt` dan `tools/coverage-gate.sh`.
+7. **Pemeriksaan `workspace = true`** ditulis sebagai `tools/check_workspace_deps.py` (Python 3.11+, tersedia di runner GitHub).
+8. **gitleaks** dipasang di CI dari rilis resmi dengan verifikasi SHA-256 (bukan `gitleaks-action`, yang memerlukan lisensi untuk organisasi). Pemeriksaan commit-msg ada di `tools/check-commit-msg.sh`.
+9. **Pemindaian SQL** memakai tokenisasi sederhana (bukan parser SQL penuh): cukup untuk `FROM`, `JOIN`, `INTO`, `UPDATE`, `CREATE TABLE`, `ALTER TABLE`; crate `reporting` boleh membaca tabel mana saja tetapi hanya menulis ke `report_*`.
+10. **Proteksi branch ditunda (C6, Req 8.1–8.3).** Repositori privat di paket GitHub gratis tidak mendapat ruleset. Keputusan Neppo 2026-12-20: berjalan tanpa proteksi; upgrade ke GitHub Pro direncanakan menjelang rilis.
+
 ## Riwayat perubahan
 
 | Versi | Tanggal | Perubahan | Oleh |
@@ -158,3 +173,4 @@ Tidak ada. Semua keputusan sudah dijawab Neppo pada 2026-12-20:
 | 0.1 | 2026-12-20 | Dibuat sebagai satu dokumen `SPEC-001-workspace-ci.md` | Neppo, Claude |
 | 0.2 | 2026-12-20 | Dipecah ke gaya Kiro: design dengan komponen, correctness properties, testing strategy | Neppo, Claude |
 | 0.3 | 2026-12-20 | Disetujui Neppo; keputusan terbuka ditutup (Dependabot, lefthook, tools/check.sh) | Neppo |
+| 0.4 | 2026-12-20 | Catatan implementasi (penyimpangan kecil saat SPEC-001 dikerjakan) | Claude |
