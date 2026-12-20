@@ -2,13 +2,13 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-20 | Neppo | Ditinjau |
+| 0.2 | 2026-12-20 | Neppo | Disetujui |
 
 > `- [ ]` belum, `- [x]` selesai. `*` setelah kotak = sub-tugas opsional (tidak menahan induk). Tugas dalam satu **wave** tidak saling bergantung dan boleh paralel; wave dikerjakan berurutan. Rujukan `3.2` = Requirement 3, kriteria 2. Jangan mulai sebelum spec **Disetujui**; SPEC-002, SPEC-004, dan SPEC-005 sudah selesai.
 
 ## Wave 1 — Kerangka crate, migrasi, dan konfigurasi
 
-- [ ] 1. Siapkan crate `domain-admin-access` (dan `secret-box` bila Keputusan terbuka 3 disetujui)
+- [ ] 1. Siapkan crate `domain-admin-access` dan crate `secret-box` (ADR-015)
   - [ ] 1.1 Tambahkan dependensi ke `[workspace.dependencies]` (`argon2`, `hmac`, `sha1`, `sha2`, `subtle`, `getrandom`, `aes-gcm`, `data-encoding`, `unicode-normalization`) dengan versi terbaru yang dikonfirmasi saat itu; isi `Cargo.toml` sesuai tabel dependensi di design
     - _Requirements: 1.1, 1.2_
   - [ ] 1.2 Buat struktur modul `domain/`, `application/`, `infrastructure/`; `lib.rs` hanya me-re-export
@@ -117,3 +117,4 @@
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-20 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-20 | Disetujui Neppo | Neppo |

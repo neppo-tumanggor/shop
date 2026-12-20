@@ -4,7 +4,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.9 | 2026-12-20 | Neppo | Draf |
+| 0.10 | 2026-12-20 | Neppo | Draf |
 
 ## 0. Identifikasi dan gambaran deskripsi arsitektur
 
@@ -175,6 +175,7 @@ Admin *─1 Peran ; Admin 1─* LogAudit
 | ADR-009 | Transactional outbox: event ditulis di transaksi yang sama dengan perubahan data, diantar worker secara minimal-sekali dengan konsumen idempoten berdasarkan id event | Panggilan langsung ke email/audit dalam use case; antrean pesan eksternal (Valkey/Redis/RabbitMQ) | Tidak ada email atau log audit untuk transaksi yang gagal dan tidak ada yang hilang untuk yang berhasil, tanpa layanan tambahan (ADR-007, ADR-008) | Event bisa terkirim lebih dari sekali sehingga konsumen wajib idempoten; urutan antar-event tidak dijamin; tabel `outbox_events` perlu retensi |
 | ADR-012 | Next.js memanggil API lewat localhost, bukan lewat internet; API terikat ke loopback secara bawaan | Next.js memanggil API lewat domain publik; API terbuka ke internet | Latensi rendah, satu hop lebih sedikit, dan jalur internal (`/internal/*`, `ready`) tidak perlu terbuka; jangkauan serangan lebih kecil | Next.js dan API harus berjalan di VPS yang sama; Caddy wajib menyaring jalur internal |
 | ADR-013 | OpenAPI dihasilkan dari kode Rust (`utoipa`) dan klien TypeScript dihasilkan otomatis dari dokumennya | Dokumen ditulis tangan; klien ditulis tangan | Kontrak frontend dan backend tidak bisa berselisih; CI menggagalkan perubahan yang tidak sinkron (Q-11) | Setiap endpoint wajib dianotasi; ada langkah generate di CI dan pengembangan |
+| ADR-015 | Enkripsi rahasia (kunci `APP_SECRET_KEY`, AES-256-GCM) berada di crate infrastruktur `secret-box` yang hanya bergantung pada `shared-kernel`, dipakai `domain-admin-access` (rahasia TOTP) dan `domain-store` (kredensial SMTP) | Menaruhnya di `shared-kernel`; menyalin kode di tiap domain | Satu implementasi yang diuji dan diaudit; `shared-kernel` tetap kecil dan tanpa dependensi kripto; arah dependensi domain tetap bersih | Satu crate tambahan; graf dependensi dan uji arsitektur harus diperbarui |
 
 ## 5a. Alasan arsitektur (rationale)
 
@@ -216,3 +217,4 @@ Admin *─1 Peran ; Admin 1─* LogAudit
 | 0.7 | 2026-12-20 | ADR-010 (UUID v7) diterima lewat SPEC-002 | Neppo, Claude |
 | 0.8 | 2026-12-20 | ADR-009 (transactional outbox) diterima lewat SPEC-004 | Neppo, Claude |
 | 0.9 | 2026-12-20 | ADR-012 dan ADR-013 diterima lewat SPEC-005 | Neppo, Claude |
+| 0.10 | 2026-12-20 | ADR-015 (`secret-box`) diterima lewat SPEC-006 | Neppo, Claude |
