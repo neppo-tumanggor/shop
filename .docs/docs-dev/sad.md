@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.5 | 2026-12-20 | Neppo | Draf |
+| 0.6 | 2026-12-20 | Neppo | Draf |
 
 > Struktur: **arc42** dengan diagram gaya **C4**.
 >
@@ -203,7 +203,7 @@ Lokal (pengembang) → CI (GitHub Actions, PostgreSQL service) → staging (VPS 
 | Otorisasi | `Permission` per rute admin; cek kepemilikan objek untuk pembeli (pesanan lewat token acak 128-bit) |
 | CSRF | Cookie `SameSite` + token CSRF ganda untuk aksi yang mengubah data |
 | Header | CSP ketat (nonce untuk skrip Next.js), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` |
-| Input | Validasi di batas API (serde + validator) dan di domain; SQL selalu terparametrisasi (SQLx) |
+| Input | Validasi di batas API (serde + trait `Validate` dari SPEC-005) dan di domain; SQL selalu terparametrisasi (SQLx) |
 | Unggahan | Batas ukuran (5 MB), cek tipe dari isi file, gambar diproses ulang (hapus metadata), disimpan dengan nama acak di luar folder web; bukti transfer hanya bisa diakses admin |
 | Rahasia | `shop.env` izin 600; kredensial SMTP terenkripsi AES-256-GCM dengan kunci dari `shop.env` |
 | Dependensi | `cargo audit`, `cargo deny`, `npm audit` di CI |
@@ -278,8 +278,8 @@ Keputusan resmi: ADR-001 sampai ADR-008 di `../04-arsitektur.md` bagian 5. Keput
 | ADR-009 | Transactional outbox untuk email dan audit | Tidak ada efek samping yang hilang atau terkirim untuk transaksi gagal | **Diterima** (`04-arsitektur.md`) |
 | ADR-010 | UUID v7 sebagai kunci utama | Urut waktu, indeks efisien, tidak bisa ditebak | **Diterima** (`04-arsitektur.md`) |
 | ADR-011 | Migrasi wajib kompatibel mundur (expand/contract) | Pembaruan < 10 detik dan rollback aman (Q-25) | Diusulkan |
-| ADR-012 | Next.js memanggil API lewat localhost, tidak lewat internet | Latensi rendah, API internal tidak perlu dibuka | Diusulkan |
-| ADR-013 | OpenAPI dihasilkan dari kode Rust, klien TS dihasilkan otomatis | Kontrak frontend–backend selalu sinkron | Diusulkan |
+| ADR-012 | Next.js memanggil API lewat localhost, tidak lewat internet | Latensi rendah, API internal tidak perlu dibuka | **Diterima** (`04-arsitektur.md`) |
+| ADR-013 | OpenAPI dihasilkan dari kode Rust, klien TS dihasilkan otomatis | Kontrak frontend–backend selalu sinkron | **Diterima** (`04-arsitektur.md`) |
 | ADR-014 | Isolasi kegagalan berlapis ala Erlang/OTP dengan supervisor berbasis Tokio (bagian 8.13) | Satu kegagalan tidak mengganggu permintaan, job, atau proses lain | **Diterima** (dicatat di `04`) |
 
 ## 10. Kebutuhan kualitas
@@ -331,3 +331,4 @@ Lihat `domain-map.md` bagian 7 (bahasa bersama) dan `../02-srs.md` bagian 1.3.
 | 0.3 | 2026-12-20 | Isolasi kegagalan ala Erlang/OTP (ADR-014) | Neppo, Claude |
 | 0.4 | 2026-12-20 | ADR-010 diterima (SPEC-002) | Neppo, Claude |
 | 0.5 | 2026-12-20 | ADR-009 diterima (SPEC-004) | Neppo, Claude |
+| 0.6 | 2026-12-20 | ADR-012 dan ADR-013 diterima; validasi tanpa crate validator (SPEC-005) | Neppo, Claude |
