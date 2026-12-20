@@ -4,7 +4,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.7 | 2026-12-20 | Neppo | Draf |
+| 0.8 | 2026-12-20 | Neppo | Draf |
 
 ## 1. Tujuan dan ruang lingkup pengujian
 
@@ -185,6 +185,16 @@ Prioritas pengujian ditentukan berdasarkan risiko (risk-based testing).
 | TC-042 | SPEC-002 | Paginasi: kursor acak/rusak, batas 0/1/100/101 | Tidak pernah panic; `PAGINATION_INVALID` | Unit (PBT) |
 | TC-043 | SPEC-002 | Uji arsitektur dengan dependensi `shared-kernel` di luar daftar izin | Ditolak dengan pesan merujuk R19 | Unit |
 | TC-044 | SPEC-002, Q-21 | Cakupan dan skor mutasi `shared-kernel` | Cakupan ≥ 95 %; skor mutasi ≥ 80 % | CI |
+| TC-045 | SPEC-003, ADR-014 | Mesin keputusan restart dengan deretan waktu dan hasil acak (Backoff, intensitas, reset stabil, mode) | Jeda tidak menurun, ≤ 30 s, tak pernah nol; Broken tepat saat > 5 kegagalan/60 s | Unit (PBT) |
+| TC-046 | SPEC-003, QS-8 | Lima job di bawah supervisor, dua di antaranya panic berulang | Tiga job lain berjalan tanpa terganggu; iterasinya tidak berubah | Integrasi (ketahanan) |
+| TC-047 | SPEC-003 | Job panic dan job mengembalikan error | Tercatat dengan nama job dan nomor percobaan; jeda 100, 200, 400 ms terjadi; pesan panic dipotong 200 karakter | Integrasi (ketahanan) |
+| TC-048 | SPEC-003, QS-8 | Enam kegagalan dalam < 60 s, dan kegagalan berjarak > 60 s | Yang pertama Broken + log error + tak dimulai lagi; yang kedua tak pernah Broken | Integrasi (ketahanan) |
+| TC-049 | SPEC-003 | Job stabil ≥ 60 s lalu gagal | Jeda berikutnya kembali 100 ms | Integrasi (ketahanan) |
+| TC-050 | SPEC-003 | Shutdown dengan job patuh, tak patuh, dan sedang menunggu jeda; daftar job setelah shutdown | Patuh berhenti rapi; tak patuh di-abort setelah 20 s; pembatalan saat jeda segera; pendaftaran ditolak | Integrasi (ketahanan) |
+| TC-051 | SPEC-003 | Jalankan app-worker sebagai proses lalu kirim SIGTERM; startup dengan konfigurasi rusak | Keluar kode 0 dalam < 5 s; startup rusak keluar kode ≠ 0 | Integrasi (proses) |
+| TC-052 | SPEC-003 | Penjadwal periodik dengan waktu virtual | Interval tepat; tick terlewat dilewati; error dan panic diteruskan; berhenti saat dibatalkan | Integrasi |
+| TC-053 | SPEC-003 | Snapshot kesehatan setelah rangkaian kejadian | Hitungan konsisten; ringkasan Healthy/Degraded/Stopped benar; tanpa pesan bebas | Unit + integrasi |
+| TC-054 | SPEC-003, Q-21 | Cakupan dan skor mutasi `supervisor` | Cakupan ≥ 90 %; skor mutasi ≥ 80 % | CI |
 | TC-025 | Q-18, Q-20 | Pindai OWASP ZAP dan SSL Labs di staging | 0 temuan sedang ke atas, SSL Labs A+ | Keamanan |
 
 ## 7. Pengelolaan cacat (defect)
@@ -213,3 +223,4 @@ Setiap rilis memiliki laporan uji berisi: jumlah kasus uji lulus/gagal, cakupan 
 | 0.5 | 2026-12-20 | Isolasi kegagalan ala Erlang/OTP (ADR-014) | Neppo, Claude |
 | 0.6 | 2026-12-20 | Tambah TC-032 sampai TC-035 (SPEC-001) | Neppo, Claude |
 | 0.7 | 2026-12-20 | Tambah TC-036 sampai TC-044 (SPEC-002) | Neppo, Claude |
+| 0.8 | 2026-12-20 | Tambah TC-045 sampai TC-054 (SPEC-003) | Neppo, Claude |

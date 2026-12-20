@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.8 | 2026-12-20 | Neppo | Draf |
+| 0.9 | 2026-12-20 | Neppo | Draf |
 
 > Daftar induk semua spesifikasi (spec) untuk pengembangan **spec-driven**. Setiap fitur atau modul dikerjakan hanya setelah spec-nya berstatus **Disetujui**. Spec menurunkan kebutuhan dari dokumen di atasnya (`../../02-srs.md`, `../prd.md`) menjadi rancangan yang cukup rinci untuk langsung diimplementasikan dan diuji oleh AI agent.
 
@@ -109,9 +109,9 @@ Kata kunci EARS dalam bahasa Inggris, isi dalam bahasa Indonesia. Setiap kriteri
 |----|-------|-------|---------|-----------------|--------|
 | [SPEC-001](SPEC-001-workspace-ci/) | Workspace, CI, dan gerbang kualitas | repo, `.github/workflows` | Q-21–Q-23, `engineering-standards` 8, TC-032–TC-035 | — | **Selesai** (7.2 dan 8.4 ditunda sampai upgrade GitHub Pro) |
 | [SPEC-002](SPEC-002-shared-kernel/) | Shared kernel: Rupiah, ID bertipe, Clock, Address, error | `shared-kernel` | BR-004, ADR-010, TC-036–TC-044 | SPEC-001 | **Selesai** (menunggu merge) |
-| SPEC-003 | Supervisor dan isolasi kegagalan | `supervisor`, `app-worker` | ADR-014, QS-8, QS-9, TC-029–TC-031 | SPEC-001 | Belum ditulis |
+| [SPEC-003](SPEC-003-supervisor/) | Supervisor dan isolasi kegagalan | `supervisor`, `app-worker` | ADR-014, QS-8, TC-030, TC-045–TC-054 | SPEC-001, SPEC-002 | **Ditinjau** |
 | SPEC-004 | Transactional outbox dan amplop event | `outbox` | ADR-009, `context-map` 4 | SPEC-002, SPEC-003 | Belum ditulis |
-| SPEC-005 | Fondasi API: middleware, format error, OpenAPI, health | `app-api` | ADR-013, `sad` 8.3, 8.10, Q-11 | SPEC-002 | Belum ditulis |
+| SPEC-005 | Fondasi API: middleware, format error, OpenAPI, health | `app-api` | ADR-013, `sad` 8.3, 8.10, Q-11, TC-029 (usulan, dari SPEC-003) | SPEC-002 | Belum ditulis |
 | SPEC-006 | Akses admin: login, 2FA, peran, izin | `domain-admin-access` | FR-035, FR-038, US-26, RISK-001, TC-013, TC-014, TC-016 | SPEC-005 | Belum ditulis |
 | SPEC-007 | Fondasi frontend: Next.js, token desain, komponen dasar, klien API, `proxy.ts` | `frontend` | `ui-ux-design` 2–3, 6, ADR-012, ADR-013 | SPEC-005 | Belum ditulis |
 
@@ -151,7 +151,7 @@ Kata kunci EARS dalam bahasa Inggris, isi dalam bahasa Indonesia. Setiap kriteri
 ### M5 — Operasional
 | ID | Judul | Modul | Rujukan | Bergantung pada | Status |
 |----|-------|-------|---------|-----------------|--------|
-| SPEC-040 | Skrip pemasangan dan `app-cli` | `deploy/install.sh`, `app-cli` | FR-050, US-40, Q-24, TC-019 | M1–M4 | Belum ditulis |
+| SPEC-040 | Skrip pemasangan dan `app-cli` | `deploy/install.sh`, `app-cli` | FR-050, US-40, Q-24, TC-019, TC-031 (usulan, dari SPEC-003) | M1–M4 | Belum ditulis |
 | SPEC-041 | Pembaruan versi tanpa henti | `deploy/update.sh` | FR-051, US-41, Q-25, ADR-011, TC-020 | SPEC-040 | Belum ditulis |
 | SPEC-042 | Backup dan pemulihan | `deploy/backup.sh`, `restore.sh` | FR-052, US-42, Q-17, TC-021 | SPEC-040; **keputusan lokasi backup** | Belum ditulis |
 | SPEC-043 | Pengerasan server dan pemantauan | `deploy/harden.sh`, `monitoring/` | RISK-008, RISK-013, Q-15, Q-16, ADR-014 lapis 3 | SPEC-040 | Belum ditulis |
@@ -209,3 +209,4 @@ SPEC-001 → 002 → 003 → 005 → 004 → 006 → 007 (M1 selesai), lalu ikut
 | 0.6 | 2026-12-20 | SPEC-001 Selesai; task 7.2 dan 8.4 ditunda sampai upgrade GitHub Pro (keputusan Neppo) | Claude |
 | 0.7 | 2026-12-20 | SPEC-002 ditulis (Ditinjau), lalu Disetujui | Neppo, Claude |
 | 0.8 | 2026-12-20 | SPEC-002 diimplementasikan, status Selesai | Neppo, Claude |
+| 0.9 | 2026-12-20 | SPEC-003 ditulis, status Ditinjau (usulan: TC-029 ke SPEC-005, TC-031 ke SPEC-040) | Neppo, Claude |
