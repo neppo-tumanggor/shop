@@ -4,7 +4,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.9 | 2026-12-20 | Neppo | Draf |
+| 0.10 | 2026-12-20 | Neppo | Draf |
 
 ## 1. Tujuan dan ruang lingkup pengujian
 
@@ -208,6 +208,16 @@ Prioritas pengujian ditentukan berdasarkan risiko (risk-based testing).
 | TC-065 | SPEC-004 | Migrasi dari nol di PostgreSQL 18, data offline SQLx mutakhir, awalan tabel | Lulus; PR tanpa pembaruan `.sqlx/` gagal | CI |
 | TC-066 | SPEC-004 | Jalankan app-worker tanpa DATABASE_URL, dengan database mati, dan normal | Dua yang pertama keluar kode ≠ 0 tanpa kata sandi di pesan; normal menjalankan kedua job | Integrasi (proses) |
 | TC-067 | SPEC-004, Q-21 | Cakupan dan skor mutasi `outbox` | Cakupan ≥ 90 %; skor mutasi ≥ 80 % | CI |
+| TC-068 | SPEC-005 | Pemetaan `ErrorKind` ke status, bentuk badan error, 500 tanpa detail, katalog pesan, `Retry-After` pada 429 | Semua error `{code, message, details}`; tak ada detail internal di 5xx | Unit (PBT) + integrasi |
+| TC-069 | SPEC-005 | JSON rusak, tipe salah, kolom tak dikenal, tipe konten salah, badan terlalu besar, rute tak ada, metode salah | 400/422/415/413/404/405 semuanya berbentuk Api_Error; handler tak dipanggil untuk 413 | Integrasi |
+| TC-070 | SPEC-005 | `X-Request-Id` valid dan tidak valid; sentinel di jalur, kueri, Cookie, Authorization, badan | ID valid dipakai ulang, tidak valid diganti UUID v7; sentinel tak muncul di log; log memuat templat rute | Integrasi |
+| TC-071 | SPEC-005 | Handler lambat (waktu virtual), 300 permintaan lambat bersamaan, batas badan per rute | 504 saat timeout; maks 256 berjalan, sisanya 503 + `Retry-After`; statistik benar | Integrasi |
+| TC-072 | SPEC-005 | `health` dan `ready` normal, database mati, sinyal shutdown dengan permintaan berjalan | `ready` 503 ≤ 1 s saat DB mati dan setelah shutdown dimulai; permintaan berjalan selesai; kode keluar 0 | Integrasi (proses) |
+| TC-073 | SPEC-005 | Header respons sukses dan error | nosniff, CSP, no-store hadir; tak ada Server, X-Powered-By, CORS; di luar `/api/v1` 404 | Integrasi |
+| TC-074 | SPEC-005, Q-11 | `gate-openapi`: Doc_Lint, determinisme, `backend/openapi.json` mutakhir, validasi skema, rute mentah | Setiap operasi lengkap; dokumen sama dengan hasil generate; PR yang menyimpang gagal | CI |
+| TC-075 | SPEC-005 | Startup tanpa/dengan `DATABASE_URL` salah, database mati, bind publik | Kode keluar ≠ 0 tanpa kata sandi di pesan; bind publik ditolak tanpa izin | Unit (PBT) + integrasi |
+| TC-076 | SPEC-005 | `/internal/stats` setelah lalu lintas uji | Hitungan status, in-flight, panic, histogram, pool, dan outbox benar; tanpa data pribadi | Integrasi |
+| TC-077 | SPEC-005, Q-21 | Cakupan dan skor mutasi `errors`, `request_id`, `limits` | Cakupan ≥ 90 %; skor mutasi ≥ 80 % | CI |
 | TC-025 | Q-18, Q-20 | Pindai OWASP ZAP dan SSL Labs di staging | 0 temuan sedang ke atas, SSL Labs A+ | Keamanan |
 
 ## 7. Pengelolaan cacat (defect)
@@ -238,3 +248,4 @@ Setiap rilis memiliki laporan uji berisi: jumlah kasus uji lulus/gagal, cakupan 
 | 0.7 | 2026-12-20 | Tambah TC-036 sampai TC-044 (SPEC-002) | Neppo, Claude |
 | 0.8 | 2026-12-20 | Tambah TC-045 sampai TC-054 (SPEC-003) | Neppo, Claude |
 | 0.9 | 2026-12-20 | Tambah TC-055 sampai TC-067 (SPEC-004) | Neppo, Claude |
+| 0.10 | 2026-12-20 | Tambah TC-068 sampai TC-077 (SPEC-005) | Neppo, Claude |
