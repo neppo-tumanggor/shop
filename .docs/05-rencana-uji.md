@@ -1,0 +1,205 @@
+# Rencana Pengujian
+
+> Acuan: ISO/IEC/IEEE 29119-2 (proses uji) dan 29119-3 (dokumentasi uji: Test Plan)
+
+| Versi | Tanggal | Penulis | Status |
+|-------|---------|---------|--------|
+| 0.6 | 2026-12-20 | Neppo | Draf |
+
+## 1. Tujuan dan ruang lingkup pengujian
+
+Memastikan semua kebutuhan di `02-srs.md` terpenuhi dan semua target di `03-target-kualitas.md` tercapai sebelum setiap rilis, serta kontrol di `06-risiko-keamanan.md` berfungsi.
+
+### 1.1 Konteks
+- **Proyek:** platform toko online (`07`). Rencana ini adalah rencana uji proyek (master test plan) untuk versi 1.0.
+- **Pemangku kepentingan uji:** Neppo (pemilik produk, penguji penerimaan, penyetuju rilis), AI agent (penulis dan pelaksana uji otomatis), klien (umpan balik UAT demo).
+- **Asumsi:** CI GitHub Actions tersedia; VPS staging berspesifikasi sama dengan klien.
+- **Batasan:** satu orang penguji manusia; uji manual dibatasi ke UAT dan uji pengguna.
+
+### 1.2 Komunikasi pengujian
+- Hasil CI tampil di setiap pull request.
+- Laporan status uji per minggu (akhir sprint) dan laporan penyelesaian uji per rilis.
+- Cacat dicatat sebagai GitHub Issue berlabel `bug` dan tingkat keparahan.
+
+## 2. Item yang diuji dan tidak diuji
+
+**Diuji:** backend Rust (API, modul, plugin pembayaran manual), frontend Next.js (toko dan panel admin), migrasi basis data, skrip pemasangan dan pembaruan, email via SMTP, kinerja, keamanan, aksesibilitas.
+
+**Tidak diuji (tahap ini):** integrasi penyedia pembayaran otomatis, Docker, Valkey (ditunda), infrastruktur milik penyedia VPS.
+
+## 2a. Register risiko uji
+
+Prioritas pengujian ditentukan berdasarkan risiko (risk-based testing).
+
+### Risiko produk
+| ID | Risiko | K | D | Skor | Penanganan uji |
+|----|--------|---|---|------|----------------|
+| TR-01 | Total pesanan atau stok salah | 3 | 5 | 15 | Uji unit berbasis properti, uji konkurensi (TC-009), cakupan 100% modul harga dan stok |
+| TR-02 | Akses data pesanan orang lain | 3 | 5 | 15 | Uji otorisasi otomatis untuk setiap endpoint (TC-013, TC-015) |
+| TR-03 | Target kinerja tidak tercapai | 3 | 4 | 12 | Uji beban di setiap PR (ringkas) dan sebelum rilis (penuh) |
+| TR-04 | Pembaruan merusak data klien | 2 | 5 | 10 | Uji migrasi dari setiap versi yang didukung (TC-020) |
+| TR-05 | Email tidak terkirim | 3 | 3 | 9 | Uji integrasi dengan Mailpit, uji coba ulang antrean |
+| TR-06 | Tampilan rusak di ponsel | 3 | 3 | 9 | Playwright di beberapa ukuran layar |
+
+### Risiko proyek
+| ID | Risiko | Penanganan |
+|----|--------|------------|
+| TP-01 | Uji yang ditulis AI agent dangkal atau keliru | Neppo meninjau uji untuk modul berisiko tinggi; mutation testing (`cargo-mutants`) untuk modul harga, stok, dan pembayaran |
+| TP-02 | Satu penguji manusia | Otomasi maksimal; daftar periksa UAT yang tetap |
+| TP-03 | Lingkungan staging berbeda dengan klien | Staging dipasang dengan skrip yang sama |
+
+## 3. Strategi dan tingkat pengujian
+
+| Tingkat | Tujuan | Alat | Kapan |
+|---------|--------|------|-------|
+| Unit backend | Logika bisnis (harga, stok, status pesanan, kupon) | `cargo test`, `proptest`, `cargo-llvm-cov` | Setiap commit (CI) |
+| Unit frontend | Komponen dan fungsi | Vitest, Testing Library | Setiap commit (CI) |
+| Integrasi backend | API dengan PostgreSQL sungguhan | `cargo test` + `sqlx::test` (basis data uji) | Setiap commit (CI) |
+| Kontrak API | Frontend dan backend sesuai OpenAPI | Skema OpenAPI, validasi di CI | Setiap commit (CI) |
+| End-to-end | Alur pengguna lengkap di peramban | Playwright | Setiap pull request |
+| Aksesibilitas | WCAG 2.2 AA | axe (lewat Playwright), Lighthouse | Setiap pull request |
+| Kinerja | Q-02 sampai Q-10 | k6, Lighthouse CI | Setiap pull request (ringkas), sebelum rilis (penuh) |
+| Keamanan | Q-18 sampai Q-20, risiko di 06 | cargo audit, cargo deny, npm audit, pemindai rahasia, OWASP ZAP, daftar periksa ASVS L2 | CI + sebelum rilis |
+| Pemasangan dan pembaruan | Q-24, Q-25 | Skrip di VPS uji kosong | Sebelum rilis |
+| Ketahanan (chaos) | ADR-014: panic handler, panic job, matikan proses | Uji integrasi + skrip di staging | Setiap PR (TC-029, TC-030), sebelum rilis (TC-031) |
+| Pemulihan backup | Q-17 | Pulihkan ke VPS uji | Bulanan dan sebelum rilis |
+| Penerimaan (UAT) | FR "Wajib" dari sudut pandang admin dan pembeli | Daftar kasus uji manual | Sebelum rilis |
+
+### 3.1 Teknik desain uji
+| Teknik | Dipakai untuk |
+|--------|---------------|
+| Partisi ekuivalensi dan analisis nilai batas | Harga, stok, kuantitas, kupon, ukuran unggahan |
+| Tabel keputusan | Aturan kupon, aturan status pesanan |
+| Transisi status | Siklus pesanan (menunggu → dibayar → dikirim → selesai / dibatalkan) |
+| Uji berbasis properti | Perhitungan total, pengurangan stok |
+| Uji berbasis skenario | Skenario OS-001 sampai OS-005 di `01` |
+| Uji eksploratori | Sesi berwaktu (60 menit) sebelum rilis |
+| Uji mutasi | Modul berisiko tinggi (TP-01) |
+
+### 3.2 Uji ulang dan regresi
+- Setiap cacat yang diperbaiki wajib disertai uji otomatis yang gagal sebelum perbaikan.
+- Seluruh rangkaian uji otomatis menjadi uji regresi dan dijalankan di setiap PR.
+
+### 3.3 Kriteria penghentian dan pelanjutan
+- **Dihentikan sementara** jika staging tidak stabil, data uji rusak, atau ditemukan cacat kritis yang memblokir alur utama.
+- **Dilanjutkan** setelah penyebab diperbaiki dan uji asap (smoke test) lulus.
+
+### 3.4 Metrik uji
+- Jumlah kasus uji lulus/gagal/terblokir, cakupan baris dan cabang, skor mutasi modul berisiko tinggi, jumlah cacat per tingkat, waktu rata-rata perbaikan cacat.
+
+## 4. Lingkungan dan data uji
+
+- **Lokal/CI:** PostgreSQL di CI, basis data dibuat ulang per uji.
+- **Staging:** VPS 2 vCPU / 2 GB, sama dengan spesifikasi klien, dipasang dengan skrip yang sama.
+- **Data uji:** generator data 10.000 produk (dengan varian), 5.000 pelanggan, 100.000 pesanan. Tidak memakai data pribadi asli.
+- **SMTP uji:** Mailpit untuk menangkap email.
+
+## 5. Kriteria masuk dan keluar
+
+**Masuk (mulai uji rilis):**
+- Semua fitur rilis selesai dan lolos CI.
+- Staging terpasang dengan versi kandidat rilis.
+
+**Keluar (boleh rilis):**
+- 100% kasus uji FR "Wajib" lulus.
+- Semua target di 03 tercapai (cakupan, kinerja, Lighthouse, keamanan).
+- 0 cacat kritis atau tinggi yang masih terbuka.
+- Uji pemasangan, pembaruan, dan pemulihan lulus.
+
+## 5a. Peran, kegiatan, dan jadwal
+
+| Peran | Pelaksana | Tanggung jawab |
+|-------|-----------|----------------|
+| Manajer uji | Neppo | Menyetujui rencana, kriteria keluar, dan rilis |
+| Perancang dan pelaksana uji otomatis | AI agent | Menulis dan memelihara uji, menjalankan di CI |
+| Penguji penerimaan | Neppo | UAT, uji eksploratori, uji pengguna |
+
+| Kegiatan | Waktu |
+|----------|-------|
+| Uji unit, integrasi, kontrak | Sepanjang M1 sampai M5, setiap PR |
+| E2E dan aksesibilitas | Mulai M2, setiap PR |
+| Uji kinerja penuh, keamanan, pasang/perbarui/pulih | M6 |
+| UAT dan uji eksploratori | M6 |
+| Uji dengan calon klien | M7 |
+
+## 5b. Dokumen uji yang dihasilkan (29119-3)
+
+| Dokumen | Bentuk |
+|---------|--------|
+| Rencana uji | Dokumen ini |
+| Spesifikasi desain dan kasus uji | Bagian 6 dokumen ini + kode uji di repositori |
+| Prosedur uji | Skrip Playwright, k6, dan skrip pasang |
+| Laporan kesiapan data dan lingkungan uji | Bagian dari laporan status uji |
+| Log eksekusi uji | Log GitHub Actions |
+| Laporan insiden (cacat) | GitHub Issues |
+| Laporan status uji | Mingguan |
+| Laporan penyelesaian uji | Per rilis (bagian 8) |
+
+## 5c. Penyimpangan dari standar
+- Spesifikasi kasus uji rinci disimpan sebagai kode uji, bukan dokumen terpisah, karena proyek dikerjakan dengan otomasi tinggi.
+
+## 6. Kasus uji
+
+| ID | Kebutuhan | Langkah | Hasil diharapkan | Tingkat |
+|----|-----------|---------|------------------|---------|
+| TC-001 | FR-001, FR-002 | Buka kategori, cari kata kunci, filter harga | Produk sesuai kategori, kata kunci, dan rentang harga | E2E |
+| TC-002 | FR-004 | Pilih varian ukuran dan warna | Harga dan stok sesuai varian | E2E |
+| TC-003 | FR-005, FR-006 | Tambah ke keranjang, checkout sebagai tamu | Pesanan dibuat dengan status "Menunggu pembayaran" | E2E |
+| TC-004 | FR-007 | Daftar, masuk, reset kata sandi | Email reset diterima di Mailpit, kata sandi baru berlaku | E2E |
+| TC-005 | FR-009 | Pakai kupon valid, kedaluwarsa, dan melebihi kuota | Hanya kupon valid yang diterima, total benar | Unit + E2E |
+| TC-006 | FR-020, FR-021 | Selesai checkout, unggah bukti transfer | Instruksi bayar tampil, bukti tersimpan, admin mendapat email | E2E |
+| TC-007 | RISK-006 | Unggah file bukan gambar atau lebih dari batas ukuran | Ditolak dengan pesan jelas | Integrasi |
+| TC-008 | FR-022, FR-031 | Buat pesanan, lalu admin konfirmasi pembayaran | Saat dibuat: stok tersedia berkurang (reservasi). Saat dikonfirmasi: status "Dibayar", reservasi menjadi pengurangan permanen, pembeli mendapat email | E2E |
+| TC-009 | FR-031 | Dua pembeli checkout stok terakhir bersamaan | Hanya satu pesanan yang dibuat (reservasi), yang lain mendapat pesan stok habis; stok tidak negatif | Integrasi |
+| TC-026 | FR-026, BR-002 | Biarkan pesanan tidak dibayar melewati batas waktu | Pesanan dibatalkan otomatis, reservasi stok dilepas, email terkirim | Integrasi |
+| TC-028 | FR-028, BR-009 | Pesanan "Dikirim" dibiarkan 7 hari (waktu disimulasikan) | Status otomatis "Selesai", masuk laporan | Integrasi |
+| TC-010 | FR-024, FR-025 | Checkout ke wilayah yang punya tarif, lalu admin isi resi | Ongkir dan total tampil saat checkout; pembeli mendapat email berisi resi | E2E |
+| TC-027 | FR-027 | Checkout ke wilayah tanpa tarif, admin isi ongkir manual | Status "Menunggu ongkir", unggah bukti terkunci; setelah diisi, pembeli mendapat email total dan instruksi bayar | E2E |
+| TC-011 | FR-030 | Tambah produk dengan 3 varian dan gambar | Produk tampil di toko | E2E |
+| TC-012 | FR-033 | Lihat laporan penjualan per bulan, ekspor CSV | Angka sesuai data, CSV terunduh | Integrasi |
+| TC-013 | FR-035 | Staf mencoba mengubah pengaturan toko | Ditolak (403) | Integrasi |
+| TC-014 | FR-038 | Login admin tanpa atau dengan kode 2FA salah | Ditolak | Integrasi + E2E |
+| TC-015 | RISK-005 | Pembeli A membuka pesanan milik pembeli B | Ditolak (404/403) | Integrasi |
+| TC-016 | RISK-001 | 10 kali login gagal berturut-turut | Batas laju aktif, akun dikunci sementara | Integrasi |
+| TC-017 | FR-040 | Atur SMTP, kirim email uji | Email uji diterima | Integrasi |
+| TC-018 | FR-043 | Pembeli minta hapus data | Data pribadi terhapus atau dianonimkan, pesanan tetap untuk laporan | Integrasi |
+| TC-019 | FR-050 | Jalankan skrip pasang di VPS kosong | Toko jalan dalam < 10 menit (Q-24) | Pemasangan |
+| TC-020 | FR-051 | Perbarui dari versi sebelumnya dengan data | Data utuh, henti < 10 detik (Q-25) | Pembaruan |
+| TC-021 | FR-052 | Pulihkan backup ke VPS uji | Pulih dalam < 30 menit, data hilang <= 15 menit (Q-17) | Pemulihan |
+| TC-022 | Q-02, Q-07 | Uji beban API baca 3.000 req/detik selama 10 menit | p95 < 20 ms, p99 < 50 ms, error < 0,1% | Kinerja |
+| TC-023 | Q-03 sampai Q-06, Q-13, Q-14 | Lighthouse ponsel di halaman utama, kategori, produk, checkout | Semua skor >= 95, LCP < 1,2 detik | Kinerja |
+| TC-024 | Q-08, Q-09 | Pantau RAM saat diam dan saat TC-022 | Backend < 30 MB / < 80 MB, total < 700 MB | Kinerja |
+| TC-029 | ADR-014, QS-8 | Picu panic di satu handler (rute uji) sambil 100 permintaan lain berjalan | Hanya permintaan itu mendapat 500; lainnya sukses; panic tercatat | Integrasi (ketahanan) |
+| TC-030 | ADR-014, QS-8 | Picu panic berulang di job outbox | Job dimulai ulang dengan jeda bertambah; setelah 5 kali/60 s ditandai rusak + peringatan; job lain tetap jalan | Integrasi (ketahanan) |
+| TC-031 | ADR-014, QS-9 | `kill -9` proses app-api di staging saat uji beban | systemd menyalakan ulang < 5 s; worker dan web tetap hidup; tidak ada data rusak | Ketahanan (staging) |
+| TC-032 | SPEC-001 | Uji arsitektur dengan graf dependensi palsu terlarang dan sah | Graf terlarang ditolak dengan pesan merujuk context-map 5.2; graf sah diterima | Unit |
+| TC-033 | SPEC-001 | Uji arsitektur dengan SQL contoh tanpa awalan konteks | Ditolak | Unit |
+| TC-034 | SPEC-001 | PR percobaan berisi unwrap, tokio::spawn, lisensi terlarang, rahasia, `any` | Gagal di job CI yang tepat | Manual sekali |
+| TC-035 | SPEC-001 | Build dari klon baru tanpa cache | Backend dan frontend ter-build tanpa peringatan | Manual sekali |
+| TC-025 | Q-18, Q-20 | Pindai OWASP ZAP dan SSL Labs di staging | 0 temuan sedang ke atas, SSL Labs A+ | Keamanan |
+
+## 7. Pengelolaan cacat (defect)
+
+| Tingkat | Contoh | Batas penanganan |
+|---------|--------|------------------|
+| Kritis | Kebocoran data, pembayaran salah, toko mati | Blokir rilis, perbaiki segera |
+| Tinggi | Fitur Wajib tidak berfungsi | Blokir rilis |
+| Sedang | Fitur berfungsi dengan cara lain | Perbaiki di rilis berikutnya |
+| Rendah | Tampilan kecil | Dijadwalkan |
+
+Cacat dicatat sebagai issue dengan langkah reproduksi, hasil, dan kebutuhan terkait.
+
+## 8. Pelaporan hasil uji
+
+Setiap rilis memiliki laporan uji berisi: jumlah kasus uji lulus/gagal, cakupan uji, hasil kinerja (k6, Lighthouse), hasil keamanan, dan cacat terbuka. Disimpan bersama catatan rilis (lihat 07).
+
+## Riwayat perubahan
+
+| Versi | Tanggal | Perubahan | Oleh |
+|-------|---------|-----------|------|
+| 0.1 | 2026-12-20 | Draf awal | Neppo, Claude |
+| 0.2 | 2026-12-20 | Lengkapi sesuai ISO 29119-3: konteks, komunikasi, register risiko uji, teknik, regresi, penghentian, metrik, peran, jadwal, daftar dokumen | Neppo, Claude |
+| 0.3 | 2026-12-20 | Ongkir: tarif tetap per wilayah otomatis saat checkout, manual sebagai cadangan | Neppo, Claude |
+| 0.4 | 2026-12-20 | Reservasi stok saat pesanan dibuat; status Selesai otomatis 7 hari setelah dikirim | Neppo, Claude |
+| 0.5 | 2026-12-20 | Isolasi kegagalan ala Erlang/OTP (ADR-014) | Neppo, Claude |
+| 0.6 | 2026-12-20 | Tambah TC-032 sampai TC-035 (SPEC-001) | Neppo, Claude |
