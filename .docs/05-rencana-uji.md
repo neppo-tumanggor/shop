@@ -4,7 +4,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.8 | 2026-12-20 | Neppo | Draf |
+| 0.9 | 2026-12-20 | Neppo | Draf |
 
 ## 1. Tujuan dan ruang lingkup pengujian
 
@@ -195,6 +195,19 @@ Prioritas pengujian ditentukan berdasarkan risiko (risk-based testing).
 | TC-052 | SPEC-003 | Penjadwal periodik dengan waktu virtual | Interval tepat; tick terlewat dilewati; error dan panic diteruskan; berhenti saat dibatalkan | Integrasi |
 | TC-053 | SPEC-003 | Snapshot kesehatan setelah rangkaian kejadian | Hitungan konsisten; ringkasan Healthy/Degraded/Stopped benar; tanpa pesan bebas | Unit + integrasi |
 | TC-054 | SPEC-003, Q-21 | Cakupan dan skor mutasi `supervisor` | Cakupan ≥ 90 %; skor mutasi ≥ 80 % | CI |
+| TC-055 | SPEC-004 | Jeda coba ulang dan keputusan gagal/mati untuk masukan acak | Jeda = min(2 s × 2^(n−1), 15 menit), tidak menurun, tanpa overflow; mati bila permanen atau usia ≥ 72 jam | Unit (PBT) |
+| TC-056 | SPEC-004 | Validasi amplop event: tipe, versi, payload, aktor, kolom terlarang bersarang, batas 64 KiB | Tidak pernah panic; ditolak dengan kode yang benar | Unit (PBT) |
+| TC-057 | SPEC-004, ADR-009 | Tulis event di transaksi yang di-commit, di-rollback, dan dengan ID ganda | Hanya event dari transaksi yang di-commit tersimpan; ID ganda ditolak | Integrasi (PostgreSQL) |
+| TC-058 | SPEC-004 | Pengantaran ke dua konsumen berlangganan, konsumen tak berlangganan, dan tipe tanpa pelanggan | Hanya pelanggan yang dipanggil; tanpa pelanggan diproses dengan peringatan | Integrasi |
+| TC-059 | SPEC-004 | Satu konsumen gagal sementara, yang lain sukses | Yang sukses tidak dipanggil ulang; jeda 2, 4, 8 detik; akhirnya semua sukses | Integrasi |
+| TC-060 | SPEC-004 | Dua dispatcher paralel; lease habis; hasil dari lease lama | Tidak diproses bersamaan; diambil ulang setelah lease habis; hasil lama diabaikan | Integrasi |
+| TC-061 | SPEC-004 | Gagal permanen, versi tak didukung, usia 72 jam | Event mati, log error, tidak diambil lagi, statistik antrean benar | Integrasi |
+| TC-062 | SPEC-004, QS-3 | Konsumen gagal selama 2 jam (waktu virtual) lalu pulih | 0 event hilang; tidak ada yang berhasil dua kali | Integrasi (ketahanan) |
+| TC-063 | SPEC-004 | 200 event dengan LISTEN/NOTIFY; koneksi LISTEN diputus | p95 diantar < 2 detik; polling tetap mengantar | Integrasi |
+| TC-064 | SPEC-004 | Pembersihan event diproses > 30 hari dengan campuran status | Hanya yang diproses > 30 hari terhapus; per kelompok | Integrasi |
+| TC-065 | SPEC-004 | Migrasi dari nol di PostgreSQL 18, data offline SQLx mutakhir, awalan tabel | Lulus; PR tanpa pembaruan `.sqlx/` gagal | CI |
+| TC-066 | SPEC-004 | Jalankan app-worker tanpa DATABASE_URL, dengan database mati, dan normal | Dua yang pertama keluar kode ≠ 0 tanpa kata sandi di pesan; normal menjalankan kedua job | Integrasi (proses) |
+| TC-067 | SPEC-004, Q-21 | Cakupan dan skor mutasi `outbox` | Cakupan ≥ 90 %; skor mutasi ≥ 80 % | CI |
 | TC-025 | Q-18, Q-20 | Pindai OWASP ZAP dan SSL Labs di staging | 0 temuan sedang ke atas, SSL Labs A+ | Keamanan |
 
 ## 7. Pengelolaan cacat (defect)
@@ -224,3 +237,4 @@ Setiap rilis memiliki laporan uji berisi: jumlah kasus uji lulus/gagal, cakupan 
 | 0.6 | 2026-12-20 | Tambah TC-032 sampai TC-035 (SPEC-001) | Neppo, Claude |
 | 0.7 | 2026-12-20 | Tambah TC-036 sampai TC-044 (SPEC-002) | Neppo, Claude |
 | 0.8 | 2026-12-20 | Tambah TC-045 sampai TC-054 (SPEC-003) | Neppo, Claude |
+| 0.9 | 2026-12-20 | Tambah TC-055 sampai TC-067 (SPEC-004) | Neppo, Claude |
