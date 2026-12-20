@@ -111,7 +111,7 @@ Kata kunci EARS dalam bahasa Inggris, isi dalam bahasa Indonesia. Setiap kriteri
 | [SPEC-002](SPEC-002-shared-kernel/) | Shared kernel: Rupiah, ID bertipe, Clock, Address, error | `shared-kernel` | BR-004, ADR-010, TC-036–TC-044 | SPEC-001 | **Selesai** (menunggu merge) |
 | [SPEC-003](SPEC-003-supervisor/) | Supervisor dan isolasi kegagalan | `supervisor`, `app-worker` | ADR-014, QS-8, TC-030, TC-045–TC-054 | SPEC-001, SPEC-002 | **Selesai** (menunggu merge) |
 | [SPEC-004](SPEC-004-outbox/) | Transactional outbox dan amplop event | `outbox`, `app-worker` | ADR-009, `context-map` 4, QS-3, TC-030, TC-055–TC-067 | SPEC-002, SPEC-003 | **Selesai** (menunggu merge) |
-| [SPEC-005](SPEC-005-api-foundation/) | Fondasi API: middleware, format error, OpenAPI, health | `app-api` | ADR-012, ADR-013, `sad` 8.3, 8.10, Q-11, TC-029, TC-068–TC-077 | SPEC-002, SPEC-003, SPEC-004 | **Disetujui** |
+| [SPEC-005](SPEC-005-api-foundation/) | Fondasi API: middleware, format error, OpenAPI, health | `app-api` | ADR-012, ADR-013, `sad` 8.3, 8.10, Q-11, TC-029, TC-068–TC-077 | SPEC-002, SPEC-003, SPEC-004 | **Selesai** (menunggu merge) |
 | SPEC-006 | Akses admin: login, 2FA, peran, izin | `domain-admin-access` | FR-035, FR-038, US-26, RISK-001, TC-013, TC-014, TC-016 | SPEC-005 | Belum ditulis |
 | SPEC-007 | Fondasi frontend: Next.js, token desain, komponen dasar, klien API, `proxy.ts` | `frontend` | `ui-ux-design` 2–3, 6, ADR-012, ADR-013 | SPEC-005 | Belum ditulis |
 
@@ -217,3 +217,4 @@ SPEC-001 → 002 → 003 → 005 → 004 → 006 → 007 (M1 selesai), lalu ikut
 | 0.13 | 2026-12-20 | SPEC-004 diimplementasikan, status Selesai (menunggu merge) | Claude |
 | 0.14 | 2026-12-20 | SPEC-005 ditulis, status Ditinjau | Neppo, Claude |
 | 0.15 | 2026-12-20 | SPEC-005 Disetujui; ADR-012 dan ADR-013 diterima | Neppo |
+| 0.16 | 2026-12-20 | SPEC-005 diimplementasikan, status Selesai (menunggu merge) | Claude |
