@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-20 | Neppo | Ditinjau |
+| 0.2 | 2026-12-20 | Neppo | Disetujui |
 
 ## Overview
 
@@ -79,7 +79,7 @@ Posisi dalam peta: `../../module-map.md` 2.2 baris `app-api` (middleware `catch-
 | `http-body-util` | — | `Limited` untuk batas badan streaming |
 | `tokio`, `tracing`, `tracing-subscriber`, `thiserror`, `sqlx` | seperti `app-worker` | Runtime, log, pool |
 
-Tanpa `futures-util` langsung, tanpa `validator` (Keputusan terbuka 2), dan tanpa antarmuka Swagger UI (Req 8.6).
+Tanpa `futures-util` langsung, tanpa `validator` (keputusan Neppo), dan tanpa antarmuka Swagger UI (Req 8.6).
 
 ### C1. Konfigurasi dan startup: `config.rs`, `db.rs`, `main.rs` (Req 1)
 
@@ -271,15 +271,15 @@ Uji integrasi memakai `Router` dan `tower::ServiceExt::oneshot` dengan rute uji 
 
 ## Keputusan terbuka
 
-Harus dijawab sebelum status **Disetujui**:
-
-1. **ADR-012 dan ADR-013** masih berstatus Diusulkan di `../../sad.md` 9. ADR-012: Next.js memanggil API lewat localhost, tidak lewat internet (dasar bind loopback dan jalur `/internal`). ADR-013: OpenAPI dihasilkan dari kode Rust dan klien TypeScript dihasilkan otomatis (dasar Requirement 8). Usulan: **setujui keduanya** dan catat resminya di `../../../04-arsitektur.md` bagian 5, seperti ADR-009 dan ADR-010.
-2. **Validasi masukan.** `../../sad.md` 8.5 menyebut crate `validator`. Usulan: **tidak memakainya**; setiap tipe masukan mengimplementasikan trait `Validate` kecil yang mengembalikan `ValidationError` dari `shared-kernel`, sama dengan validasi domain, sehingga kode kolom dan format error satu sumber dan tidak ada dependensi tambahan. SAD diperbarui saat spec ini disetujui.
-3. **Format statistik internal.** Usulan: **JSON sederhana** di `/internal/stats` (dibaca skrip pemantauan di VPS dan SPEC-040). Format Prometheus ditunda sampai ada kebutuhan pemantauan terpusat; menambahnya nanti tidak mengubah penghitungnya.
-4. **Angka batas.** Timeout 10 detik (60 detik unggahan), badan 1 MiB (6 MiB unggahan), 256 permintaan bersamaan, pool 10 koneksi, `statement_timeout` 5 detik, grace 20 detik. Usulan: **pakai angka itu sebagai konstanta kode**, lalu tinjau setelah uji beban k6 (SPEC-013, Q-02 dan Q-07). Mengubahnya cukup lewat satu PR kecil dan spec ini diperbarui.
+Tidak ada. Semua keputusan dijawab Neppo pada 2026-12-20 (semua sesuai usulan):
+1. **ADR-012 dan ADR-013** disetujui dan dicatat di `../../../04-arsitektur.md` bagian 5.
+2. **Validasi masukan** memakai trait `Validate` sendiri dengan `ValidationError` dari `shared-kernel`, tanpa crate `validator`.
+3. **Statistik internal** berformat JSON di `/internal/stats`; Prometheus ditunda.
+4. **Angka batas** (timeout 10 s/60 s, badan 1/6 MiB, 256 permintaan bersamaan, pool 10, `statement_timeout` 5 s, grace 20 s) menjadi konstanta kode, ditinjau setelah uji beban k6 (SPEC-013).
 
 ## Riwayat perubahan
 
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-20 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-20 | Disetujui Neppo; keputusan terbuka ditutup | Neppo |
