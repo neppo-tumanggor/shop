@@ -269,12 +269,27 @@ jobs:
     steps:
       - run: echo "Dilewati sampai SPEC-002 (migrasi dari nol dan dari rilis sebelumnya)"
 
+  # Ketahanan (ADR-014, SPEC-003): uji `resilience_*` di supervisor dan app-worker, waktu virtual.
   gate-resilience:
-    name: gate-resilience (dilewati; diaktifkan SPEC-003)
-    if: false
+    name: gate-resilience
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     steps:
-      - run: echo "Dilewati sampai SPEC-003 (TC-029, TC-030)"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: backend
+      - uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2.91.5
+        with:
+          tool: cargo-nextest
+      - run: cargo fetch --locked || cargo fetch --locked
+      - name: Uji ketahanan (nextest, profil resilience)
+        run: cargo nextest run -p supervisor -p app-worker --profile resilience --locked
 
   # Status wajib untuk merge: lulus hanya jika SEMUA job aktif lulus (skipped dianggap gagal).
   ci-ok:
@@ -285,6 +300,7 @@ jobs:
       - rust-test
       - rust-arch
       - rust-security
+      - gate-resilience
       - frontend-check
       - frontend-test
       - frontend-security
