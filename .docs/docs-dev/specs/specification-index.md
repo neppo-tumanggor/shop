@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.7 | 2026-12-20 | Neppo | Draf |
+| 0.8 | 2026-12-20 | Neppo | Draf |
 
 > Daftar induk semua spesifikasi (spec) untuk pengembangan **spec-driven**. Setiap fitur atau modul dikerjakan hanya setelah spec-nya berstatus **Disetujui**. Spec menurunkan kebutuhan dari dokumen di atasnya (`../../02-srs.md`, `../prd.md`) menjadi rancangan yang cukup rinci untuk langsung diimplementasikan dan diuji oleh AI agent.
 
@@ -108,7 +108,7 @@ Kata kunci EARS dalam bahasa Inggris, isi dalam bahasa Indonesia. Setiap kriteri
 | ID | Judul | Modul | Rujukan | Bergantung pada | Status |
 |----|-------|-------|---------|-----------------|--------|
 | [SPEC-001](SPEC-001-workspace-ci/) | Workspace, CI, dan gerbang kualitas | repo, `.github/workflows` | Q-21–Q-23, `engineering-standards` 8, TC-032–TC-035 | — | **Selesai** (7.2 dan 8.4 ditunda sampai upgrade GitHub Pro) |
-| [SPEC-002](SPEC-002-shared-kernel/) | Shared kernel: Rupiah, ID bertipe, Clock, Address, error | `shared-kernel` | BR-004, ADR-010, TC-036–TC-044 | SPEC-001 | **Disetujui** |
+| [SPEC-002](SPEC-002-shared-kernel/) | Shared kernel: Rupiah, ID bertipe, Clock, Address, error | `shared-kernel` | BR-004, ADR-010, TC-036–TC-044 | SPEC-001 | **Selesai** (menunggu merge) |
 | SPEC-003 | Supervisor dan isolasi kegagalan | `supervisor`, `app-worker` | ADR-014, QS-8, QS-9, TC-029–TC-031 | SPEC-001 | Belum ditulis |
 | SPEC-004 | Transactional outbox dan amplop event | `outbox` | ADR-009, `context-map` 4 | SPEC-002, SPEC-003 | Belum ditulis |
 | SPEC-005 | Fondasi API: middleware, format error, OpenAPI, health | `app-api` | ADR-013, `sad` 8.3, 8.10, Q-11 | SPEC-002 | Belum ditulis |
@@ -208,3 +208,4 @@ SPEC-001 → 002 → 003 → 005 → 004 → 006 → 007 (M1 selesai), lalu ikut
 | 0.5 | 2026-12-20 | SPEC-001 Dikerjakan: implementasi di PR; verifikasi Wave 4 menunggu CI di GitHub | Claude |
 | 0.6 | 2026-12-20 | SPEC-001 Selesai; task 7.2 dan 8.4 ditunda sampai upgrade GitHub Pro (keputusan Neppo) | Claude |
 | 0.7 | 2026-12-20 | SPEC-002 ditulis (Ditinjau), lalu Disetujui | Neppo, Claude |
+| 0.8 | 2026-12-20 | SPEC-002 diimplementasikan, status Selesai | Neppo, Claude |

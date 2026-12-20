@@ -15,6 +15,7 @@ allow = [
     "ISC",
     "Unicode-3.0",
     "Zlib",
+    "CDLA-Permissive-2.0", # webpki-roots (TLS rustls milik SQLx), lisensi permisif; SPEC-002
     "MPL-2.0",
 ]
 # Crate internal berlisensi "Proprietary" (publish = false).

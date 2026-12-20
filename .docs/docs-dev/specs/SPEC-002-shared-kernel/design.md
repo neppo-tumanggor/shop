@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.2 | 2026-12-20 | Neppo | Disetujui |
+| 0.3 | 2026-12-20 | Neppo | Disetujui |
 
 ## Overview
 
@@ -39,10 +39,9 @@ Struktur domain/application/infrastructure dari `module-map.md` 2.1 **tidak** di
 | `uuid` | `v7`, `serde` | ID UUID v7 |
 | `thiserror` 2.x | — | Error bertipe |
 | `serde` | `derive` | Serialisasi JSON (fitur `serde`, bawaan) |
-| `chrono` | `serde`, `clock` | Waktu UTC (keputusan 2) |
-| `chrono-tz` | — | Konversi ke `Asia/Jakarta` |
+| `time` | `std`, `serde` (via fitur `serde`) | Waktu UTC dan konversi WIB (keputusan 2) |
 | `base64` | — | Kursor paginasi |
-| `sqlx` | `postgres`, `uuid`, `chrono` (fitur opsional `sqlx`) | Keputusan 3 |
+| `sqlx` | `postgres`, `uuid`, `time` (fitur opsional `sqlx`) | Keputusan 3 |
 | `proptest` | dev-dependency | Uji berbasis properti |
 
 Architecture_Test (SPEC-001 C3) ditambah satu aturan: daftar dependensi normal `shared-kernel` harus subset tabel di atas, dan tidak boleh ada dependensi ke crate workspace. Pesan gagal: `shared-kernel hanya boleh bergantung pada daftar izin SPEC-002 (context-map R19)`.
@@ -93,7 +92,7 @@ define_id!(AuditEntryId); define_id!(EventId);
 ### C3. `clock` (Req 4)
 
 ```rust
-pub type Timestamp = chrono::DateTime<chrono::Utc>;
+pub type Timestamp = time::OffsetDateTime;   // selalu offset UTC
 
 pub trait Clock: Send + Sync + 'static { fn now(&self) -> Timestamp; }
 
@@ -102,13 +101,13 @@ pub struct ManualClock { /* Arc<Mutex<Timestamp>> */ }
 impl ManualClock {
     pub fn at(t: Timestamp) -> Self;
     pub fn set(&self, t: Timestamp);
-    pub fn advance(&self, d: chrono::Duration);
+    pub fn advance(&self, d: time::Duration);
 }
-pub fn to_jakarta(t: Timestamp) -> chrono::DateTime<chrono_tz::Tz>;
+pub fn to_jakarta(t: Timestamp) -> time::OffsetDateTime;   // offset tetap +07:00 (WIB)
 ```
 
 - `ManualClock` tersedia di build biasa (bukan hanya `cfg(test)`), agar uji integrasi crate lain bisa memakainya; kuncinya tidak dipegang melintasi `.await` karena `now()` sinkron.
-- Req 4.5: `clippy.toml` (`disallowed-methods`) ditambah `chrono::Utc::now`, `chrono::Local::now`, dan `std::time::SystemTime::now` dengan alasan "pakai shared_kernel::Clock (SPEC-002)". `SystemClock` dan crate `app-*` diberi `#[allow]` setempat. `std::time::Instant` (jam monoton untuk mengukur durasi, timeout, dan backoff supervisor) tetap boleh, karena tidak dipakai untuk aturan bisnis.
+- Req 4.5: `clippy.toml` (`disallowed-methods`) ditambah `time::OffsetDateTime::now_utc`, `now_local`, dan `std::time::SystemTime::now` dengan alasan "pakai shared_kernel::Clock (SPEC-002)". `SystemClock` dan crate `app-*` diberi `#[allow]` setempat. `std::time::Instant` (jam monoton untuk mengukur durasi, timeout, dan backoff supervisor) tetap boleh, karena tidak dipakai untuk aturan bisnis.
 
 ### C4. `address` (Req 5)
 
@@ -165,7 +164,7 @@ pub struct ValidationError { pub code: &'static str, pub fields: Vec<FieldError>
 
 - `app-api` memetakan `ErrorKind` ke HTTP sesuai `sad.md` 8.3 (Validation→422, NotFound→404, Conflict→409, Unauthorized→401, Forbidden→403, RateLimited→429, Internal→500). Pemetaan itu **bukan** bagian crate ini.
 - Error tidak menyimpan nilai masukan (mis. nomor ponsel yang salah), hanya nama kolom dan kode (Req 7.4).
-- Kode error milik crate ini: `MONEY_NEGATIVE`, `MONEY_OVERFLOW`, `INVALID_ID`, `ADDRESS_INVALID`, `TEXT_INVALID`, `PAGINATION_INVALID`.
+- Kode error milik crate ini: `MONEY_NEGATIVE`, `MONEY_OVERFLOW`, `MONEY_RATE_INVALID` (basis poin di luar 0–10.000), `INVALID_ID`, `ADDRESS_INVALID`, `TEXT_INVALID`, `PAGINATION_INVALID`.
 
 ### C7. `pagination` (Req 8)
 
@@ -232,7 +231,7 @@ Setiap properti diuji dengan `proptest` (minimal 1.000 kasus per properti di CI)
 
 Tidak ada. Semua keputusan dijawab Neppo pada 2026-12-20:
 1. **ADR-010 (UUID v7)** disetujui dan dicatat di `../../../04-arsitektur.md` bagian 5.
-2. **Pustaka waktu:** **`chrono`** (didukung langsung SQLx 0.9).
+2. **Pustaka waktu:** **`time`** (didukung SQLx 0.9). Semula `chrono` + `chrono-tz`, diganti 2026-12-20 karena `cargo deny` menandai keduanya tidak dirawat (RUSTSEC-2026-0543 dan 0555). WIB dibuat offset tetap +07:00 karena Indonesia tanpa waktu musim panas, jadi tidak perlu basis data zona waktu.
 3. **Dukungan SQLx:** **fitur opsional `sqlx`**, hanya diaktifkan lapisan `infrastructure`.
 4. **Wilayah di `Address`:** **teks bebas yang dinormalkan** dengan `RegionKey` untuk v1.0.
 
@@ -242,3 +241,4 @@ Tidak ada. Semua keputusan dijawab Neppo pada 2026-12-20:
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-20 | Dibuat | Neppo, Claude |
 | 0.2 | 2026-12-20 | Disetujui Neppo; keputusan terbuka ditutup | Neppo |
+| 0.3 | 2026-12-20 | Keputusan 2: `chrono` diganti `time` (advisori RUSTSEC); tambah kode `MONEY_RATE_INVALID`; `ManualClock` memakai `time::Duration` | Neppo, Claude |

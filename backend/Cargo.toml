@@ -36,6 +36,7 @@ publish = false
 
 [workspace.dependencies]
 axum = "0.8"
+base64 = "0.22"
 proptest = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -49,6 +50,7 @@ sqlx = { version = "0.9", default-features = false, features = [
     "migrate",
 ] }
 thiserror = "2"
+time = { version = "0.3", default-features = false, features = ["std", "macros"] }
 tokio = "1.53" # jalur LTS (sampai Sep 2027); jangan naik ke 1.54+ tanpa ADR
 tracing = "0.1"
 uuid = { version = "1", features = ["v7"] }
@@ -59,7 +61,7 @@ unused_crate_dependencies = "warn"
 missing_docs = "warn"
 
 [workspace.lints.cargo]
-# Versi dikunci lebih dulu di sini; crate pertama yang memakainya datang di SPEC-002 dst.
+# Versi dikunci lebih dulu di sini; sebagian crate pemakainya datang di spec berikutnya.
 unused_workspace_dependencies = "allow"
 
 [workspace.lints.clippy]

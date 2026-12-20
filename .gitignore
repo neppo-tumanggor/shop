@@ -11,3 +11,4 @@ node_modules/
 shop.env
 
 # Catatan: `.sqlx/` (data kueri offline SQLx) dan `pnpm-lock.yaml` tetap di-commit.
+mutants.out*/
