@@ -4,8 +4,8 @@
     "title": "Toko Online API",
     "description": "Binary API HTTP (komposisi) dan fondasinya: error seragam, middleware, OpenAPI.",
     "license": {
-      "name": "Proprietary",
-      "identifier": "Proprietary"
+      "name": "MIT",
+      "identifier": "MIT"
     },
     "version": "0.0.0"
   },

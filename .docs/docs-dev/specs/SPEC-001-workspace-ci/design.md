@@ -50,7 +50,7 @@ PR / push ke main
 
 ### C1. Workspace Rust (Req 2, 3, 4)
 - `backend/Cargo.toml`: `[workspace]` dengan `resolver = "3"` dan `members = ["crates/*"]`.
-- `[workspace.package]`: `edition = "2024"`, `rust-version = "1.100"`, `license = "Proprietary"`, `publish = false`.
+- `[workspace.package]`: `edition = "2024"`, `rust-version = "1.100"`, `license = "MIT"`, `publish = false`.
 - `[workspace.dependencies]`: Tokio 1.53 (LTS), Axum 0.8, SQLx 0.9 (fitur `postgres`, `runtime-tokio`, `tls-rustls`, `uuid`, `time`, `macros`, `migrate`), `thiserror` 2, `tracing`, `serde`, `uuid` (fitur `v7`). Crate menulis `dep = { workspace = true }`.
 - `[workspace.lints]`:
   - `rust`: `unsafe_code = "forbid"`, `unused_crate_dependencies = "warn"`, `missing_docs = "warn"`.

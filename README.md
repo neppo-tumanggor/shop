@@ -80,3 +80,7 @@ merge, tanpa force push. Langkah mengaktifkannya ada di
    kotak centang dicentang saat tugas selesai.
 3. PR menyebut `SPEC-xxx` dan ID kebutuhan, lalu ditinjau dan disetujui pemilik produk.
 4. Perubahan perilaku memperbarui `.docs` dalam PR yang sama.
+
+## Lisensi
+
+Proyek ini dirilis di bawah [Lisensi MIT](LICENSE).
