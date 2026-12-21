@@ -170,6 +170,34 @@ mod tests {
     const EMAIL: &str = "pemilik@contoh.com";
     const NAME: &str = "Siti Rahayu Wijaya";
 
+    /// Fixture bersama dengan frontend (SPEC-007 P10): aturan panjang harus sama di kedua sisi.
+    #[test]
+    fn length_rule_matches_the_shared_frontend_fixture() {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../../tools/fixtures/password-length.json"
+        ))
+        .unwrap();
+        let cases = fixture["cases"].as_array().unwrap();
+        assert!(cases.len() > 8);
+        for case in cases {
+            let text = case["text"].as_str().unwrap();
+            let expected_len = usize::try_from(case["length"].as_u64().unwrap()).unwrap();
+            let expected_ok = case["ok"].as_bool().unwrap();
+            assert_eq!(
+                normalize_password(text).chars().count(),
+                expected_len,
+                "{}",
+                case["name"]
+            );
+            let rules = PasswordPolicy::check(text, EMAIL, NAME)
+                .err()
+                .map_or_default(|error| error.rules);
+            let length_ok =
+                !rules.contains(&PasswordRule::TooShort) && !rules.contains(&PasswordRule::TooLong);
+            assert_eq!(length_ok, expected_ok, "{}", case["name"]);
+        }
+    }
+
     #[test]
     fn the_common_list_has_exactly_one_thousand_entries() {
         assert_eq!(common_password_count(), 1000);
