@@ -9,6 +9,8 @@ publish.workspace = true
 
 [dependencies]
 domain-admin-access = { workspace = true }
+domain-catalog = { workspace = true }
+file-store = { workspace = true }
 outbox = { workspace = true }
 shared-kernel = { workspace = true }
 sqlx = { workspace = true }

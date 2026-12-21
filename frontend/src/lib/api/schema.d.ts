@@ -160,6 +160,43 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/admin/products": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Daftar produk (kursor, terbaru diubah lebih dulu) */
+    get: operations["adminListProducts"];
+    put?: never;
+    /** Membuat produk beserta varian dan gambar secara atomik */
+    post: operations["adminCreateProduct"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/products/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Satu produk lengkap dengan varian dan gambar */
+    get: operations["adminGetProduct"];
+    put?: never;
+    post?: never;
+    /** Menghapus produk, varian, dan baris gambarnya secara permanen */
+    delete: operations["adminDeleteProduct"];
+    options?: never;
+    head?: never;
+    /** Mengubah sebagian kolom produk; variants dan images menggantikan seluruhnya bila dikirim */
+    patch: operations["adminUpdateProduct"];
+    trace?: never;
+  };
   "/admin/roles": {
     parameters: {
       query?: never;
@@ -169,6 +206,40 @@ export interface paths {
     };
     /** Peran dan izinnya */
     get: operations["adminListRoles"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/uploads/images": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Mengunggah gambar produk (multipart, satu bagian `file`) */
+    post: operations["adminUploadImage"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/uploads/images/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Berkas Staged_Image untuk pratinjau admin */
+    get: operations["adminGetStagedImage"];
     put?: never;
     post?: never;
     delete?: never;
@@ -281,10 +352,132 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/media/images/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Berkas gambar produk (cache imutabel, ETag) */
+    get: operations["getImage"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/products": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Daftar produk yang tampil di toko */
+    get: operations["listProducts"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/products/{slug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Detail produk menurut slug */
+    get: operations["getProduct"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** @description Satu halaman daftar produk admin. */
+    AdminProductListResponse: {
+      /** @description Ringkasan produk. */
+      items: components["schemas"]["AdminProductSummaryView"][];
+      /** @description Kursor buram halaman berikutnya; `null` bila habis. */
+      next_cursor?: string | null;
+    };
+    /** @description Ringkasan produk di daftar admin. */
+    AdminProductSummaryView: {
+      /** @description Status aktif. */
+      active: boolean;
+      /** @description Id kategori. */
+      category_id: string;
+      /** @description Id produk. */
+      id: string;
+      image?: null | components["schemas"]["SummaryImageView"];
+      /** @description Nama. */
+      name: string;
+      /**
+       * Format: int64
+       * @description Harga tertinggi varian aktif; `null` bila tidak ada.
+       */
+      price_max?: number | null;
+      /**
+       * Format: int64
+       * @description Harga terendah varian aktif; `null` bila tidak ada.
+       */
+      price_min?: number | null;
+      /** @description Slug. */
+      slug: string;
+      /** @description Waktu terakhir diubah (RFC 3339, UTC). */
+      updated_at: string;
+      /**
+       * Format: int64
+       * @description Jumlah varian.
+       */
+      variant_count: number;
+    };
+    /** @description Produk lengkap untuk admin. */
+    AdminProductView: {
+      /** @description Status aktif yang diatur admin. */
+      active: boolean;
+      /** @description Id kategori. */
+      category_id: string;
+      /** @description Waktu dibuat (RFC 3339, UTC). */
+      created_at: string;
+      /** @description Deskripsi; `null` bila kosong. */
+      description?: string | null;
+      /** @description Id produk. */
+      id: string;
+      /** @description Gambar terurut. */
+      images: components["schemas"]["ProductImageView"][];
+      /** @description Nama. */
+      name: string;
+      /**
+       * Format: int64
+       * @description Harga tertinggi varian aktif; `null` bila tidak ada varian aktif.
+       */
+      price_max?: number | null;
+      /**
+       * Format: int64
+       * @description Harga terendah varian aktif; `null` bila tidak ada varian aktif.
+       */
+      price_min?: number | null;
+      /** @description Slug. */
+      slug: string;
+      /** @description Waktu terakhir diubah (RFC 3339, UTC). */
+      updated_at: string;
+      /** @description Varian terurut. */
+      variants: components["schemas"]["VariantView"][];
+    };
     /** @description Badan error di kawat. */
     ApiError: {
       /** @description Kode stabil `SCREAMING_SNAKE_CASE`. */
@@ -297,6 +490,13 @@ export interface components {
     CategoryListResponse: {
       /** @description Semua kategori. */
       items: components["schemas"]["CategoryView"][];
+    };
+    /** @description Rujukan kategori. */
+    CategoryRefView: {
+      /** @description Nama. */
+      name: string;
+      /** @description Slug. */
+      slug: string;
     };
     /** @description Satu kategori untuk admin. */
     CategoryView: {
@@ -350,6 +550,26 @@ export interface components {
       /** @description Slug; bila kosong dibuat dari nama. */
       slug?: string | null;
     };
+    /** @description Masukan produk baru. */
+    CreateProductRequest: {
+      /** @description Status aktif; bawaan `true`. */
+      active?: boolean | null;
+      /**
+       * Format: uuid
+       * @description Id kategori.
+       */
+      category_id: string;
+      /** @description Deskripsi teks polos (≤ 5000 karakter). */
+      description?: string | null;
+      /** @description Gambar terurut (maksimal 10). */
+      images?: components["schemas"]["ImageRequest"][];
+      /** @description Nama (1–120 karakter). */
+      name: string;
+      /** @description Slug; bila kosong dibuat dari nama. */
+      slug?: string | null;
+      /** @description Varian (minimal satu). */
+      variants: components["schemas"]["VariantRequest"][];
+    };
     /** @description Masukan akun baru. */
     CreateUserRequest: {
       /** @description Email. */
@@ -390,6 +610,16 @@ export interface components {
       /** @description Selalu `ok`. */
       status: string;
     };
+    /** @description Gambar pada permintaan. */
+    ImageRequest: {
+      /** @description Teks alternatif (≤ 125 karakter). */
+      alt?: string | null;
+      /**
+       * Format: uuid
+       * @description Id gambar (hasil unggahan atau gambar produk ini).
+       */
+      id: string;
+    };
     /** @description Masukan langkah pertama login. */
     LoginRequest: {
       /**
@@ -429,6 +659,13 @@ export interface components {
       /** @description Peran. */
       role: string;
     };
+    /** @description Satu pasang pilihan varian. */
+    OptionPairBody: {
+      /** @description Nama pilihan, mis. `Ukuran`. */
+      name: string;
+      /** @description Nilai pilihan, mis. `M`. */
+      value: string;
+    };
     /** @description Bentuk satu halaman hasil (cermin `shared_kernel::Page`); `items` diganti tipe item tiap endpoint. */
     Page: {
       /** @description Item pada halaman ini. */
@@ -460,6 +697,30 @@ export interface components {
       /** @description Peran: `owner`, `admin`, atau `staff`. */
       role: string;
     };
+    /** @description Gambar produk pada respons admin. */
+    ProductImageView: {
+      /** @description Teks alternatif; `null` bila kosong. */
+      alt?: string | null;
+      /**
+       * Format: int32
+       * @description Tinggi (piksel).
+       */
+      height: number;
+      /** @description Id gambar. */
+      id: string;
+      /**
+       * Format: int32
+       * @description Urutan mulai 0; 0 adalah gambar utama.
+       */
+      position: number;
+      /** @description URL relatif `/api/v1/media/images/{id}`. */
+      url: string;
+      /**
+       * Format: int32
+       * @description Lebar (piksel).
+       */
+      width: number;
+    };
     /** @description Halaman satu kategori. */
     PublicCategoryDetailResponse: {
       /** @description Leluhur untuk jejak navigasi (induk, bila ada). */
@@ -487,6 +748,23 @@ export interface components {
       /** @description Slug. */
       slug: string;
     };
+    /** @description Gambar untuk toko. */
+    PublicImageView: {
+      /** @description Teks alternatif; `null` berarti penampil memakai nama produk. */
+      alt?: string | null;
+      /**
+       * Format: int32
+       * @description Tinggi (piksel).
+       */
+      height: number;
+      /** @description URL relatif `/api/v1/media/images/{id}`. */
+      url: string;
+      /**
+       * Format: int32
+       * @description Lebar (piksel).
+       */
+      width: number;
+    };
     /** @description Satu kategori tanpa data internal. */
     PublicNodeView: {
       /** @description Deskripsi; `null` bila kosong. */
@@ -497,6 +775,87 @@ export interface components {
       name: string;
       /** @description Slug untuk alamat halaman. */
       slug: string;
+    };
+    /** @description Sumbu pilihan beserta nilainya. */
+    PublicOptionView: {
+      /** @description Nama pilihan. */
+      name: string;
+      /** @description Nilai menurut urutan kemunculan. */
+      values: string[];
+    };
+    /** @description Kartu produk di daftar toko. */
+    PublicProductCardView: {
+      /** @description Kategori. */
+      category: components["schemas"]["CategoryRefView"];
+      /** @description Id produk. */
+      id: string;
+      image?: null | components["schemas"]["PublicImageView"];
+      /** @description Nama. */
+      name: string;
+      /**
+       * Format: int64
+       * @description Harga tertinggi varian aktif (rupiah).
+       */
+      price_max: number;
+      /**
+       * Format: int64
+       * @description Harga terendah varian aktif (rupiah).
+       */
+      price_min: number;
+      /** @description Slug. */
+      slug: string;
+    };
+    /** @description Satu halaman daftar produk. */
+    PublicProductListResponse: {
+      /** @description Kartu produk. */
+      items: components["schemas"]["PublicProductCardView"][];
+      /** @description Kursor buram halaman berikutnya; `null` bila habis. */
+      next_cursor?: string | null;
+    };
+    /** @description Detail produk untuk toko. */
+    PublicProductView: {
+      /** @description Leluhur kategori untuk jejak navigasi, dari yang teratas. */
+      ancestors: components["schemas"]["CategoryRefView"][];
+      /** @description Kategori. */
+      category: components["schemas"]["CategoryRefView"];
+      /** @description Deskripsi teks polos; `null` bila kosong. */
+      description?: string | null;
+      /** @description Id produk. */
+      id: string;
+      /** @description Gambar terurut. */
+      images: components["schemas"]["PublicImageView"][];
+      /** @description Nama. */
+      name: string;
+      /** @description Sumbu pilihan. */
+      options: components["schemas"]["PublicOptionView"][];
+      /**
+       * Format: int64
+       * @description Harga tertinggi varian aktif.
+       */
+      price_max: number;
+      /**
+       * Format: int64
+       * @description Harga terendah varian aktif.
+       */
+      price_min: number;
+      /** @description Slug. */
+      slug: string;
+      /** @description Varian aktif terurut. */
+      variants: components["schemas"]["PublicVariantView"][];
+    };
+    /** @description Varian aktif untuk toko. */
+    PublicVariantView: {
+      /** @description Id varian. */
+      id: string;
+      /** @description Label tampilan. */
+      label: string;
+      /** @description Pilihan terurut. */
+      options: components["schemas"]["OptionPairBody"][];
+      /**
+       * Format: int64
+       * @description Harga (rupiah).
+       */
+      price: number;
     };
     /** @description Daftar lengkap id saudara dalam urutan yang diinginkan. */
     ReorderRequest: {
@@ -521,6 +880,39 @@ export interface components {
       csrf_token: string;
       /** @description Admin yang masuk. */
       principal: components["schemas"]["PrincipalView"];
+    };
+    /** @description Hasil unggahan: `Staged_Image` yang dapat dilampirkan ke produk. */
+    StagedImageResponse: {
+      /**
+       * Format: int32
+       * @description Ukuran berkas akhir (byte).
+       */
+      bytes: number;
+      /** @description `image/jpeg` atau `image/png`. */
+      content_type: string;
+      /**
+       * Format: int32
+       * @description Tinggi akhir (piksel).
+       */
+      height: number;
+      /** @description Id gambar. */
+      id: string;
+      /** @description URL relatif `/api/v1/media/images/{id}` (publik setelah dilampirkan). */
+      url: string;
+      /**
+       * Format: int32
+       * @description Lebar akhir (piksel).
+       */
+      width: number;
+    };
+    /** @description Gambar utama pada ringkasan. */
+    SummaryImageView: {
+      /** @description Teks alternatif; `null` bila kosong. */
+      alt?: string | null;
+      /** @description Id gambar. */
+      id: string;
+      /** @description URL relatif. */
+      url: string;
     };
     /** @description Masukan langkah kedua login. */
     TotpRequest: {
@@ -547,6 +939,29 @@ export interface components {
       parent_id?: string | null;
       /** @description Slug baru. */
       slug?: string | null;
+    };
+    /**
+     * @description Perubahan sebagian; kolom yang tidak dikirim tidak diubah. `variants` dan `images` bila
+     *     dikirim adalah daftar lengkap yang menggantikan seluruhnya.
+     */
+    UpdateProductRequest: {
+      /** @description Status aktif baru. */
+      active?: boolean | null;
+      /**
+       * Format: uuid
+       * @description Kategori baru.
+       */
+      category_id?: string | null;
+      /** @description Deskripsi baru; `null` mengosongkan. */
+      description?: string | null;
+      /** @description Daftar gambar lengkap. */
+      images?: components["schemas"]["ImageRequest"][] | null;
+      /** @description Nama baru. */
+      name?: string | null;
+      /** @description Slug baru. */
+      slug?: string | null;
+      /** @description Daftar varian lengkap. */
+      variants?: components["schemas"]["VariantRequest"][] | null;
     };
     /** @description Masukan perubahan akun; kolom yang tidak dikirim tidak diubah. */
     UpdateUserRequest: {
@@ -582,6 +997,58 @@ export interface components {
       role: string;
       /** @description Status 2FA: `none`, `pending`, atau `active`. */
       totp_state: string;
+    };
+    /** @description Varian pada permintaan buat atau ubah. */
+    VariantRequest: {
+      /** @description Dapat dibeli; bawaan `true`. */
+      active?: boolean | null;
+      /**
+       * Format: uuid
+       * @description Id varian lama yang dipertahankan; kosong untuk varian baru.
+       */
+      id?: string | null;
+      /** @description Pilihan terurut; kosong untuk produk tanpa pilihan. */
+      options?: components["schemas"]["OptionPairBody"][];
+      /**
+       * Format: int64
+       * @description Harga dalam rupiah (lebih dari 0).
+       */
+      price: number;
+      /** @description SKU; kosong berarti pertahankan (lama) atau buat otomatis (baru). */
+      sku?: string | null;
+      /**
+       * Format: int32
+       * @description Berat dalam gram.
+       */
+      weight_gram: number;
+    };
+    /** @description Varian pada respons admin. */
+    VariantView: {
+      /** @description Dapat dibeli. */
+      active: boolean;
+      /** @description Id varian. */
+      id: string;
+      /** @description Label tampilan turunan. */
+      label: string;
+      /** @description Pilihan terurut. */
+      options: components["schemas"]["OptionPairBody"][];
+      /**
+       * Format: int32
+       * @description Urutan mulai 0.
+       */
+      position: number;
+      /**
+       * Format: int64
+       * @description Harga (rupiah).
+       */
+      price: number;
+      /** @description SKU (huruf besar). */
+      sku: string;
+      /**
+       * Format: int32
+       * @description Berat (gram).
+       */
+      weight_gram: number;
     };
   };
   responses: never;
@@ -1730,6 +2197,624 @@ export interface operations {
       };
     };
   };
+  adminListProducts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Substring nama atau SKU, tanpa membedakan huruf. */
+        q: string | null;
+        /** @description Kategori; kategori utama mencakup subkategorinya. */
+        category_id: string | null;
+        /** @description Hanya aktif atau tidak aktif. */
+        active: boolean | null;
+        /** @description Jumlah per halaman (bawaan 25, maksimal 100). */
+        limit: number | null;
+        /** @description Kursor dari `next_cursor`. */
+        cursor: string | null;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Satu halaman ringkasan produk */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "items": [
+           *         {
+           *           "active": true,
+           *           "category_id": "0193a1b2-0000-7000-8000-0000000000c1",
+           *           "id": "0193a1b2-0000-7000-8000-0000000000d1",
+           *           "image": null,
+           *           "name": "Kaos Polos",
+           *           "price_max": 60000,
+           *           "price_min": 50000,
+           *           "slug": "kaos-polos",
+           *           "updated_at": "2026-12-21T03:00:00Z",
+           *           "variant_count": 2
+           *         }
+           *       ],
+           *       "next_cursor": null
+           *     }
+           */
+          "application/json": components["schemas"]["AdminProductListResponse"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Belum masuk atau sesi berakhir (AUTH_REQUIRED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  adminCreateProduct: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateProductRequest"];
+      };
+    };
+    responses: {
+      /** @description Produk dibuat; header Location menunjuk produk itu */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "active": true,
+           *       "category_id": "0193a1b2-0000-7000-8000-0000000000c1",
+           *       "created_at": "2026-12-21T03:00:00Z",
+           *       "description": null,
+           *       "id": "0193a1b2-0000-7000-8000-0000000000d1",
+           *       "images": [
+           *         {
+           *           "alt": null,
+           *           "height": 600,
+           *           "id": "0193a1b2-0000-7000-8000-0000000000f1",
+           *           "position": 0,
+           *           "url": "/api/v1/media/images/0193a1b2-0000-7000-8000-0000000000f1",
+           *           "width": 800
+           *         }
+           *       ],
+           *       "name": "Kaos Polos",
+           *       "price_max": 60000,
+           *       "price_min": 50000,
+           *       "slug": "kaos-polos",
+           *       "updated_at": "2026-12-21T03:00:00Z",
+           *       "variants": [
+           *         {
+           *           "active": true,
+           *           "id": "0193a1b2-0000-7000-8000-0000000000e1",
+           *           "label": "M",
+           *           "options": [
+           *             {
+           *               "name": "Ukuran",
+           *               "value": "M"
+           *             }
+           *           ],
+           *           "position": 0,
+           *           "price": 50000,
+           *           "sku": "KAOS-POLOS-1",
+           *           "weight_gram": 200
+           *         }
+           *       ]
+           *     }
+           */
+          "application/json": components["schemas"]["AdminProductView"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Belum masuk atau sesi berakhir (AUTH_REQUIRED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description PRODUCT_SLUG_TAKEN atau SKU_TAKEN */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  adminGetProduct: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Id produk */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Produk */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "active": true,
+           *       "category_id": "0193a1b2-0000-7000-8000-0000000000c1",
+           *       "created_at": "2026-12-21T03:00:00Z",
+           *       "description": null,
+           *       "id": "0193a1b2-0000-7000-8000-0000000000d1",
+           *       "images": [
+           *         {
+           *           "alt": null,
+           *           "height": 600,
+           *           "id": "0193a1b2-0000-7000-8000-0000000000f1",
+           *           "position": 0,
+           *           "url": "/api/v1/media/images/0193a1b2-0000-7000-8000-0000000000f1",
+           *           "width": 800
+           *         }
+           *       ],
+           *       "name": "Kaos Polos",
+           *       "price_max": 60000,
+           *       "price_min": 50000,
+           *       "slug": "kaos-polos",
+           *       "updated_at": "2026-12-21T03:00:00Z",
+           *       "variants": [
+           *         {
+           *           "active": true,
+           *           "id": "0193a1b2-0000-7000-8000-0000000000e1",
+           *           "label": "M",
+           *           "options": [
+           *             {
+           *               "name": "Ukuran",
+           *               "value": "M"
+           *             }
+           *           ],
+           *           "position": 0,
+           *           "price": 50000,
+           *           "sku": "KAOS-POLOS-1",
+           *           "weight_gram": 200
+           *         }
+           *       ]
+           *     }
+           */
+          "application/json": components["schemas"]["AdminProductView"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Belum masuk atau sesi berakhir (AUTH_REQUIRED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Produk tidak ditemukan (NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  adminDeleteProduct: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Id produk */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Produk dihapus */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Belum masuk atau sesi berakhir (AUTH_REQUIRED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Produk tidak ditemukan (NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  adminUpdateProduct: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Id produk */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateProductRequest"];
+      };
+    };
+    responses: {
+      /** @description Produk diperbarui */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "active": true,
+           *       "category_id": "0193a1b2-0000-7000-8000-0000000000c1",
+           *       "created_at": "2026-12-21T03:00:00Z",
+           *       "description": null,
+           *       "id": "0193a1b2-0000-7000-8000-0000000000d1",
+           *       "images": [
+           *         {
+           *           "alt": null,
+           *           "height": 600,
+           *           "id": "0193a1b2-0000-7000-8000-0000000000f1",
+           *           "position": 0,
+           *           "url": "/api/v1/media/images/0193a1b2-0000-7000-8000-0000000000f1",
+           *           "width": 800
+           *         }
+           *       ],
+           *       "name": "Kaos Polos",
+           *       "price_max": 60000,
+           *       "price_min": 50000,
+           *       "slug": "kaos-polos",
+           *       "updated_at": "2026-12-21T03:00:00Z",
+           *       "variants": [
+           *         {
+           *           "active": true,
+           *           "id": "0193a1b2-0000-7000-8000-0000000000e1",
+           *           "label": "M",
+           *           "options": [
+           *             {
+           *               "name": "Ukuran",
+           *               "value": "M"
+           *             }
+           *           ],
+           *           "position": 0,
+           *           "price": 50000,
+           *           "sku": "KAOS-POLOS-1",
+           *           "weight_gram": 200
+           *         }
+           *       ]
+           *     }
+           */
+          "application/json": components["schemas"]["AdminProductView"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Belum masuk atau sesi berakhir (AUTH_REQUIRED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Produk tidak ditemukan (NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description PRODUCT_SLUG_TAKEN atau SKU_TAKEN */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
   adminListRoles: {
     parameters: {
       query?: never;
@@ -1784,6 +2869,211 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ApiError"];
         };
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  adminUploadImage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Satu bagian bernama `file`: JPEG, PNG, atau WebP, paling besar 5 MB */
+    requestBody: {
+      content: {
+        "multipart/form-data": string;
+      };
+    };
+    responses: {
+      /** @description Gambar diproses dan disimpan sebagai Staged_Image */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "bytes": 52311,
+           *       "content_type": "image/jpeg",
+           *       "height": 600,
+           *       "id": "0193a1b2-0000-7000-8000-0000000000f1",
+           *       "url": "/api/v1/media/images/0193a1b2-0000-7000-8000-0000000000f1",
+           *       "width": 800
+           *     }
+           */
+          "application/json": components["schemas"]["StagedImageResponse"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Belum masuk atau sesi berakhir (AUTH_REQUIRED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Berkas lebih dari 5 MB (PAYLOAD_TOO_LARGE) */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Bukan multipart/form-data (UNSUPPORTED_MEDIA_TYPE) */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  adminGetStagedImage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Id gambar */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Berkas gambar */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/jpeg": number[];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Belum masuk atau sesi berakhir (AUTH_REQUIRED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tidak ada atau sudah terlampir ke produk (NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Data tidak valid. */
       422: {
@@ -2535,6 +3825,299 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ApiError"];
         };
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  getImage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Id gambar */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Berkas gambar */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/jpeg": number[];
+        };
+      };
+      /** @description If-None-Match cocok; tanpa badan */
+      304: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tidak ada, id tak sah, atau masih Staged_Image (NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  listProducts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Slug kategori; kategori utama mencakup subkategori aktifnya. */
+        category: string | null;
+        /** @description `newest` (bawaan), `price_asc`, atau `price_desc`. */
+        sort: string | null;
+        /** @description Jumlah per halaman (bawaan 24, maksimal 60). */
+        limit: number | null;
+        /** @description Kursor dari `next_cursor`; hanya berlaku untuk `sort` yang sama. */
+        cursor: string | null;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Satu halaman kartu produk */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "items": [
+           *         {
+           *           "category": {
+           *             "name": "Kaos",
+           *             "slug": "kaos"
+           *           },
+           *           "id": "0193a1b2-0000-7000-8000-0000000000d1",
+           *           "image": {
+           *             "alt": null,
+           *             "height": 600,
+           *             "url": "/api/v1/media/images/0193a1b2-0000-7000-8000-0000000000f1",
+           *             "width": 800
+           *           },
+           *           "name": "Kaos Polos",
+           *           "price_max": 60000,
+           *           "price_min": 50000,
+           *           "slug": "kaos-polos"
+           *         }
+           *       ],
+           *       "next_cursor": null
+           *     }
+           */
+          "application/json": components["schemas"]["PublicProductListResponse"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  getProduct: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Slug produk */
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Produk tampil */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "ancestors": [],
+           *       "category": {
+           *         "name": "Kaos",
+           *         "slug": "kaos"
+           *       },
+           *       "description": null,
+           *       "id": "0193a1b2-0000-7000-8000-0000000000d1",
+           *       "images": [],
+           *       "name": "Kaos Polos",
+           *       "options": [
+           *         {
+           *           "name": "Ukuran",
+           *           "values": [
+           *             "M",
+           *             "L"
+           *           ]
+           *         }
+           *       ],
+           *       "price_max": 60000,
+           *       "price_min": 50000,
+           *       "slug": "kaos-polos",
+           *       "variants": [
+           *         {
+           *           "id": "0193a1b2-0000-7000-8000-0000000000e1",
+           *           "label": "M",
+           *           "options": [
+           *             {
+           *               "name": "Ukuran",
+           *               "value": "M"
+           *             }
+           *           ],
+           *           "price": 50000
+           *         }
+           *       ]
+           *     }
+           */
+          "application/json": components["schemas"]["PublicProductView"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tidak ada atau tidak tampil (NOT_FOUND); sama untuk slug tidak sah */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Data tidak valid. */
       422: {

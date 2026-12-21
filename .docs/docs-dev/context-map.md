@@ -232,7 +232,7 @@ Aturan versi event:
 ```
 app-api ──────► semua crate domain + notification + reporting
 app-worker ───► domain-sales, domain-inventory, domain-payment, notification, domain-audit,
-                domain-admin-access (job pembersihan sesi)
+                domain-admin-access (job pembersihan sesi), domain-catalog (job `image_gc`, SPEC-011)
 
 domain-sales ─► domain-catalog, domain-inventory, domain-cart, domain-shipping,
                 domain-promotion, domain-customer, domain-payment

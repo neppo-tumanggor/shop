@@ -90,6 +90,16 @@ pub const MESSAGES: &[(&str, &str)] = &[
         "CATEGORY_LIMIT_REACHED",
         "Jumlah kategori sudah mencapai batas 500.",
     ),
+    // Katalog: produk dan gambar (SPEC-011).
+    (
+        "PRODUCT_SLUG_TAKEN",
+        "Alamat (slug) itu sudah dipakai produk lain.",
+    ),
+    ("SKU_TAKEN", "SKU itu sudah dipakai varian produk lain."),
+    (
+        "IMAGE_INVALID",
+        "Berkas bukan gambar yang sah. Gunakan JPEG, PNG, atau WebP dengan sisi paling panjang 4.000 piksel.",
+    ),
 ];
 
 /// Pesan umum menurut jenis error, dipakai bila kode tidak ada di katalog.
