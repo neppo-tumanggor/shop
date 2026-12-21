@@ -4,7 +4,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.11 | 2026-12-20 | Neppo | Draf |
+| 0.12 | 2026-12-21 | Neppo | Draf |
 
 ## 1. Tujuan dan ruang lingkup pengujian
 
@@ -234,6 +234,24 @@ Prioritas pengujian ditentukan berdasarkan risiko (risk-based testing).
 | TC-091 | SPEC-006 | Startup tanpa `APP_SECRET_KEY`/`PUBLIC_ORIGIN` gagal; `create-owner` | Sesuai Correctness Properties di design SPEC-006 | Integrasi (proses) |
 | TC-092 | SPEC-006 | Tanpa kebocoran sentinel; enkripsi roundtrip dan penolakan | Sesuai Correctness Properties di design SPEC-006 | Unit (PBT) + integrasi |
 | TC-093 | SPEC-006 | Cakupan ≥ 95 % dan mutasi ≥ 80 % `domain-admin-access` | Sesuai Correctness Properties di design SPEC-006 | CI |
+| TC-094 | SPEC-007 | Token tema: kontras ≥ 4,5, bawaan untuk heks tak sah, reduced-motion | Sesuai Correctness Properties di design SPEC-007 | Unit (PBT) |
+| TC-095 | SPEC-007 | Aturan lint: batas fitur, `fetch`, penyimpanan peramban, warna lepas, ikon per impor | Sesuai Correctness Properties di design SPEC-007 | Uji konfigurasi lint |
+| TC-096 | SPEC-007 | UI_Kit: axe, keyboard, nama aksesibel, target 44 px per varian | Sesuai Correctness Properties di design SPEC-007 | Komponen |
+| TC-097 | SPEC-007 | Tombol memuat tidak ganda; formulir mempertahankan isian | Sesuai Correctness Properties di design SPEC-007 | Komponen |
+| TC-098 | SPEC-007 | Klien API: header CSRF, `credentials`, tanpa penyimpanan peramban; regenerasi sinkron | Sesuai Correctness Properties di design SPEC-007 | Unit + CI |
+| TC-099 | SPEC-007 | `toProblem` total dan pemetaan kolom | Sesuai Correctness Properties di design SPEC-007 | Unit (PBT) |
+| TC-100 | SPEC-007 | `Retry-After` dan hitung mundur | Sesuai Correctness Properties di design SPEC-007 | Unit (PBT) |
+| TC-101 | SPEC-007 | `safeNext`, `decideAdminAccess`, `proxy.ts` | Sesuai Correctness Properties di design SPEC-007 | Unit (PBT) |
+| TC-102 | SPEC-007 | CSP dan nonce unik | Sesuai Correctness Properties di design SPEC-007 | Unit (PBT) |
+| TC-103 | SPEC-007 | Sesi admin klien: satu `/admin/me`, 401, keluar, ganti kata sandi wajib | Sesuai Correctness Properties di design SPEC-007 | Komponen |
+| TC-104 | SPEC-007 | Menu per peran dan Shell admin | Sesuai Correctness Properties di design SPEC-007 | Unit + komponen |
+| TC-105 | SPEC-007 | Format Rupiah dan tanggal Indonesia | Sesuai Correctness Properties di design SPEC-007 | Unit (PBT) |
+| TC-106 | SPEC-007 | Aturan kata sandi sejajar backend (fixture bersama) | Sesuai Correctness Properties di design SPEC-007 | Unit (PBT) + backend |
+| TC-107 | SPEC-007 | `LoginFlow`: dua langkah, pendaftaran 2FA, kirim otomatis, pesan seragam | Sesuai Correctness Properties di design SPEC-007 | Komponen |
+| TC-108 | SPEC-007 | E2E login nyata dengan API dan PostgreSQL (TC-014, TC-016 sisi UI) | Sesuai Correctness Properties di design SPEC-007 | E2E |
+| TC-109 | SPEC-007 | E2E responsif 6 lebar dan axe tiap halaman | Sesuai Correctness Properties di design SPEC-007 | E2E |
+| TC-110 | SPEC-007 | Konfigurasi server fail-fast; variabel internal tidak bocor ke bundel klien | Sesuai Correctness Properties di design SPEC-007 | Unit + CI |
+| TC-111 | SPEC-007 | Cakupan `lib` dan UI_Kit ≥ 85 %, build bersih, ukuran JS awal tercatat | Sesuai Correctness Properties di design SPEC-007 | CI |
 | TC-025 | Q-18, Q-20 | Pindai OWASP ZAP dan SSL Labs di staging | 0 temuan sedang ke atas, SSL Labs A+ | Keamanan |
 
 ## 7. Pengelolaan cacat (defect)
@@ -266,3 +284,4 @@ Setiap rilis memiliki laporan uji berisi: jumlah kasus uji lulus/gagal, cakupan 
 | 0.9 | 2026-12-20 | Tambah TC-055 sampai TC-067 (SPEC-004) | Neppo, Claude |
 | 0.10 | 2026-12-20 | Tambah TC-068 sampai TC-077 (SPEC-005) | Neppo, Claude |
 | 0.11 | 2026-12-20 | Tambah TC-078 sampai TC-093 (SPEC-006) | Neppo, Claude |
+| 0.12 | 2026-12-21 | Tambah TC-094 sampai TC-111 (SPEC-007) | Neppo, Claude |
