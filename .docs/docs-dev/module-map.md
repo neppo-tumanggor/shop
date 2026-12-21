@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.3 | 2026-12-20 | Neppo | Draf |
+| 0.4 | 2026-12-21 | Neppo | Draf |
 
 > Pemetaan konkret dari konteks (`domain-map.md`) dan hubungan (`context-map.md`) ke **modul kode**: crate dan modul Rust, route dan fitur Next.js, skrip deploy. Dipakai sebagai peta kerja AI agent: setiap kebutuhan (FR) punya tempat yang jelas.
 
@@ -113,9 +113,11 @@ Semua di bawah `/api/v1`. Skema OpenAPI dihasilkan dari kode.
 
 ```
 frontend/src/
+├── proxy.ts                         # /admin/*: alihkan tanpa cookie sesi + CSP bernonce (pengganti middleware.ts)
+├── instrumentation.ts               # validasi konfigurasi server saat start (fail-fast)
 ├── app/
 │   ├── (store)/                     # toko, dirender server (SSR/ISR)
-│   │   ├── page.tsx                 # beranda
+│   │   ├── layout.tsx, page.tsx     # shell toko + beranda statis
 │   │   ├── c/[slug]/page.tsx        # kategori
 │   │   ├── p/[slug]/page.tsx        # detail produk
 │   │   ├── search/page.tsx
@@ -124,29 +126,39 @@ frontend/src/
 │   │   ├── order/[token]/page.tsx   # pembayaran + lacak pesanan
 │   │   ├── account/...              # masuk, daftar, pesanan, alamat, privasi
 │   │   └── info/[slug]/page.tsx     # tentang, kontak, kebijakan
-│   ├── admin/                       # panel admin, dirender klien setelah login
-│   │   ├── login/page.tsx
+│   ├── admin/                       # panel admin, dirender klien setelah login (selalu dinamis: nonce CSP)
+│   │   ├── layout.tsx               # AdminQueryProvider + AdminSessionProvider + ToastProvider + AdminShell
+│   │   ├── login/page.tsx, ganti-kata-sandi/page.tsx
 │   │   ├── page.tsx                 # dasbor
 │   │   ├── orders/..., products/..., categories/..., customers/...
 │   │   ├── coupons/..., reports/..., settings/[section]/page.tsx
 │   │   └── onboarding/page.tsx
-│   └── layout.tsx                   # font Plus Jakarta Sans, tema dari pengaturan toko
+│   ├── layout.tsx                   # lang="id", font Plus Jakarta Sans, tema bawaan (nanti dari pengaturan toko)
+│   └── error.tsx, global-error.tsx, not-found.tsx
 ├── features/                        # logika per konteks (selaras dengan crate)
 │   ├── catalog/  cart/  checkout/  order/  payment/  shipping/
-│   ├── account/  promotion/  store-theme/
+│   ├── account/  promotion/  store-theme/  store-shell/
+│   ├── admin-auth/  admin-shell/    # SPEC-007: alur masuk, ganti kata sandi, kerangka panel
 │   └── admin/{orders,products,customers,coupons,reports,settings,users,audit,command-palette}/
 ├── components/ui/                   # pustaka komponen: Base UI + Tailwind (ui-ux-design bagian 6)
 ├── lib/
-│   ├── api/                         # klien bertipe hasil generate dari OpenAPI
+│   ├── api/                         # schema.d.ts (generate), client (openapi-fetch), server, problem, csrf, admin
+│   ├── session/                     # AdminSessionProvider, can(), satu-satunya pemanggil GET /admin/me
+│   ├── security/                    # safeNext, decideAdminAccess, buildCsp, newNonce
+│   ├── theme/                       # kontras WCAG, themeStyle
+│   ├── query/                       # TanStack Query (panel admin saja)
+│   ├── hooks/                       # useApiForm, useCountdown
 │   ├── format/                      # Rupiah, tanggal Indonesia
-│   └── validation/                  # skema formulir (sama dengan aturan backend)
-└── styles/                          # token desain (ui-ux-design bagian 3)
+│   ├── validation/                  # skema formulir (zod; sama dengan aturan backend)
+│   ├── env.ts, messages.ts          # konfigurasi server tervalidasi; teks UI terpusat
+└── styles/globals.css               # token desain (ui-ux-design bagian 3)
 ```
 
 Aturan:
 - `app/` hanya berisi halaman tipis yang memanggil `features/`.
 - Sebuah fitur hanya boleh memakai `components/ui`, `lib`, dan fiturnya sendiri; berbagi lewat `lib` atau komponen UI, bukan saling impor antar-fitur.
-- Panggilan data hanya lewat `lib/api`; tidak ada akses basis data dari Next.js (ADR-004).
+- Panggilan data hanya lewat `lib/api`; tidak ada akses basis data dari Next.js (ADR-004). ESLint menegakkan aturan impor antar-fitur, `fetch`, penyimpanan peramban, dan `GET /admin/me` (SPEC-007).
+- Jalur peramban ke API: `/api/v1/*` pada origin yang sama; di pengembangan lewat `rewrites` Next.js, di produksi lewat Caddy (SPEC-040).
 - Halaman toko dirender di server dan di-cache singkat; panel admin tidak di-cache.
 
 ### 3.2 Halaman → fitur → API
@@ -223,3 +235,4 @@ Aturan:
 | 0.1 | 2026-12-20 | Dibuat | Neppo, Claude |
 | 0.2 | 2026-12-20 | Isolasi kegagalan ala Erlang/OTP (ADR-014) | Neppo, Claude |
 | 0.3 | 2026-12-20 | SPEC-006: tabel admin disesuaikan, crate `secret-box` (ADR-015) | Neppo, Claude |
+| 0.4 | 2026-12-21 | SPEC-007: struktur frontend aktual (`proxy.ts`, `lib/security`, `lib/session`, `lib/theme`, fitur `admin-auth` dan `admin-shell`) | Neppo, Claude |

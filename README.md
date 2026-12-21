@@ -38,6 +38,10 @@ API menolak start tanpa dua variabel lingkungan berikut (nilainya tidak pernah d
 
 Pemilik pertama dibuat dengan `app-cli create-owner --email <email> --name <nama>` (butuh `DATABASE_URL` dan `APP_SECRET_KEY`; kata sandi dibaca dari terminal tanpa gema, atau dari stdin bila bukan terminal, tidak pernah dari argumen).
 
+## Konfigurasi frontend (SPEC-007)
+
+Server Next.js membaca `PUBLIC_ORIGIN` (wajib, sama dengan nilai API) dan `API_INTERNAL_URL` (bawaan `http://127.0.0.1:8080`, harus loopback). Server berhenti saat start bila nilainya tidak sah. Pengembangan, perintah, struktur, dan cara menjalankan E2E (Playwright, gerbang CI `gate-e2e`) ada di [`frontend/README.md`](frontend/README.md).
+
 ## Pemeriksaan lokal
 
 Satu perintah menjalankan gerbang yang sama dengan CI (format, lint, uji, uji arsitektur, audit):

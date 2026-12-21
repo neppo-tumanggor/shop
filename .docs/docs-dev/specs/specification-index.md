@@ -113,7 +113,7 @@ Kata kunci EARS dalam bahasa Inggris, isi dalam bahasa Indonesia. Setiap kriteri
 | [SPEC-004](SPEC-004-outbox/) | Transactional outbox dan amplop event | `outbox`, `app-worker` | ADR-009, `context-map` 4, QS-3, TC-030, TC-055–TC-067 | SPEC-002, SPEC-003 | **Selesai** (menunggu merge) |
 | [SPEC-005](SPEC-005-api-foundation/) | Fondasi API: middleware, format error, OpenAPI, health | `app-api` | ADR-012, ADR-013, `sad` 8.3, 8.10, Q-11, TC-029, TC-068–TC-077 | SPEC-002, SPEC-003, SPEC-004 | **Selesai** (menunggu merge) |
 | [SPEC-006](SPEC-006-admin-access/) | Akses admin: login, 2FA, peran, izin | `domain-admin-access`, `app-api`, `app-cli` | FR-035, FR-038, US-26, RISK-001, RISK-004, RISK-005, TC-013, TC-014, TC-016, TC-078–TC-093, ADR-015 | SPEC-002, SPEC-004, SPEC-005 | **Selesai** (menunggu merge) |
-| [SPEC-007](SPEC-007-frontend-foundation/) | Fondasi frontend: Next.js, token desain, komponen dasar, klien API, `proxy.ts`, alur masuk admin, gate-e2e | `frontend` | `ui-ux-design` 2–3, 6–10, ADR-012, ADR-013, FR-034 (mekanisme tema), FR-035 (UI masuk), Q-13, TC-014 (UI), TC-094–TC-111 | SPEC-005, SPEC-006 | **Disetujui** |
+| [SPEC-007](SPEC-007-frontend-foundation/) | Fondasi frontend: Next.js, token desain, komponen dasar, klien API, `proxy.ts`, alur masuk admin, gate-e2e | `frontend` | `ui-ux-design` 2–3, 6–10, ADR-012, ADR-013, FR-034 (mekanisme tema), FR-035 (UI masuk), Q-13, TC-014 (UI), TC-094–TC-111 | SPEC-005, SPEC-006 | **Selesai** (menunggu merge) |
 
 ### M2 — Katalog
 | ID | Judul | Modul | Rujukan | Bergantung pada | Status |

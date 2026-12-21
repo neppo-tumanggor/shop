@@ -4,7 +4,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.10 | 2026-12-20 | Neppo | Draf |
+| 0.11 | 2026-12-21 | Neppo | Draf |
 
 ## 0. Identifikasi dan gambaran deskripsi arsitektur
 
@@ -176,6 +176,7 @@ Admin *─1 Peran ; Admin 1─* LogAudit
 | ADR-012 | Next.js memanggil API lewat localhost, bukan lewat internet; API terikat ke loopback secara bawaan | Next.js memanggil API lewat domain publik; API terbuka ke internet | Latensi rendah, satu hop lebih sedikit, dan jalur internal (`/internal/*`, `ready`) tidak perlu terbuka; jangkauan serangan lebih kecil | Next.js dan API harus berjalan di VPS yang sama; Caddy wajib menyaring jalur internal |
 | ADR-013 | OpenAPI dihasilkan dari kode Rust (`utoipa`) dan klien TypeScript dihasilkan otomatis dari dokumennya | Dokumen ditulis tangan; klien ditulis tangan | Kontrak frontend dan backend tidak bisa berselisih; CI menggagalkan perubahan yang tidak sinkron (Q-11) | Setiap endpoint wajib dianotasi; ada langkah generate di CI dan pengembangan |
 | ADR-015 | Enkripsi rahasia (kunci `APP_SECRET_KEY`, AES-256-GCM) berada di crate infrastruktur `secret-box` yang hanya bergantung pada `shared-kernel`, dipakai `domain-admin-access` (rahasia TOTP) dan `domain-store` (kredensial SMTP) | Menaruhnya di `shared-kernel`; menyalin kode di tiap domain | Satu implementasi yang diuji dan diaudit; `shared-kernel` tetap kecil dan tanpa dependensi kripto; arah dependensi domain tetap bersih | Satu crate tambahan; graf dependensi dan uji arsitektur harus diperbarui |
+| ADR-016 | Fondasi frontend: klien API `openapi-typescript` + `openapi-fetch` (tipe di-commit, CI membandingkan hasil regenerasi); TanStack Query hanya untuk panel admin; validasi formulir `zod` dengan fixture bersama backend; CSP bernonce per permintaan hanya untuk `/admin/*` lewat `proxy.ts`, toko tetap statis; jalur peramban ke API lewat `/api/v1/*` pada origin yang sama (rewrites di pengembangan, Caddy di produksi); kode QR 2FA dengan `uqr` dimuat malas | `orval`/`@hey-api/openapi-ts`; fetch manual di `useEffect`; nonce di seluruh situs; rewrites Next.js di produksi | Kode hasil generate kecil dan kontrak tidak bisa berselisih (ADR-013); toko tetap bisa di-cache (Q-03); cookie sesi `__Host-` ikut terkirim karena satu origin | Panel admin selalu dinamis; CSP toko dipasang Caddy (SPEC-040); `style-src 'unsafe-inline'` dipertahankan karena Next.js dan Base UI menyisipkan gaya inline |
 
 ## 5a. Alasan arsitektur (rationale)
 
@@ -218,3 +219,4 @@ Admin *─1 Peran ; Admin 1─* LogAudit
 | 0.8 | 2026-12-20 | ADR-009 (transactional outbox) diterima lewat SPEC-004 | Neppo, Claude |
 | 0.9 | 2026-12-20 | ADR-012 dan ADR-013 diterima lewat SPEC-005 | Neppo, Claude |
 | 0.10 | 2026-12-20 | ADR-015 (`secret-box`) diterima lewat SPEC-006 | Neppo, Claude |
+| 0.11 | 2026-12-21 | ADR-016 (fondasi frontend) diterima lewat SPEC-007 | Neppo, Claude |

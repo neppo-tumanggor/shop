@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.7 | 2026-12-20 | Neppo | Draf |
+| 0.8 | 2026-12-21 | Neppo | Draf |
 
 > Struktur: **arc42** dengan diagram gaya **C4**.
 >
@@ -282,6 +282,7 @@ Keputusan resmi: ADR-001 sampai ADR-008 di `../04-arsitektur.md` bagian 5. Keput
 | ADR-013 | OpenAPI dihasilkan dari kode Rust, klien TS dihasilkan otomatis | Kontrak frontend–backend selalu sinkron | **Diterima** (`04-arsitektur.md`) |
 | ADR-014 | Isolasi kegagalan berlapis ala Erlang/OTP dengan supervisor berbasis Tokio (bagian 8.13) | Satu kegagalan tidak mengganggu permintaan, job, atau proses lain | **Diterima** (dicatat di `04`) |
 | ADR-015 | Enkripsi rahasia di crate `secret-box` (AES-256-GCM) | Satu implementasi untuk rahasia TOTP dan kredensial SMTP tanpa membebani `shared-kernel` | **Diterima** (`04-arsitektur.md`) |
+| ADR-016 | Fondasi frontend: `openapi-fetch`, TanStack Query (admin), `zod`, CSP bernonce hanya `/admin/*` | Klien tipis dari OpenAPI, toko tetap statis dan dapat di-cache | **Diterima** (`04-arsitektur.md`) |
 
 ## 10. Kebutuhan kualitas
 
@@ -334,3 +335,4 @@ Lihat `domain-map.md` bagian 7 (bahasa bersama) dan `../02-srs.md` bagian 1.3.
 | 0.5 | 2026-12-20 | ADR-009 diterima (SPEC-004) | Neppo, Claude |
 | 0.6 | 2026-12-20 | ADR-012 dan ADR-013 diterima; validasi tanpa crate validator (SPEC-005) | Neppo, Claude |
 | 0.7 | 2026-12-20 | ADR-015 diterima (SPEC-006) | Neppo, Claude |
+| 0.8 | 2026-12-21 | ADR-016 diterima (SPEC-007) | Neppo, Claude |
