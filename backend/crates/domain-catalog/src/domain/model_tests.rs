@@ -849,5 +849,5 @@ fn rows_renumbered_by_a_plan_get_the_new_update_time_and_others_do_not() {
     assert_eq!(plan.upserts.len(), 2);
     assert!(plan.upserts.iter().all(|c| c.updated_at == later));
     let plan = plan_delete(&tree, ids[2], later).unwrap();
-    assert!(plan.upserts.is_empty());
+    assert!(matches!(plan.upserts.as_slice(), []));
 }
