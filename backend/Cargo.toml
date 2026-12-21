@@ -45,7 +45,6 @@ data-encoding = "2"
 getrandom = "0.4"
 hmac = "0.13"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }  # gambar produk (SPEC-011); tanpa gif/avif/tiff
-kamadak-exif = "0.6"  # hanya membaca orientasi EXIF (SPEC-011)
 http-body-util = "0.1"
 domain-admin-access = { path = "crates/domain-admin-access", version = "0.0.0" }
 file-store = { path = "crates/file-store", version = "0.0.0" }

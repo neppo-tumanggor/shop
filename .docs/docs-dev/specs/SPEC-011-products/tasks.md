@@ -28,34 +28,36 @@
 
 ## Wave 2 — Domain murni (paralel)
 
-- [ ] 4. Produk dan slug
-  - [ ] 4.1 `normalize_product_name`, `normalize_product_description`, `Product`, `NewProduct`, `ProductPatch`; slug produk memakai `slugify`/`unique_slug` (default `produk`)
+- [x] 4. Produk dan slug
+  - [x] 4.1 `normalize_product_name`, `normalize_product_description`, `Product`, `NewProduct`, `ProductPatch`; slug produk memakai `slugify`/`unique_slug` (default `produk`)
     - _Requirements: 2, 3_
-  - [ ] 4.2 Uji PBT P1 untuk slug (TC-126)
+  - [x] 4.2 Uji PBT P1 untuk slug (TC-126)
     - _Requirements: 3_
 
-- [ ] 5. Varian
-  - [ ] 5.1 `Options` kanonik, `variant_label`, `normalize_sku`, `generate_sku`, `validate_variants` (mengumpulkan semua kesalahan dengan jalur `variants[i].…`), `price_range`
+- [x] 5. Varian
+  - [x] 5.1 `Options` kanonik, `variant_label`, `normalize_sku`, `generate_sku`, `validate_variants` (mengumpulkan semua kesalahan dengan jalur `variants[i].…`), `price_range`
     - _Requirements: 4, 5_
-  - [ ] 5.2 Uji PBT P1 (SKU), P2, P3 (TC-126, TC-127)
+  - [x] 5.2 Uji PBT P1 (SKU), P2, P3 (TC-126, TC-127)
     - _Requirements: 4, 5_
 
-- [ ] 6. Gambar murni
-  - [ ] 6.1 `inspect_image` (tipe dari byte, dimensi dari header, batas 4.000 px / 12 MP) dan `process_image` (decode dengan `Limits`, orientasi EXIF, kecilkan ≤ 2.000 px, sandi ulang JPEG q85 / PNG)
+- [x] 6. Gambar murni
+  - [x] 6.1 `inspect_image` (tipe dari byte, dimensi dari header, batas 4.000 px / 12 MP) dan `process_image` (decode dengan `Limits`, orientasi EXIF, kecilkan ≤ 2.000 px, sandi ulang JPEG q85 / PNG)
+    - Catatan: orientasi EXIF dibaca lewat `ImageDecoder::orientation` milik crate `image`, jadi `kamadak-exif` tidak dipakai dan dicabut dari `[workspace.dependencies]`.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
-  - [ ] 6.2 Aturan lampiran: urutan, batas 10, ganda, `alt`; uji P9, P10, P11 dan korpus berkas nakal sebagai fixture kecil di repo (TC-130, TC-131 sisi unit)
+  - [x] 6.2 Aturan lampiran: urutan, batas 10, ganda, `alt`; uji P9, P10, P11 dan korpus berkas nakal sebagai fixture kecil di repo (TC-130, TC-131 sisi unit)
     - _Requirements: 6, 7.1, 7.2, 7.3, 7.4, 15.2_
 
-- [ ] 7. Rencana agregat
-  - [ ] 7.1 `plan_create_product`, `plan_update_product` (semantik daftar lengkap, `id` varian asing, tanpa perubahan = rencana kosong), `plan_delete_product`
+- [x] 7. Rencana agregat
+  - [x] 7.1 `plan_create_product`, `plan_update_product` (semantik daftar lengkap, `id` varian asing, tanpa perubahan = rencana kosong), `plan_delete_product`
     - _Requirements: 2, 3, 4, 5, 9, 10_
-  - [ ] 7.2 `RefCatalog` dan uji PBT P4, P5, P6 (TC-127, TC-128)
+  - [x] 7.2 `RefCatalog` dan uji PBT P4, P5, P6 (TC-127, TC-128)
     - _Requirements: 2, 4, 9, 10, 13_
 
-- [ ] 8. Event dan daftar publik
-  - [ ] 8.1 `ProdukDiubah` (payload, diff varian dan gambar), uji P6 sisi payload
+- [x] 8. Event dan daftar publik
+  - [x] 8.1 `ProdukDiubah` (payload, diff varian dan gambar), uji P6 sisi payload
+    - Catatan: berkas bernama `domain/product_events.rs` (bukan menambah `events.rs`) agar `events.rs` tetap kecil.
     - _Requirements: 13_
-  - [ ] 8.2 `is_visible`, kartu dan detail publik, `Cursor` (`encode_cursor`/`decode_cursor`), uji P7, P8 (TC-129)
+  - [x] 8.2 `is_visible`, kartu dan detail publik, `Cursor` (`encode_cursor`/`decode_cursor`), uji P7, P8 (TC-129)
     - _Requirements: 12_
 
 ## Wave 3 — Infrastruktur dan use case

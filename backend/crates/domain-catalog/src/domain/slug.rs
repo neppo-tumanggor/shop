@@ -32,6 +32,13 @@ fn special(c: char) -> Option<&'static str> {
 /// karakter; hasil kosong menjadi [`FALLBACK_SLUG`]. Deterministik dan idempoten.
 #[must_use]
 pub fn slugify(name: &str) -> String {
+    slugify_with_fallback(name, FALLBACK_SLUG)
+}
+
+/// Seperti [`slugify`], tetapi hasil kosong menjadi `fallback` (produk memakai `produk`,
+/// SPEC-011 Requirement 3.1). `fallback` harus slug yang sah.
+#[must_use]
+pub fn slugify_with_fallback(name: &str, fallback: &str) -> String {
     let mut out = String::new();
     let mut pending_dash = false;
     for c in name.nfkd().filter(|c| !is_combining_mark(*c)) {
@@ -59,7 +66,7 @@ pub fn slugify(name: &str) -> String {
     out.truncate(SLUG_MAX);
     let trimmed = out.trim_end_matches('-');
     if trimmed.is_empty() {
-        FALLBACK_SLUG.to_owned()
+        fallback.to_owned()
     } else {
         trimmed.to_owned()
     }

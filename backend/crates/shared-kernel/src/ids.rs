@@ -112,6 +112,10 @@ define_id!(
     CategoryId
 );
 define_id!(
+    /// ID gambar produk (juga nama berkas di penyimpanan).
+    ImageId
+);
+define_id!(
     /// ID keranjang.
     CartId
 );
