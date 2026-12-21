@@ -23,6 +23,21 @@ Per tahap: 001–009 tahap 1, 010–019 tahap 2, 020–029 tahap 3, 030–039 ta
 Nomor 008–009 dicadangkan. Folder: `.docs/docs-dev/specs/SPEC-<nomor>-<slug>/`; indeks induk: `.docs/docs-dev/specs/specification-index.md`.
 Status spec: Belum ditulis → Draf → Ditinjau → Disetujui → Dikerjakan → Selesai (juga Ditunda, Diganti).
 
+## Pola spec: Kiro
+
+Spec mengikuti pola **Kiro**: tiga berkas per folder spec, dikerjakan berurutan.
+- `requirements.md`: pengantar, glosarium, lalu Requirement dengan *User Story* dan *Acceptance Criteria* berpola **EARS** (`WHEN … THE <sistem> SHALL …`, `IF … THEN …`, `WHILE …`, `WHERE …`; kata kunci Inggris, isi Indonesia; tiap kriteria bisa diuji).
+- `design.md`: Overview, Architecture, Components and Interfaces, Data Models, Correctness Properties (proptest), Error Handling, Testing Strategy, Keputusan terbuka.
+- `tasks.md`: rencana implementasi per *wave* dengan kotak centang `- [ ]`/`- [x]`, sub-tugas, `*` untuk opsional, dan rujukan `_Requirements: 1.1_`. Tugas dalam satu wave boleh paralel; wave berurutan.
+Format lengkap ada di `specification-index.md` bagian 4. Contoh acuan: `SPEC-006-admin-access/`. Bantuan: skill `spec-kiro`, agen `penulis-spec`, perintah `/spec-baru` dan `/spec-status`.
+
+## Struktur Claude Code di repo ini
+
+- `CLAUDE.md` (root) aturan umum; `backend/CLAUDE.md` dan `frontend/CLAUDE.md` aturan khusus bagian itu.
+- `.claude/settings.json` izin bersama (di-commit); `.claude/settings.local.json` pribadi (di-gitignore).
+- `.claude/commands/` perintah slash; `.claude/agents/` subagen (`peninjau-kode`, `penulis-spec`, `penguji`); `.claude/skills/` skill (`spec-kiro`, `pr-siap`).
+- Standar rinci ada di `.docs/docs-dev/engineering-standards.md` (bagian 10 = aturan AI agent); jangan menggandakannya di sini.
+
 ## Lokasi dokumen (`.docs/`)
 
 - `01-visi-bisnis.md` … `07-rencana-proyek-rilis.md`: dokumen ISO (visi, SRS, target kualitas, arsitektur, rencana uji, risiko, rencana rilis); `00-matriks-kesesuaian-iso.md`.
