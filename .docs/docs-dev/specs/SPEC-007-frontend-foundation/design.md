@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-21 | Neppo | Ditinjau |
+| 0.2 | 2026-12-21 | Neppo | Disetujui |
 
 ## Overview
 
@@ -102,7 +102,7 @@ Tombol utama di ponsel berada di bilah aksi lengket: disediakan sebagai komponen
 
 ### C3. API_Client — R4
 
-Alat dan struktur (lihat Keputusan terbuka 1):
+Alat dan struktur (keputusan 1):
 
 - `pnpm generate:api` menjalankan `openapi-typescript ../backend/openapi.json -o src/lib/api/schema.d.ts` (keluaran dipin versinya, urutan stabil).
 - `lib/api/client.ts`: memakai `openapi-fetch` (`createClient<paths>`) dengan `baseUrl: "/api/v1"`, middleware yang menambah `X-CSRF-Token`, dan `credentials: "same-origin"`.
@@ -182,7 +182,7 @@ export const config = { matcher: ["/admin/:path*"] };
 
 `matcher` hanya `/admin/:path*`, sehingga toko, statis, `/api/*`, dan `/internal/*` tidak melewati Proxy (R6.6, R6.7). `buildCsp`: `default-src 'self'; script-src 'self' 'nonce-…' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'` (`'unsafe-eval'` hanya bila `dev`). `style-src 'unsafe-inline'` dipertahankan karena Next.js dan Base UI menyisipkan gaya inline (risiko rendah; skrip tetap ketat); dikonfirmasi saat implementasi dan dapat diperketat kemudian. `safeNext`: menolak nilai yang bukan string, tidak diawali `/admin` tepat atau `/admin/`, mengandung `//` di posisi awal setelah `/admin` yang membentuk URL protokol-relatif, `\`, karakter kontrol, atau `:` sebelum garis miring pertama; hasil di-normalisasi lewat `new URL(input, "http://x")` dan dipastikan `origin` sama.
 
-Kebijakan keamanan toko (Keputusan terbuka 4): CSP statis dari Caddy; dikerjakan di SPEC-040 dan diuji di SPEC-013.
+Kebijakan keamanan toko (keputusan 4): CSP statis dari Caddy; dikerjakan di SPEC-040 dan diuji di SPEC-013.
 
 ### C7. Sesi admin klien (`lib/session`) — R7
 
@@ -253,7 +253,7 @@ Tidak ada tabel baru. Tipe klien:
 
 Variabel lingkungan baru (server Next.js): `API_INTERNAL_URL`, `API_ALLOW_PUBLIC_URL`, `PUBLIC_ORIGIN`. Ditambahkan ke README dan dicatat untuk `deploy/` (SPEC-040).
 
-Dependensi baru (versi terbaru dikonfirmasi saat implementasi): `openapi-fetch`, `zod`, `@tanstack/react-query` (hanya admin, Keputusan terbuka 2), `server-only`, `clsx`, pustaka QR kecil (Keputusan terbuka 7); dev: `openapi-typescript`, `fast-check`, `@testing-library/react`, `@testing-library/user-event`, `happy-dom` (atau `jsdom`), `vitest-axe`, `@playwright/test`, `@axe-core/playwright`.
+Dependensi baru (versi terbaru dikonfirmasi saat implementasi): `openapi-fetch`, `zod`, `@tanstack/react-query` (hanya admin, Keputusan terbuka 2), `server-only`, `clsx`, pustaka QR kecil (keputusan 7); dev: `openapi-typescript`, `fast-check`, `@testing-library/react`, `@testing-library/user-event`, `happy-dom` (atau `jsdom`), `vitest-axe`, `@playwright/test`, `@axe-core/playwright`.
 
 ## Correctness Properties
 
@@ -316,20 +316,19 @@ Catatan gerbang CI: `gate-e2e` (sebelumnya dilewati, "diaktifkan SPEC-007") diak
 
 ## Keputusan terbuka
 
-Harus dijawab sebelum status **Disetujui**:
+Tidak ada. Ketujuh keputusan disetujui Neppo sesuai usulan pada 2026-12-21:
 
-1. **Pustaka klien API.** Usulan: **`openapi-typescript` + `openapi-fetch`**: hanya tipe dan pembungkus `fetch` ±6 KB, tanpa kode runtime hasil generate yang besar, cocok dengan kewajiban "tipe dihasilkan dari OpenAPI" (ADR-013). Alternatif: `orval` atau `@hey-api/openapi-ts` (menghasilkan fungsi per endpoint dan hook, tetapi menambah kode generate yang besar dan ketergantungan alat).
-2. **Pustaka data di klien admin.** Usulan: **TanStack Query** untuk panel admin saja (cache, retry, status memuat/kesalahan seragam; ±13 KB gzip, tidak masuk bundel toko). Alternatif: tanpa pustaka (hook `useEffect` sendiri), yang cenderung menggandakan logika memuat/kesalahan di tiap fitur.
-3. **Pustaka validasi formulir.** Usulan: **`zod`** di `lib/validation` (skema yang dapat dipakai bersama tipe, pesan kustom dari `messages`). Aturan penting dijaga sejajar backend dengan fixture bersama (P10); backend tetap sumber kebenaran.
-4. **Kebijakan CSP.** Usulan: nonce per permintaan lewat `proxy.ts` **hanya untuk `/admin/*`** (selalu dinamis), sedangkan halaman toko tetap statis/ISR agar LCP < 1,2 s (Q-03), dan CSP toko dipasang statis oleh Caddy (SPEC-040) dengan `script-src 'self'` plus hash yang dihasilkan Next.js bila fitur SRI-nya stabil; bila belum, `'unsafe-inline'` hanya untuk skrip bawaan Next pada toko dengan catatan risiko di `06-risiko-keamanan.md`, ditinjau lagi di SPEC-013. Memaksa nonce di seluruh situs akan mematikan cache halaman toko.
-5. **Aktifkan `gate-e2e` sekarang.** Usulan: **ya**, sesuai catatan di CI ("diaktifkan SPEC-007"): Playwright + axe pada 6 lebar dengan API dan PostgreSQL sungguhan. Menambah ±4–6 menit CI, tetapi menangkap kerusakan lintas lapisan sejak awal. Alternatif: hanya uji komponen sekarang dan E2E menunggu SPEC-013.
-6. **Jalur peramban ke API.** Usulan: **dev lewat `rewrites` Next.js, produksi lewat Caddy** (tanpa hop tambahan lewat Node); `/api/v1/*` diteruskan oleh Caddy ke API dan sisanya ke Next.js (dicatat di baris SPEC-040). Alternatif: `rewrites` juga di produksi (lebih sederhana, tetapi semua panggilan API admin melewati proses Node).
-7. **Kode QR 2FA.** Usulan: **pustaka QR kecil tanpa dependensi (mis. `uqr`, ±3 KB), dimuat malas** hanya di layar pendaftaran 2FA. Alternatif: hanya rahasia teks dan tautan `otpauth://` (lebih sedikit dependensi, tetapi pengalaman pendaftaran lebih buruk di desktop).
-
-Asumsi yang dipakai tanpa keputusan baru (tetap terbuka di `../../ui-ux-design.md` 12 dan tidak menghalangi spec ini): warna utama bawaan `#2563EB` (dapat diganti per toko), mode gelap ditunda ke 1.x, dan wireframe visual belum dibuat (tampilan dirakit langsung dalam kode dari token).
+1. **Klien API:** `openapi-typescript` + `openapi-fetch`.
+2. **Data klien admin:** TanStack Query, hanya di panel admin.
+3. **Validasi formulir:** `zod`, sejajar backend lewat fixture bersama (P10).
+4. **CSP:** nonce lewat `proxy.ts` hanya untuk `/admin/*`; toko tetap statis dengan CSP statis dari Caddy (SPEC-040), ditinjau lagi di SPEC-013.
+5. **`gate-e2e`:** diaktifkan di spec ini (Playwright + axe, 6 lebar, API dan PostgreSQL sungguhan).
+6. **Jalur peramban ke API:** pengembangan lewat `rewrites` Next.js, produksi lewat Caddy.
+7. **Kode QR 2FA:** pustaka QR kecil, dimuat malas.
 
 ## Riwayat perubahan
 
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-21 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-21 | Disetujui Neppo | Neppo |

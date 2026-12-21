@@ -2,14 +2,14 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-21 | Neppo | Ditinjau |
+| 0.2 | 2026-12-21 | Neppo | Disetujui |
 
 > `- [ ]` belum, `- [x]` selesai. `*` setelah kotak = sub-tugas opsional (tidak menahan induk). Tugas dalam satu **wave** tidak saling bergantung dan boleh paralel; wave dikerjakan berurutan. Rujukan `3.2` = Requirement 3, kriteria 2. Jangan mulai sebelum spec **Disetujui**; SPEC-005 dan SPEC-006 sudah selesai. Versi dependensi dikonfirmasi saat itu dan dipin di `pnpm-lock.yaml`.
 
 ## Wave 1 — Dependensi, konfigurasi, dan aturan lint
 
 - [ ] 1. Dependensi dan skrip
-  - [ ] 1.1 Tambahkan dependensi sesuai keputusan terbuka yang disetujui (`openapi-fetch`, `zod`, `@tanstack/react-query`, `server-only`, `clsx`, pustaka QR) dan dev (`openapi-typescript`, `fast-check`, Testing Library, DOM environment, `vitest-axe`, `@playwright/test`, `@axe-core/playwright`)
+  - [ ] 1.1 Tambahkan dependensi sesuai keputusan yang disetujui di design.md (`openapi-fetch`, `zod`, `@tanstack/react-query`, `server-only`, `clsx`, pustaka QR) dan dev (`openapi-typescript`, `fast-check`, Testing Library, DOM environment, `vitest-axe`, `@playwright/test`, `@axe-core/playwright`)
     - _Requirements: 4.1, 12.1_
   - [ ] 1.2 Skrip `generate:api`, `lint:tokens`, `test:e2e`; perbarui README frontend
     - _Requirements: 4.1, 2.5_
@@ -106,3 +106,4 @@
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-21 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-21 | Disetujui Neppo | Neppo |

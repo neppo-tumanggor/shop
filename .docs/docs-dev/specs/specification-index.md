@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.20 | 2026-12-21 | Neppo | Draf |
+| 0.21 | 2026-12-21 | Neppo | Draf |
 
 > Daftar induk semua spesifikasi (spec) untuk pengembangan **spec-driven**. Setiap fitur atau modul dikerjakan hanya setelah spec-nya berstatus **Disetujui**. Spec menurunkan kebutuhan dari dokumen di atasnya (`../../02-srs.md`, `../prd.md`) menjadi rancangan yang cukup rinci untuk langsung diimplementasikan dan diuji oleh AI agent.
 
@@ -113,7 +113,7 @@ Kata kunci EARS dalam bahasa Inggris, isi dalam bahasa Indonesia. Setiap kriteri
 | [SPEC-004](SPEC-004-outbox/) | Transactional outbox dan amplop event | `outbox`, `app-worker` | ADR-009, `context-map` 4, QS-3, TC-030, TC-055–TC-067 | SPEC-002, SPEC-003 | **Selesai** (menunggu merge) |
 | [SPEC-005](SPEC-005-api-foundation/) | Fondasi API: middleware, format error, OpenAPI, health | `app-api` | ADR-012, ADR-013, `sad` 8.3, 8.10, Q-11, TC-029, TC-068–TC-077 | SPEC-002, SPEC-003, SPEC-004 | **Selesai** (menunggu merge) |
 | [SPEC-006](SPEC-006-admin-access/) | Akses admin: login, 2FA, peran, izin | `domain-admin-access`, `app-api`, `app-cli` | FR-035, FR-038, US-26, RISK-001, RISK-004, RISK-005, TC-013, TC-014, TC-016, TC-078–TC-093, ADR-015 | SPEC-002, SPEC-004, SPEC-005 | **Selesai** (menunggu merge) |
-| [SPEC-007](SPEC-007-frontend-foundation/) | Fondasi frontend: Next.js, token desain, komponen dasar, klien API, `proxy.ts`, alur masuk admin, gate-e2e | `frontend` | `ui-ux-design` 2–3, 6–10, ADR-012, ADR-013, FR-034 (mekanisme tema), FR-035 (UI masuk), Q-13, TC-014 (UI), TC-094–TC-111 | SPEC-005, SPEC-006 | **Ditinjau** |
+| [SPEC-007](SPEC-007-frontend-foundation/) | Fondasi frontend: Next.js, token desain, komponen dasar, klien API, `proxy.ts`, alur masuk admin, gate-e2e | `frontend` | `ui-ux-design` 2–3, 6–10, ADR-012, ADR-013, FR-034 (mekanisme tema), FR-035 (UI masuk), Q-13, TC-014 (UI), TC-094–TC-111 | SPEC-005, SPEC-006 | **Disetujui** |
 
 ### M2 — Katalog
 | ID | Judul | Modul | Rujukan | Bergantung pada | Status |
@@ -151,7 +151,7 @@ Kata kunci EARS dalam bahasa Inggris, isi dalam bahasa Indonesia. Setiap kriteri
 ### M5 — Operasional
 | ID | Judul | Modul | Rujukan | Bergantung pada | Status |
 |----|-------|-------|---------|-----------------|--------|
-| SPEC-040 | Skrip pemasangan dan `app-cli` | `deploy/install.sh`, `app-cli` | FR-050, US-40, Q-24, TC-019, TC-031 (dari SPEC-003); Caddyfile wajib memblokir `/api/v1/ready` dan `/internal/*` (dari SPEC-005) | M1–M4 | Belum ditulis |
+| SPEC-040 | Skrip pemasangan dan `app-cli` | `deploy/install.sh`, `app-cli` | FR-050, US-40, Q-24, TC-019, TC-031 (dari SPEC-003); Caddyfile wajib memblokir `/api/v1/ready` dan `/internal/*` (dari SPEC-005); Caddy meneruskan `/api/v1/*` ke API dan sisanya ke Next.js, serta memasang CSP statis untuk halaman toko (dari SPEC-007) | M1–M4 | Belum ditulis |
 | SPEC-041 | Pembaruan versi tanpa henti | `deploy/update.sh` | FR-051, US-41, Q-25, ADR-011, TC-020 | SPEC-040 | Belum ditulis |
 | SPEC-042 | Backup dan pemulihan | `deploy/backup.sh`, `restore.sh` | FR-052, US-42, Q-17, TC-021 | SPEC-040; **keputusan lokasi backup** | Belum ditulis |
 | SPEC-043 | Pengerasan server dan pemantauan | `deploy/harden.sh`, `monitoring/` | RISK-008, RISK-013, Q-15, Q-16, ADR-014 lapis 3 | SPEC-040 | Belum ditulis |
@@ -222,3 +222,4 @@ SPEC-001 → 002 → 003 → 005 → 004 → 006 → 007 (M1 selesai), lalu ikut
 | 0.18 | 2026-12-20 | SPEC-006 Disetujui; ADR-015 (`secret-box`) diterima | Neppo |
 | 0.19 | 2026-12-21 | SPEC-006 diimplementasikan, status Selesai (menunggu merge) | Claude |
 | 0.20 | 2026-12-21 | SPEC-007 ditulis, status Ditinjau | Neppo, Claude |
+| 0.21 | 2026-12-21 | SPEC-007 Disetujui | Neppo |
