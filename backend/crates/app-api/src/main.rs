@@ -96,7 +96,14 @@ async fn main() -> ExitCode {
         AccessSettings::default(),
     );
     let admin = AdminRuntime::new(access, config.public_origin.clone());
-    let state = AppState::new(pool, clock, admin);
+    let state = AppState::new(
+        pool,
+        clock,
+        admin,
+        Arc::new(file_store::LocalFileStore::new(
+            config.file_store_root.clone(),
+        )),
+    );
     let app = build_router(&state);
     tracing::info!(bind = %config.bind, "api siap");
     match serve(

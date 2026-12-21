@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM catalog_images WHERE product_id IS NULL AND created_at < $1 RETURNING file_key",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "file_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "catalog_images",
+            "name": "file_key"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "dcc58f9af063c51b129471ec691eb7869db02935026f5d21c36f74130e4ad3b5"
+}

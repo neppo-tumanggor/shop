@@ -62,17 +62,18 @@
 
 ## Wave 3 — Infrastruktur dan use case
 
-- [ ] 9. Repositori SQLx produk: kunci penasihat, muat agregat (produk + varian + gambar), kumpulan slug/SKU terpakai, `apply` (upsert produk, sinkron varian, sinkron lampiran gambar), kueri daftar admin dan publik dengan kursor keyset, pemetaan pelanggaran (`23505`, `23503`) ke `CatalogError`; jalankan `cargo sqlx prepare`
+- [x] 9. Repositori SQLx produk: kunci penasihat, muat agregat (produk + varian + gambar), kumpulan slug/SKU terpakai, `apply` (upsert produk, sinkron varian, sinkron lampiran gambar), kueri daftar admin dan publik dengan kursor keyset, pemetaan pelanggaran (`23505`, `23503`) ke `CatalogError`; jalankan `cargo sqlx prepare`
   - _Requirements: 9.6, 9.7, 11.1, 12.1, 14_
 
-- [ ] 10. `Products`: `list`, `get`, `create`, `update`, `delete`, `public_list`, `public_by_slug`, dalam satu transaksi dengan kunci penasihat dan `write_event`; titik panggil `init_stock` kosong untuk SPEC-012 (TC-133, TC-134, TC-138, TC-142)
+- [x] 10. `Products`: `list`, `get`, `create`, `update`, `delete`, `public_list`, `public_by_slug`, dalam satu transaksi dengan kunci penasihat dan `write_event`; titik panggil `init_stock` kosong untuk SPEC-012 (TC-133, TC-134, TC-138, TC-142)
   - _Requirements: 2, 3, 4, 5, 9, 10, 12, 13_
 
-- [ ] 11. `Images`: `upload` (semafor 1 dengan batas tunggu 10 dtk, `spawn_blocking`, `FileStore.put`, baris Staged_Image), `staged`, `serve`, `gc` (TC-131, TC-135, TC-136, TC-137)
+- [x] 11. `Images`: `upload` (semafor 1 dengan batas tunggu 10 dtk, `spawn_blocking`, `FileStore.put`, baris Staged_Image), `staged`, `serve`, `gc` (TC-131, TC-135, TC-136, TC-137)
   - _Requirements: 6, 7, 8_
 
-- [ ] 12. Uji konkurensi dan pengaman basis data: pembuatan serentak slug/SKU sama, hapus kategori serentak dengan buat produk (TC-139); pelanggaran langsung ke tabel (TC-140)
+- [x] 12. Uji konkurensi dan pengaman basis data: pembuatan serentak slug/SKU sama, hapus kategori serentak dengan buat produk (TC-139); pelanggaran langsung ke tabel (TC-140)
   - _Requirements: 9.6, 9.7, 14.1, 14.4, 14.6_
+  - Catatan: uji ada di `integration/products_it.rs` (TC-133..136, 138, 139, 142); `FILE_STORE_ROOT` sudah dibaca `ApiConfig` agar `AppState` dapat dirakit (sisanya di tugas 13).
 
 ## Wave 4 — HTTP dan pekerja
 

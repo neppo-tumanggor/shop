@@ -296,3 +296,103 @@ pub fn decode_cursor(raw: &str, sort: SortKey) -> Result<ListCursor, ValidationE
         id: ProductId::from_uuid(cursor.id()),
     })
 }
+
+/// Gambar utama untuk daftar admin.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct SummaryImage {
+    /// Id gambar.
+    pub id: shared_kernel::ImageId,
+    /// URL relatif stabil.
+    pub url: String,
+    /// Teks alternatif.
+    pub alt: Option<String>,
+}
+
+/// Ringkasan produk di daftar admin.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AdminProductSummary {
+    /// Id produk.
+    pub id: ProductId,
+    /// Nama.
+    pub name: String,
+    /// Slug.
+    pub slug: String,
+    /// Kategori.
+    pub category_id: shared_kernel::CategoryId,
+    /// Aktif.
+    pub active: bool,
+    /// Harga terendah varian aktif.
+    pub price_min: Option<Rupiah>,
+    /// Harga tertinggi varian aktif.
+    pub price_max: Option<Rupiah>,
+    /// Jumlah varian.
+    pub variant_count: i64,
+    /// Gambar utama.
+    pub image: Option<SummaryImage>,
+    /// Waktu terakhir diubah.
+    pub updated_at: Timestamp,
+}
+
+/// Penyaring daftar admin (Requirement 11.1).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct AdminProductFilter {
+    /// Substring nama atau SKU tanpa membedakan huruf.
+    pub q: Option<String>,
+    /// Kategori; kategori utama mencakup subkategorinya.
+    pub category_id: Option<shared_kernel::CategoryId>,
+    /// Hanya aktif atau tidak aktif.
+    pub active: Option<bool>,
+}
+
+/// Satu halaman daftar admin.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProductPage {
+    /// Ringkasan produk.
+    pub items: Vec<AdminProductSummary>,
+    /// Kursor halaman berikutnya (`None` bila habis); nilainya mikrodetik `updated_at`.
+    pub next_cursor: Option<String>,
+}
+
+/// Satu halaman daftar publik.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct PublicPage {
+    /// Kartu produk.
+    pub items: Vec<PublicProductCard>,
+    /// Kursor halaman berikutnya (`None` bila habis).
+    pub next_cursor: Option<String>,
+}
+
+/// Parameter daftar publik (Requirement 12.1).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PublicListQuery {
+    /// Slug kategori; kategori utama mencakup subkategori aktifnya.
+    pub category: Option<String>,
+    /// Urutan.
+    pub sort: SortKey,
+    /// Jumlah per halaman.
+    pub limit: u16,
+    /// Kursor sesudah halaman sebelumnya.
+    pub after: Option<ListCursor>,
+}
+
+/// Menyiapkan pola `ILIKE` "mengandung": karakter khusus `\`, `%`, dan `_` di-escape
+/// (dipakai dengan `ESCAPE '\'`).
+#[must_use]
+pub fn contains_pattern(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len() + 2);
+    out.push('%');
+    for c in raw.chars() {
+        if matches!(c, '\\' | '%' | '_') {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out.push('%');
+    out
+}
+
+/// Waktu dari mikrodetik sejak epoch Unix (kebalikan [`sort_value`] untuk urutan waktu).
+#[must_use]
+pub fn from_micros(micros: i64) -> Option<Timestamp> {
+    Timestamp::from_unix_timestamp_nanos(i128::from(micros) * 1000).ok()
+}

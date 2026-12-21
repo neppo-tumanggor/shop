@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id, c.name AS category_name, c.slug AS category_slug,\n                parent.name AS \"parent_name?\", parent.slug AS \"parent_slug?\"\n         FROM catalog_products p\n         JOIN catalog_categories c ON c.id = p.category_id\n         LEFT JOIN catalog_categories parent ON parent.id = c.parent_id\n         WHERE p.slug = $1 AND p.active AND p.price_min IS NOT NULL\n           AND c.active AND (parent.id IS NULL OR parent.active)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "catalog_products",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "category_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "catalog_categories",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "category_slug",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "catalog_categories",
+            "name": "slug"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "parent_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "catalog_categories",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "parent_slug?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "catalog_categories",
+            "name": "slug"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "bd95d4ac35679d225b60f5681de1de627d5de6de3a5d909d15dce97c5b4fd6da"
+}

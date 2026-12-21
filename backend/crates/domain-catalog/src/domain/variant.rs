@@ -5,7 +5,7 @@
 
 use std::collections::HashSet;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use shared_kernel::{Rupiah, Timestamp, ValidationError, VariantId};
 use unicode_normalization::UnicodeNormalization;
 
@@ -27,7 +27,7 @@ const SKU_BASE_MAX: usize = 28;
 pub const STANDARD_LABEL: &str = "Standar";
 
 /// Satu pilihan: nama sumbu dan nilainya.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OptionPair {
     /// Nama pilihan, mis. `Ukuran`.
     pub name: String,
@@ -36,7 +36,7 @@ pub struct OptionPair {
 }
 
 /// Pilihan sebuah varian menurut urutan sumbu (urutan sumbu varian pertama).
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct Options(pub Vec<OptionPair>);
 

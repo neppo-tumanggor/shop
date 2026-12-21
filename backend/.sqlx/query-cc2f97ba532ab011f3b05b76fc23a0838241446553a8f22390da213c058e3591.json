@@ -1,0 +1,115 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id, p.name, p.slug, p.price_min AS \"price_min!\", p.price_max AS \"price_max!\",\n                    p.created_at, c.name AS category_name, c.slug AS category_slug\n             FROM catalog_products p\n             JOIN catalog_categories c ON c.id = p.category_id\n             LEFT JOIN catalog_categories parent ON parent.id = c.parent_id\n             WHERE p.active AND p.price_min IS NOT NULL AND c.active AND (parent.id IS NULL OR parent.active)\n               AND ($1::text IS NULL OR c.slug = $1 OR parent.slug = $1)\n               AND ($2::bigint IS NULL OR (p.price_min, p.id) < ($2, $3))\n             ORDER BY p.price_min DESC, p.id DESC LIMIT $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "catalog_products",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "catalog_products",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "slug",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "catalog_products",
+            "name": "slug"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "price_min!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "catalog_products",
+            "name": "price_min"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "price_max!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "catalog_products",
+            "name": "price_max"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "catalog_products",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "category_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "catalog_categories",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "category_slug",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "catalog_categories",
+            "name": "slug"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "cc2f97ba532ab011f3b05b76fc23a0838241446553a8f22390da213c058e3591"
+}

@@ -1370,3 +1370,17 @@ fn newest_sort_value_is_microseconds() {
         value: String::new(),
     };
 }
+
+#[test]
+fn like_pattern_escapes_wildcards() {
+    use super::listing::{contains_pattern, from_micros};
+    assert_eq!(contains_pattern("kaos"), "%kaos%");
+    assert_eq!(contains_pattern("100%_\\"), "%100\\%\\_\\\\%");
+    assert_eq!(contains_pattern(""), "%%");
+    let ts = from_micros(1_797_840_000_000_000).unwrap();
+    assert_eq!(
+        sort_value(SortKey::Newest, rp(1), ts),
+        1_797_840_000_000_000
+    );
+    assert!(from_micros(i64::MAX).is_none());
+}

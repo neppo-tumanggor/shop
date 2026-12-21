@@ -49,7 +49,12 @@ fn world(pool: PgPool) -> World {
         AccessSettings::default(),
     );
     let admin = AdminRuntime::new(access.clone(), ORIGIN);
-    let state = AppState::new(pool.clone(), Arc::new(SystemClock), admin);
+    let state = AppState::new(
+        pool.clone(),
+        Arc::new(SystemClock),
+        admin,
+        Arc::new(file_store::MemoryFileStore::new(Arc::new(SystemClock))),
+    );
     World {
         app: build_router(&state),
         access,

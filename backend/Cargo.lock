@@ -66,6 +66,7 @@ dependencies = [
  "data-encoding",
  "domain-admin-access",
  "domain-catalog",
+ "file-store",
  "hmac",
  "http-body-util",
  "outbox",
@@ -547,6 +548,8 @@ version = "0.0.0"
 name = "domain-catalog"
 version = "0.0.0"
 dependencies = [
+ "bytes",
+ "file-store",
  "image",
  "outbox",
  "proptest",

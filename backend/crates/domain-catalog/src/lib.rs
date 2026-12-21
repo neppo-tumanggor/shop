@@ -26,7 +26,7 @@ pub mod domain;
 mod error;
 pub mod infrastructure;
 
-pub use application::{Catalog, Categories};
+pub use application::{Catalog, Categories, GcReport, ImageMeta, Images, Products, StagedUpload};
 pub use domain::category::{
     Category, CategoryPatch, DESCRIPTION_MAX, MAX_CATEGORIES, NAME_MAX, NewCategory,
     normalize_description, normalize_name,
@@ -37,8 +37,9 @@ pub use domain::image::{
     inspect_image, plan_images, process_image,
 };
 pub use domain::listing::{
-    CategoryRef, ListCursor, PublicProduct, PublicProductCard, SortKey, decode_cursor,
-    encode_cursor, is_visible, public_card, public_product,
+    AdminProductFilter, AdminProductSummary, CategoryRef, ListCursor, ProductPage, PublicPage,
+    PublicProduct, PublicProductCard, SortKey, SummaryImage, decode_cursor, encode_cursor,
+    is_visible, public_card, public_product,
 };
 pub use domain::product::{
     NewProduct, PathError, Product, ProductError, ProductPatch, normalize_product_description,

@@ -4,6 +4,8 @@
 
 use shared_kernel::{DomainError, ErrorKind, FieldError, ValidationError};
 
+use crate::domain::image::ImageError;
+use crate::domain::product::{PathError, ProductError};
 use crate::domain::tree::TreeError;
 
 /// Semua kegagalan use case katalog.
@@ -30,6 +32,30 @@ pub enum CatalogError {
     /// Kategori tidak ada atau tidak tampil.
     #[error("kategori tidak ditemukan")]
     NotFound,
+    /// Kolom produk tidak sah (jalur kolom lengkap, mis. `variants[2].price`).
+    #[error("masukan produk tidak sah")]
+    ProductInvalid(Vec<PathError>),
+    /// Slug produk sudah dipakai.
+    #[error("slug produk sudah dipakai")]
+    ProductSlugTaken,
+    /// SKU sudah dipakai varian produk lain; berisi SKU yang bentrok.
+    #[error("SKU sudah dipakai")]
+    SkuTaken(Vec<String>),
+    /// Berkas bukan gambar yang sah atau melebihi batas dimensi.
+    #[error("gambar tidak sah")]
+    ImageInvalid(ImageError),
+    /// Berkas gambar melebihi 5 MB.
+    #[error("gambar terlalu besar")]
+    ImageTooLarge,
+    /// Antrean pemrosesan gambar penuh.
+    #[error("pemrosesan gambar sedang penuh")]
+    ImageBusy,
+    /// Kesalahan penyimpanan berkas; detail hanya untuk log.
+    #[error("kesalahan penyimpanan berkas")]
+    Files(#[source] file_store::FileStoreError),
+    /// Pekerjaan latar pemrosesan gambar gagal; detail hanya untuk log.
+    #[error("kesalahan pemrosesan gambar")]
+    Task(#[source] tokio::task::JoinError),
     /// Kesalahan database; detail hanya untuk log.
     #[error("kesalahan database")]
     Db(#[source] sqlx::Error),
@@ -41,6 +67,23 @@ pub enum CatalogError {
 impl From<sqlx::Error> for CatalogError {
     fn from(error: sqlx::Error) -> Self {
         Self::Db(error)
+    }
+}
+
+impl From<file_store::FileStoreError> for CatalogError {
+    fn from(error: file_store::FileStoreError) -> Self {
+        Self::Files(error)
+    }
+}
+
+impl From<ProductError> for CatalogError {
+    fn from(error: ProductError) -> Self {
+        match error {
+            ProductError::Invalid(paths) => Self::ProductInvalid(paths),
+            ProductError::SlugTaken => Self::ProductSlugTaken,
+            ProductError::SkuTaken(skus) => Self::SkuTaken(skus),
+            ProductError::NotFound => Self::NotFound,
+        }
     }
 }
 
@@ -76,6 +119,20 @@ impl From<TreeError> for CatalogError {
 }
 
 impl CatalogError {
+    /// Kesalahan kolom dengan jalur lengkap untuk error validasi (kategori maupun produk).
+    #[must_use]
+    pub fn path_errors(&self) -> Vec<PathError> {
+        match self {
+            Self::Invalid(validation) => validation
+                .fields
+                .iter()
+                .map(|f| PathError::from(*f))
+                .collect(),
+            Self::ProductInvalid(paths) => paths.clone(),
+            _ => Vec::new(),
+        }
+    }
+
     /// Kesalahan kolom untuk error validasi; kosong untuk lainnya.
     #[must_use]
     pub fn field_errors(&self) -> Vec<FieldError> {
@@ -90,26 +147,42 @@ impl DomainError for CatalogError {
     fn code(&self) -> &'static str {
         match self {
             Self::Invalid(validation) => validation.code,
+            Self::ProductInvalid(_) => "VALIDATION_FAILED",
+            Self::ProductSlugTaken => "PRODUCT_SLUG_TAKEN",
+            Self::SkuTaken(_) => "SKU_TAKEN",
+            Self::ImageInvalid(_) => "IMAGE_INVALID",
+            Self::ImageTooLarge => "PAYLOAD_TOO_LARGE",
+            Self::ImageBusy => "SERVICE_OVERLOADED",
             Self::NameTaken => "CATEGORY_NAME_TAKEN",
             Self::SlugTaken => "CATEGORY_SLUG_TAKEN",
             Self::ParentInvalid => "CATEGORY_PARENT_INVALID",
             Self::NotEmpty => "CATEGORY_NOT_EMPTY",
             Self::LimitReached => "CATEGORY_LIMIT_REACHED",
             Self::NotFound => "NOT_FOUND",
-            Self::Db(_) | Self::Outbox(_) => "INTERNAL_ERROR",
+            Self::Db(_) | Self::Outbox(_) | Self::Files(_) | Self::Task(_) => "INTERNAL_ERROR",
         }
     }
 
     fn kind(&self) -> ErrorKind {
         match self {
-            Self::Invalid(_) => ErrorKind::Validation,
+            Self::Invalid(_) | Self::ProductInvalid(_) | Self::ImageInvalid(_) => {
+                ErrorKind::Validation
+            }
             Self::NameTaken
+            | Self::ProductSlugTaken
+            | Self::SkuTaken(_)
             | Self::SlugTaken
             | Self::ParentInvalid
             | Self::NotEmpty
             | Self::LimitReached => ErrorKind::Conflict,
             Self::NotFound => ErrorKind::NotFound,
-            Self::Db(_) | Self::Outbox(_) => ErrorKind::Internal,
+            // 413 dan 503 dipetakan khusus di `app-api`; jenisnya di sini hanya cadangan.
+            Self::ImageTooLarge
+            | Self::ImageBusy
+            | Self::Db(_)
+            | Self::Outbox(_)
+            | Self::Files(_)
+            | Self::Task(_) => ErrorKind::Internal,
         }
     }
 }

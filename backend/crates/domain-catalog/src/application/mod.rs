@@ -1,21 +1,28 @@
 //! Use case katalog di atas `PostgreSQL` (SPEC-010 C2).
 
 mod categories;
-pub mod images;
-pub mod products;
+mod images;
+mod products;
 
 use std::sync::Arc;
 
+use file_store::FileStore;
 use shared_kernel::Clock;
 use sqlx::PgPool;
 
 pub use categories::Categories;
+pub use images::{GcReport, ImageMeta, Images, StagedUpload};
+pub use products::Products;
 
 /// Pintu masuk konteks Katalog. SPEC-011 menambahkan use case produk di struct yang sama.
 #[derive(Clone)]
 pub struct Catalog {
     /// Use case kategori.
     pub categories: Categories,
+    /// Use case produk.
+    pub products: Products,
+    /// Use case gambar.
+    pub images: Images,
 }
 
 impl std::fmt::Debug for Catalog {
@@ -25,11 +32,13 @@ impl std::fmt::Debug for Catalog {
 }
 
 impl Catalog {
-    /// Merakit use case dari pool dan jam.
+    /// Merakit use case dari pool, jam, dan penyimpanan berkas.
     #[must_use]
-    pub fn new(pool: PgPool, clock: Arc<dyn Clock>) -> Self {
+    pub fn new(pool: PgPool, clock: Arc<dyn Clock>, files: Arc<dyn FileStore>) -> Self {
         Self {
-            categories: Categories::new(pool, clock),
+            categories: Categories::new(pool.clone(), Arc::clone(&clock)),
+            products: Products::new(pool.clone(), Arc::clone(&clock)),
+            images: Images::new(pool, clock, files),
         }
     }
 }
