@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.3 | 2026-12-20 | Neppo | Draf |
+| 0.5 | 2026-12-20 | Neppo | Draf |
 
 > Rincian dari `domain-map.md` bagian 3. Dokumen ini menetapkan **siapa bergantung pada siapa**, **pola hubungannya**, **kontrak yang dipertukarkan**, dan **aturan dependensi kode** yang diperiksa otomatis.
 >
@@ -211,8 +211,13 @@ Semua event punya amplop yang sama:
 | `StokMenipis` | 1 | variant_id, available, threshold | Inventori | Notifikasi |
 | `ProdukDiubah` | 1 | product_id, changes (sebelum/sesudah) | Katalog | Audit |
 | `PelangganMemintaHapusData` | 1 | customer_id | Pelanggan | Audit |
-| `AdminMasuk` / `AdminGagalMasuk` | 1 | admin_id/email (disamarkan), ip (disamarkan), user_agent (dipangkas) | Akses admin | Audit |
-| `AdminKeluar` / `AdminDibuat` / `AdminDiubah` / `AdminDinonaktifkan` / `AdminTotpDireset` | 1 | admin_id, pelaku, perubahan tanpa nilai rahasia | Akses admin | Audit |
+| `AdminMasuk` | 1 | admin_id, ip_masked, user_agent | Akses admin | Audit |
+| `AdminGagalMasuk` | 1 | email_masked, ip_masked, user_agent, reason | Akses admin | Audit |
+| `AdminKeluar` | 1 | admin_id | Akses admin | Audit |
+| `AdminDibuat` | 1 | admin_id, email_masked, role | Akses admin | Audit |
+| `AdminDiubah` | 1 | admin_id, changes (peran, aktif) | Akses admin | Audit |
+| `AdminKataSandiDiubah` | 1 | admin_id, by (self/owner_reset) | Akses admin | Audit |
+| `AdminTotpDiubah` | 1 | admin_id, action (enrolled/reset) | Akses admin | Audit |
 | `PengaturanDiubah` | 1 | section, changes | Toko | Audit, Toko (segarkan cache) |
 
 Aturan versi event:
@@ -227,9 +232,6 @@ Aturan versi event:
 app-api ──────► semua crate domain + notification + reporting
 app-worker ───► domain-sales, domain-inventory, domain-payment, notification, domain-audit,
                 domain-admin-access (job pembersihan sesi)
-app-cli ──────► domain-admin-access, secret-box (create-owner)
-app-api ──────► secret-box
-domain-admin-access ─► secret-box
 
 domain-sales ─► domain-catalog, domain-inventory, domain-cart, domain-shipping,
                 domain-promotion, domain-customer, domain-payment
@@ -239,6 +241,7 @@ payment-manual ─► domain-payment
 reporting ────► (hanya basis data, tanpa crate domain)
 
 semua crate ──► shared-kernel
+domain-admin-access, domain-store ──► secret-box (enkripsi rahasia; secret-box ──► shared-kernel)
 semua crate domain ──► outbox (hanya untuk menulis event)
 app-api, app-worker ──► supervisor (crate domain tidak bergantung pada supervisor)
 notification, domain-audit ──► outbox (membaca event)
@@ -279,4 +282,4 @@ notification, domain-audit ──► outbox (membaca event)
 | 0.2 | 2026-12-20 | Tambah crate infrastruktur outbox ke graf dependensi (dari module map) | Neppo, Claude |
 | 0.3 | 2026-12-20 | Isolasi kegagalan ala Erlang/OTP (ADR-014) | Neppo, Claude |
 | 0.4 | 2026-12-20 | R12: definisi tabel outbox diganti rujukan ke SPEC-004 (selaras implementasi) | Claude |
-| 0.5 | 2026-12-21 | Graf 5.1 dan katalog event disesuaikan SPEC-006 | Claude |
+| 0.5 | 2026-12-20 | SPEC-006: katalog event admin, graf `secret-box` dan `app-worker → domain-admin-access` (ADR-015) | Neppo, Claude |

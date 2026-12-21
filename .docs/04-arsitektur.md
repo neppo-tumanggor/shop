@@ -4,7 +4,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.9 | 2026-12-20 | Neppo | Draf |
+| 0.10 | 2026-12-20 | Neppo | Draf |
 
 ## 0. Identifikasi dan gambaran deskripsi arsitektur
 
@@ -170,12 +170,12 @@ Admin *─1 Peran ; Admin 1─* LogAudit
 | ADR-006 | Ongkir dari tarif tetap per wilayah, manual sebagai cadangan | Integrasi API kurir; ongkir manual saja | Pembeli bisa langsung bayar (fastpath) tanpa ketergantungan API pihak ketiga | Admin perlu mengisi tabel tarif; tarif bisa kurang akurat dibanding API kurir |
 | ADR-007 | Tahap awal tanpa Docker; pakai systemd dan skrip pemasangan | Docker Compose sejak awal | Lebih sederhana dan hemat RAM untuk mulai | Pemasangan bergantung pada versi OS VPS; Docker dipertimbangkan lagi nanti |
 | ADR-014 | Isolasi kegagalan berlapis ala Erlang/OTP ("let it crash"): kegagalan satu permintaan, satu pekerjaan latar, atau satu proses tidak mengganggu yang lain; supervisor sendiri berbasis Tokio, tanpa library actor | Beralih ke Elixir/Erlang; library actor (ractor, kameo) | Mendapat ketahanan ala OTP dengan tetap memakai Rust; pekerjaan latar sedikit dan statusnya di PostgreSQL sehingga tidak butuh actor dan pesan | Isolasi tidak sekuat BEAM: panic pada thread runtime tertangkap, tetapi kehabisan memori atau abort menjatuhkan proses, sehingga lapis proses (systemd) tetap wajib. Rincian: `docs-dev/sad.md` bagian 8.13 |
-| ADR-015 | Rahasia di basis data (rahasia TOTP admin, kelak kata sandi SMTP) dienkripsi AES-256-GCM oleh crate infrastruktur `secret-box`; kunci 32 byte dari lingkungan `APP_SECRET_KEY` (base64), format `versi\|nonce\|ciphertext+tag`, AAD = id pemilik rahasia | Menaruh enkripsi di `shared-kernel`; kunci dari berkas; menyimpan rahasia tanpa enkripsi | Dipakai bersama `domain-admin-access` dan `domain-store` tanpa saling bergantung; kunci tidak ada di basis data sehingga dump basis data saja tidak membuka rahasia; byte versi memungkinkan rotasi kunci | Kehilangan atau penggantian `APP_SECRET_KEY` membuat rahasia lama tak terbaca (rotasi kunci belum otomatis); kunci harus dijaga di lingkungan produksi. Rincian: `docs-dev/specs/SPEC-006-admin-access/design.md` |
 | ADR-008 | Sesi disimpan di PostgreSQL, tanpa Valkey dulu | Valkey untuk sesi dan cache | Lebih sedikit layanan yang dirawat | Valkey ditambah jika kinerja membutuhkan |
 | ADR-010 | Kunci utama UUID v7, ID bertipe per entitas di `shared-kernel` | `bigserial`; UUID v4 | Urut waktu sehingga indeks B-tree efisien, tidak bisa ditebak, bisa dibuat di aplikasi sebelum insert; `uuidv7()` bawaan PostgreSQL 18 | Kolom 16 byte; urutan waktu terlihat dari ID (diterima, bukan data rahasia) |
 | ADR-009 | Transactional outbox: event ditulis di transaksi yang sama dengan perubahan data, diantar worker secara minimal-sekali dengan konsumen idempoten berdasarkan id event | Panggilan langsung ke email/audit dalam use case; antrean pesan eksternal (Valkey/Redis/RabbitMQ) | Tidak ada email atau log audit untuk transaksi yang gagal dan tidak ada yang hilang untuk yang berhasil, tanpa layanan tambahan (ADR-007, ADR-008) | Event bisa terkirim lebih dari sekali sehingga konsumen wajib idempoten; urutan antar-event tidak dijamin; tabel `outbox_events` perlu retensi |
 | ADR-012 | Next.js memanggil API lewat localhost, bukan lewat internet; API terikat ke loopback secara bawaan | Next.js memanggil API lewat domain publik; API terbuka ke internet | Latensi rendah, satu hop lebih sedikit, dan jalur internal (`/internal/*`, `ready`) tidak perlu terbuka; jangkauan serangan lebih kecil | Next.js dan API harus berjalan di VPS yang sama; Caddy wajib menyaring jalur internal |
 | ADR-013 | OpenAPI dihasilkan dari kode Rust (`utoipa`) dan klien TypeScript dihasilkan otomatis dari dokumennya | Dokumen ditulis tangan; klien ditulis tangan | Kontrak frontend dan backend tidak bisa berselisih; CI menggagalkan perubahan yang tidak sinkron (Q-11) | Setiap endpoint wajib dianotasi; ada langkah generate di CI dan pengembangan |
+| ADR-015 | Enkripsi rahasia (kunci `APP_SECRET_KEY`, AES-256-GCM) berada di crate infrastruktur `secret-box` yang hanya bergantung pada `shared-kernel`, dipakai `domain-admin-access` (rahasia TOTP) dan `domain-store` (kredensial SMTP) | Menaruhnya di `shared-kernel`; menyalin kode di tiap domain | Satu implementasi yang diuji dan diaudit; `shared-kernel` tetap kecil dan tanpa dependensi kripto; arah dependensi domain tetap bersih | Satu crate tambahan; graf dependensi dan uji arsitektur harus diperbarui |
 
 ## 5a. Alasan arsitektur (rationale)
 
@@ -215,6 +215,6 @@ Admin *─1 Peran ; Admin 1─* LogAudit
 | 0.5 | 2026-12-20 | Reservasi stok saat pesanan dibuat; status Selesai otomatis 7 hari setelah dikirim | Neppo, Claude |
 | 0.6 | 2026-12-20 | Isolasi kegagalan ala Erlang/OTP (ADR-014) | Neppo, Claude |
 | 0.7 | 2026-12-20 | ADR-010 (UUID v7) diterima lewat SPEC-002 | Neppo, Claude |
-| 0.8 | 2026-12-21 | ADR-015 (crate `secret-box`, AES-256-GCM) diterima lewat SPEC-006 | Neppo, Claude |
 | 0.8 | 2026-12-20 | ADR-009 (transactional outbox) diterima lewat SPEC-004 | Neppo, Claude |
 | 0.9 | 2026-12-20 | ADR-012 dan ADR-013 diterima lewat SPEC-005 | Neppo, Claude |
+| 0.10 | 2026-12-20 | ADR-015 (`secret-box`) diterima lewat SPEC-006 | Neppo, Claude |
