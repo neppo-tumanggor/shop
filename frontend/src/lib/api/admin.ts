@@ -1,12 +1,19 @@
 import { api, call } from "./client";
 import type { components } from "./schema";
 
+/** Isian langkah 1 masuk admin. */
 export type LoginRequest = components["schemas"]["LoginRequest"];
+/** Hasil langkah 1: `mfa_token`, status 2FA, dan kewajiban ganti kata sandi. */
 export type LoginResponse = components["schemas"]["LoginResponse"];
+/** Isian langkah 2 masuk admin (kode 6 digit). */
 export type TotpRequest = components["schemas"]["TotpRequest"];
+/** Rahasia dan URI `otpauth://` untuk pendaftaran 2FA. */
 export type EnrollResponse = components["schemas"]["EnrollResponse"];
+/** Hasil masuk penuh: Principal dan CSRF_Token. */
 export type SignedInResponse = components["schemas"]["SignedInResponse"];
+/** Admin yang masuk. */
 export type PrincipalView = components["schemas"]["PrincipalView"];
+/** Isian ganti kata sandi sendiri. */
 export type ChangePasswordRequest = components["schemas"]["ChangePasswordRequest"];
 
 /** Langkah 1 masuk admin: email dan kata sandi. */

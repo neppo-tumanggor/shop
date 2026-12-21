@@ -52,6 +52,8 @@ frontend() {
   pnpm exec eslint --max-warnings 0 .
   step "frontend: tsc --noEmit"
   pnpm exec tsc --noEmit
+  step "frontend: lint:tokens (tanpa warna lepas)"
+  pnpm run lint:tokens
   step "frontend: vitest"
   pnpm exec vitest run
 }

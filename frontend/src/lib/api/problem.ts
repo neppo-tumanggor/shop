@@ -123,3 +123,20 @@ export function mapFieldErrors(
   }
   return { byField, form };
 }
+
+/** Galat yang membawa `ApiProblem`; dipakai agar pustaka data (TanStack Query) dapat melempar hasil gagal. */
+export class ApiProblemError extends Error {
+  readonly problem: ApiProblem;
+
+  constructor(problem: ApiProblem) {
+    super(problem.message);
+    this.name = "ApiProblemError";
+    this.problem = problem;
+  }
+}
+
+/** Mengembalikan `data` dari `Result` atau melempar `ApiProblemError`; untuk fungsi kueri TanStack Query. */
+export function unwrap<T>(result: Result<T>): T {
+  if (result.problem) throw new ApiProblemError(result.problem);
+  return result.data;
+}
