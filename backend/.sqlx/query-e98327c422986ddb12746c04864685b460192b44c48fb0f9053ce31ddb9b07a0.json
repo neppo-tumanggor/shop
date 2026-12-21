@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO catalog_categories\n                (id, parent_id, name, slug, description, position, active, created_at, updated_at)\n             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)\n             ON CONFLICT (id) DO UPDATE SET\n                parent_id = EXCLUDED.parent_id, name = EXCLUDED.name, slug = EXCLUDED.slug,\n                description = EXCLUDED.description, position = EXCLUDED.position,\n                active = EXCLUDED.active, updated_at = EXCLUDED.updated_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Int4",
+        "Bool",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e98327c422986ddb12746c04864685b460192b44c48fb0f9053ce31ddb9b07a0"
+}

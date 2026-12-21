@@ -59,6 +59,7 @@ dependencies = [
  "axum",
  "data-encoding",
  "domain-admin-access",
+ "domain-catalog",
  "hmac",
  "http-body-util",
  "outbox",
@@ -507,6 +508,19 @@ version = "0.0.0"
 [[package]]
 name = "domain-catalog"
 version = "0.0.0"
+dependencies = [
+ "outbox",
+ "proptest",
+ "serde",
+ "serde_json",
+ "shared-kernel",
+ "sqlx",
+ "thiserror",
+ "time",
+ "tokio",
+ "unicode-normalization",
+ "uuid",
+]
 
 [[package]]
 name = "domain-customer"
