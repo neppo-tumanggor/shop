@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-21 | Neppo, Claude | Ditinjau |
+| 0.2 | 2026-12-21 | Neppo | Disetujui |
 
 > `- [ ]` belum, `- [x]` selesai. `*` setelah kotak = sub-tugas opsional (tidak menahan induk). Tugas dalam satu **wave** tidak saling bergantung dan boleh paralel; wave dikerjakan berurutan. Rujukan `3.2` = Requirement 3, kriteria 2. Jangan mulai sebelum spec **Disetujui** (semua keputusan terbuka di `design.md` terjawab); SPEC-010 sudah selesai. Spec ini besar: kerjakan satu PR per wave (atau per kelompok tugas) agar tiap PR ≤ 400 baris, dengan kode `SPEC-011` dan nomor tugas di judul.
 
@@ -114,3 +114,4 @@
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-21 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-21 | Disetujui Neppo | Neppo |

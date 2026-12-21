@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-21 | Neppo, Claude | Ditinjau |
+| 0.2 | 2026-12-21 | Neppo | Disetujui |
 
 ## Overview
 
@@ -406,19 +406,20 @@ TC-002 (pilih varian, E2E) dan TC-011 (tambah produk dengan 3 varian dan gambar,
 
 ## Keputusan terbuka
 
-Delapan keputusan menunggu persetujuan Neppo; usulan saya ada di tiap butir. Bagian ini harus kosong sebelum spec Disetujui.
+Tidak ada. Kedelapan keputusan disetujui Neppo sesuai usulan pada 2026-12-21:
 
-1. **Bentuk pilihan varian.** Usulan: peta nama→nilai per varian (maksimal 3 pilihan, himpunan nama harus sama antarvarian), tanpa tabel definisi opsi. Alternatif: tabel opsi dan nilai terpisah (lebih rapi untuk menambah satu nilai baru, lebih banyak tabel dan sinkronisasi). Dampak: skema dan bentuk API admin.
-2. **Penghapusan produk.** Usulan: hapus permanen (sesuai FR-030) dengan catatan bahwa pesanan lama aman karena menyalin data varian; penjaga (mis. reservasi stok aktif, produk di keranjang) ditambahkan oleh SPEC-012/020/022. Alternatif: arsip (`archived_at`, sembunyi dari semua tampilan, SKU tetap terpakai), yang lebih aman tetapi menambah status dan pemulihan di semua spec berikutnya.
-3. **Batas gambar dan RAM.** Usulan: 5 MB, 4.000 piksel per sisi, 12 juta piksel, keluaran maksimal 2.000 piksel, 10 gambar per produk, satu pemrosesan sekaligus. 12 MP membutuhkan sekitar 50–60 MB RAM sesaat dan mendekati anggaran puncak 80 MB (Q-08) bila bersamaan dengan beban baca. Alternatif: batas 8 juta piksel (sekitar 32 MB; foto ponsel 12 MP harus dikecilkan dulu) atau mengizinkan puncak yang lebih besar khusus saat unggah. Hasil pengukuran (TC-145) bisa mengubah angka ini.
-4. **Penyajian gambar.** Usulan: API menyajikan `/api/v1/media/images/{id}` dengan cache imutabel (cukup untuk sekarang; `next/image` mengambilnya, dan Caddy dapat menyajikan folder langsung kelak di SPEC-040 tanpa mengubah URL). Konsekuensinya gambar produk nonaktif dapat dibuka bila id diketahui (UUID v7, tidak dapat ditebak; gambar katalog bukan rahasia). Alternatif: Caddy langsung dari awal (butuh SPEC-040 lebih dulu) atau memeriksa status produk di setiap permintaan gambar.
-5. **Produk di kategori nonaktif.** Usulan: otomatis tidak tampil di toko selama kategori atau induknya nonaktif, tanpa mengubah status produk (konsisten dengan SPEC-010 R6). Alternatif: tetap tampil lewat URL langsung.
-6. **Format deskripsi.** Usulan: teks polos (baris baru dipertahankan; penampil meng-escape dan memecah paragraf), tanpa HTML atau Markdown di v1.0, sehingga tidak ada risiko XSS dan tidak perlu penyaring. Alternatif: Markdown terbatas (lebih kaya, menambah penyaring dan pustaka penampil).
-7. **Pembagian lingkup.** Usulan: aksi massal `POST /admin/products/bulk` ditunda ke SPEC-014 dan pencarian/filter harga ke SPEC-013 (SPEC-011 hanya menyediakan daftar per kategori dan urutan); `module-map.md` dikoreksi. Alternatif: aksi massal ikut SPEC-011 (menambah sekitar satu wave).
-8. **SKU otomatis dan crate baru.** Usulan: SKU boleh dikosongkan dan dibuat otomatis dari slug (`KAOS-POLOS-1`, `KAOS-POLOS-2`, …), dan penyimpanan berkas menjadi crate `file-store` terpisah yang dicatat sebagai ADR-017 (dipakai ulang bukti transfer SPEC-024; setara `secret-box`). Alternatif: SKU wajib diisi admin; atau `FileStore` ditaruh di `shared-kernel` (melanggar prinsip kernel minimal) atau di `domain-catalog` (dipakai pembayaran lewat katalog, melanggar batas konteks).
+1. **Bentuk pilihan varian:** peta nama→nilai per varian (maksimal 3 pilihan, himpunan nama sama antarvarian), tanpa tabel definisi opsi.
+2. **Penghapusan produk:** hapus permanen; pesanan lama aman karena menyalin data varian; penjaga ditambahkan SPEC-012/020/022.
+3. **Batas gambar dan RAM:** 5 MB, 4.000 piksel per sisi, 12 juta piksel, keluaran maksimal 2.000 piksel, 10 gambar per produk, satu pemrosesan sekaligus; angka diukur di TC-145 dan bisa disesuaikan lewat keputusan Neppo.
+4. **Penyajian gambar:** API menyajikan `/api/v1/media/images/{id}` dengan cache imutabel; Caddy dapat mengambil alih di SPEC-040 tanpa mengubah URL.
+5. **Produk di kategori nonaktif:** otomatis tidak tampil selama kategori atau induknya nonaktif.
+6. **Format deskripsi:** teks polos.
+7. **Pembagian lingkup:** aksi massal ke SPEC-014, pencarian dan filter harga ke SPEC-013.
+8. **SKU otomatis dan crate baru:** SKU boleh dikosongkan dan dibuat otomatis; penyimpanan berkas menjadi crate `file-store` (ADR-017).
 
 ## Riwayat perubahan
 
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-21 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-21 | Disetujui Neppo | Neppo |

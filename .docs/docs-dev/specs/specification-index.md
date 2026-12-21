@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.25 | 2026-12-21 | Neppo | Draf |
+| 0.26 | 2026-12-21 | Neppo | Draf |
 
 > Daftar induk semua spesifikasi (spec) untuk pengembangan **spec-driven**. Setiap fitur atau modul dikerjakan hanya setelah spec-nya berstatus **Disetujui**. Spec menurunkan kebutuhan dari dokumen di atasnya (`../../02-srs.md`, `../prd.md`) menjadi rancangan yang cukup rinci untuk langsung diimplementasikan dan diuji oleh AI agent.
 
@@ -119,7 +119,7 @@ Kata kunci EARS dalam bahasa Inggris, isi dalam bahasa Indonesia. Setiap kriteri
 | ID | Judul | Modul | Rujukan | Bergantung pada | Status |
 |----|-------|-------|---------|-----------------|--------|
 | [SPEC-010](SPEC-010-categories/) | Kategori: hierarki dua tingkat, slug, urutan, API admin dan publik | `domain-catalog`, `app-api` | FR-001, FR-030, US-01, US-20, TC-112–TC-125 | SPEC-002, SPEC-004, SPEC-005, SPEC-006 | **Selesai** (menunggu merge) |
-| [SPEC-011](SPEC-011-products/) | Produk, varian, dan gambar | `domain-catalog`, `file-store`, `app-api`, `app-worker` | FR-003, FR-004, FR-030, US-02, US-20, RISK-006, Q-08, Q-12, TC-007 (sisi API), TC-126–TC-145; TC-002 dan TC-011 (E2E) di SPEC-013/014 | SPEC-010 | **Ditinjau** (8 keputusan terbuka menunggu Neppo). Catatan dari SPEC-010: `catalog_products.category_id ... ON DELETE RESTRICT` dan uji hapus kategori yang punya produk (TC-118) sudah masuk spec |
+| [SPEC-011](SPEC-011-products/) | Produk, varian, dan gambar | `domain-catalog`, `file-store`, `app-api`, `app-worker` | FR-003, FR-004, FR-030, US-02, US-20, RISK-006, Q-08, Q-12, TC-007 (sisi API), TC-126–TC-145; TC-002 dan TC-011 (E2E) di SPEC-013/014 | SPEC-010 | **Disetujui**. Catatan dari SPEC-010: `catalog_products.category_id ... ON DELETE RESTRICT` dan uji hapus kategori yang punya produk (TC-118) sudah masuk spec |
 | SPEC-012 | Inventori: stok dan reservasi | `domain-inventory` | FR-031, BR-003, US-21, TC-008, TC-009 | SPEC-011 | Belum ditulis |
 | SPEC-013 | Etalase toko: beranda, kategori, pencarian, filter, detail produk | `features/catalog` | FR-001–FR-004, US-01, US-02, Q-03, TC-001 | SPEC-007, SPEC-011 | Belum ditulis. Catatan dari SPEC-010: `revalidate` 60 detik untuk `/categories` dan `/categories/{slug}` (API tetap `no-store`) |
 | SPEC-014 | Admin: kelola produk dan kategori | `features/admin/products` | FR-030, FR-031, US-20, Q-12 | SPEC-007, SPEC-011, SPEC-012 | Belum ditulis |
@@ -227,3 +227,4 @@ SPEC-001 → 002 → 003 → 005 → 004 → 006 → 007 (M1 selesai), lalu ikut
 | 0.23 | 2026-12-21 | SPEC-010 Disetujui | Neppo |
 | 0.24 | 2026-12-21 | SPEC-010 diimplementasikan, status Selesai (menunggu merge) | Claude |
 | 0.25 | 2026-12-21 | SPEC-011 ditulis, status Ditinjau | Neppo, Claude |
+| 0.26 | 2026-12-21 | SPEC-011 Disetujui | Neppo |
