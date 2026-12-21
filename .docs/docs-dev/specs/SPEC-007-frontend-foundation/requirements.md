@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-21 | Neppo | Ditinjau |
+| 0.2 | 2026-12-21 | Neppo | Disetujui |
 
 ## Introduction
 
@@ -105,7 +105,7 @@ Rujukan: `../../ui-ux-design.md` 1–3, 5.2, 6–10 · `../../module-map.md` 3 �
 4. WHEN permintaan ke `/admin/login` datang dengan cookie sesi, THE Proxy SHALL tetap meneruskannya (sesi bisa sudah kedaluwarsa; klien yang memutuskan).
 5. THE respons halaman `/admin/*` SHALL membawa header `Content-Security-Policy` dengan nonce acak per permintaan untuk skrip, `frame-ancestors 'none'`, `base-uri 'self'`, dan `object-src 'none'`; nonce SHALL berbeda untuk tiap permintaan.
 6. THE Proxy SHALL tidak berjalan untuk berkas statis (`_next/static`, `_next/image`, ikon), jalur `/api/*`, dan `/internal/*`.
-7. THE halaman toko SHALL tetap dapat di-cache (tidak dipaksa dinamis oleh nonce); kebijakan keamanan untuk toko diatur sesuai Keputusan terbuka 4.
+7. THE halaman toko SHALL tetap dapat di-cache (tidak dipaksa dinamis oleh nonce); kebijakan keamanan untuk toko diatur sesuai design.md (keputusan 4).
 
 ### Requirement 7 — Sesi admin di klien
 
@@ -182,3 +182,4 @@ Rujukan: `../../ui-ux-design.md` 1–3, 5.2, 6–10 · `../../module-map.md` 3 �
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-21 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-21 | Disetujui Neppo | Neppo |
