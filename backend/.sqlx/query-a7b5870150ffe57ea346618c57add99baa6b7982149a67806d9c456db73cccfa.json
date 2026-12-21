@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO admin_sessions (id, admin_user_id, token_hash, csrf_token_hash, ip_masked, user_agent,\n                                     last_seen_at, expires_at, created_at, updated_at)\n         SELECT gen_random_uuid(), $1, sha256(('i' || g)::bytea), sha256(('j' || g)::bytea), '1.2.3.0', 'UA',\n                $2, $3, $2, $2\n           FROM generate_series(1, 5) g",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a7b5870150ffe57ea346618c57add99baa6b7982149a67806d9c456db73cccfa"
+}

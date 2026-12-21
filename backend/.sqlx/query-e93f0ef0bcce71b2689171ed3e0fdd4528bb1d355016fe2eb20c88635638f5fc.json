@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM admin_sessions\n          WHERE admin_user_id = $1 AND ($2::uuid IS NULL OR id <> $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e93f0ef0bcce71b2689171ed3e0fdd4528bb1d355016fe2eb20c88635638f5fc"
+}

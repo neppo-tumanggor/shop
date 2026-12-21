@@ -29,6 +29,46 @@ pub const MESSAGES: &[(&str, &str)] = &[
         "INTERNAL_ERROR",
         "Terjadi kesalahan pada server. Coba lagi nanti.",
     ),
+    // Akses admin (SPEC-006).
+    (
+        "AUTH_REQUIRED",
+        "Anda belum masuk. Silakan masuk terlebih dahulu.",
+    ),
+    ("AUTH_INVALID_CREDENTIALS", "Email atau kata sandi salah."),
+    (
+        "AUTH_INVALID_CODE",
+        "Kode verifikasi salah atau sudah tidak berlaku.",
+    ),
+    (
+        "AUTH_TOO_MANY_ATTEMPTS",
+        "Terlalu banyak percobaan masuk. Coba lagi beberapa saat lagi.",
+    ),
+    (
+        "FORBIDDEN",
+        "Anda tidak memiliki izin untuk melakukan tindakan ini.",
+    ),
+    (
+        "CSRF_INVALID",
+        "Permintaan ditolak karena token keamanan tidak sah.",
+    ),
+    (
+        "PASSWORD_CHANGE_REQUIRED",
+        "Anda harus mengganti kata sandi sebelum melanjutkan.",
+    ),
+    (
+        "PASSWORD_WEAK",
+        "Kata sandi tidak memenuhi aturan keamanan.",
+    ),
+    (
+        "ADMIN_EMAIL_TAKEN",
+        "Email ini sudah dipakai akun admin lain.",
+    ),
+    ("LAST_OWNER", "Harus tersisa setidaknya satu Pemilik aktif."),
+    (
+        "SELF_CHANGE_FORBIDDEN",
+        "Anda tidak dapat mengubah peran atau status akun Anda sendiri.",
+    ),
+    ("ADMIN_INVALID", "Data akun admin tidak valid."),
 ];
 
 /// Pesan umum menurut jenis error, dipakai bila kode tidak ada di katalog.

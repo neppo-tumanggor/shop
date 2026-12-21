@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE admin_users SET must_change_password = false WHERE email = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b73b61273dacb7b55a9c3530762fddcdb8a14e25b9198dcf5e4de57aefc027a1"
+}

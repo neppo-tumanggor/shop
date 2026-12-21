@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM admin_challenges WHERE admin_user_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e13a1448b2802ac0a89b7fffd9fc9b01ba1edc550ef700c2ee7e61233922a61e"
+}

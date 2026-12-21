@@ -9,7 +9,7 @@
 //! (`context-map.md` 5.3).
 
 // Kode uji boleh memakai `unwrap` dan `expect` (engineering-standards 2.1).
-#![allow(clippy::unwrap_used, clippy::expect_used)]
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::assert_is_empty)]
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -76,6 +76,7 @@ const ALL_CRATES: &[&str] = &[
     "outbox",
     "notification",
     "reporting",
+    "secret-box",
     "app-api",
     "app-worker",
     "app-cli",
@@ -108,8 +109,12 @@ fn allowed_graph() -> Graph {
         "reporting",
         "supervisor",
         "outbox",
+        "secret-box",
     ]);
     allow("app-api", &api);
+    // SPEC-006: CLI `create-owner` memakai use case akses admin dan crate rahasia (ADR-015).
+    allow("app-cli", &["domain-admin-access", "secret-box"]);
+    allow("domain-admin-access", &["secret-box"]);
     allow(
         "app-worker",
         &[
@@ -118,6 +123,7 @@ fn allowed_graph() -> Graph {
             "domain-payment",
             "notification",
             "domain-audit",
+            "domain-admin-access",
             "supervisor",
             "outbox",
         ],
@@ -557,6 +563,14 @@ fn real_source_files() -> Vec<SqlFile> {
     for entry in entries.flatten() {
         let krate = entry.file_name().to_string_lossy().into_owned();
         for path in files_with_extension(&entry.path().join("src"), "rs") {
+            // Uji integrasi (`#[cfg(test)]`) boleh memeriksa tabel konteks lain, seperti berkas di
+            // `tests/` yang memang tidak dipindai; kode produksi tetap dipindai.
+            if path
+                .components()
+                .any(|part| part.as_os_str() == "integration")
+            {
+                continue;
+            }
             let source = fs::read_to_string(&path).expect("gagal membaca berkas Rust");
             let statements: Vec<String> = string_literals(&source)
                 .into_iter()
@@ -627,6 +641,84 @@ fn check_raw_routes(files: &[(String, String)]) -> Vec<Violation> {
         }
     }
     violations
+}
+
+/// SPEC-006 Req 9.2: rute `/admin/` hanya di `routes/admin_*.rs`, dan di sana hanya langkah
+/// masuk (`login`, `totp_enroll`, `totp_verify`) yang boleh memakai `.routes(routes!(..))`
+/// polos; selainnya wajib lewat `admin_route` agar autentikasi dan izin tidak terlewat.
+const PUBLIC_ADMIN_HANDLERS: &[&str] = &["login", "totp_enroll", "totp_verify"];
+
+fn check_admin_routes(files: &[(String, String)]) -> Vec<Violation> {
+    let mut violations = Vec::new();
+    for (path, source) in files {
+        let is_admin_file = path.starts_with("routes/admin_") && path != "routes/admin_route.rs";
+        for (index, line) in source.lines().enumerate() {
+            let trimmed = line.trim_start();
+            if trimmed.starts_with("//") {
+                continue;
+            }
+            let at = format!("app-api/src/{path}:{}", index + 1);
+            if trimmed.contains("path = \"/admin/") && !is_admin_file {
+                violations.push(Violation(format!(
+                    "{at}: path `/admin/` hanya boleh di routes/admin_*.rs (SPEC-006 Req 9.2)"
+                )));
+            }
+            if is_admin_file && trimmed.contains(".routes(routes!(") {
+                let public = PUBLIC_ADMIN_HANDLERS
+                    .iter()
+                    .any(|name| trimmed.contains(&format!("routes!({name})")));
+                if !public {
+                    violations.push(Violation(format!(
+                        "{at}: rute admin tanpa `admin_route`; hanya login, totp_enroll, \
+                         totp_verify yang publik (SPEC-006 Req 9.2)"
+                    )));
+                }
+            }
+        }
+    }
+    violations
+}
+
+/// SPEC-006: lapisan `domain/` murni, tanpa `sqlx`, `axum`, `tokio`, atau `tower`.
+fn check_pure_domain(files: &[(String, String)]) -> Vec<Violation> {
+    let mut violations = Vec::new();
+    for (path, source) in files {
+        if !path.starts_with("domain/") {
+            continue;
+        }
+        for (index, line) in source.lines().enumerate() {
+            let trimmed = line.trim_start();
+            if trimmed.starts_with("//") {
+                continue;
+            }
+            for banned in ["sqlx::", "axum::", "tokio::", "tower::"] {
+                if (trimmed.starts_with("use ") || trimmed.contains(banned))
+                    && trimmed.contains(banned)
+                {
+                    violations.push(Violation(format!(
+                        "domain-admin-access/src/{path}:{}: lapisan domain memakai {banned}",
+                        index + 1
+                    )));
+                }
+            }
+        }
+    }
+    violations
+}
+
+fn crate_sources(krate: &str) -> Vec<(String, String)> {
+    let root = backend_dir().join("crates").join(krate).join("src");
+    files_with_extension(&root, "rs")
+        .into_iter()
+        .map(|path| {
+            let relative = path
+                .strip_prefix(&root)
+                .unwrap()
+                .to_string_lossy()
+                .replace('\\', "/");
+            (relative, fs::read_to_string(&path).unwrap())
+        })
+        .collect()
 }
 
 fn app_api_sources() -> Vec<(String, String)> {
@@ -710,6 +802,46 @@ fn raw_routes_are_flagged_outside_the_allowlist_only() {
     let documented = "OpenApiRouter::new().routes(routes!(list_orders))";
     let clean = check_raw_routes(&[("routes/orders.rs".to_owned(), documented.to_owned())]);
     assert_eq!(clean, Vec::<Violation>::new());
+}
+
+#[test]
+fn real_admin_routes_are_all_guarded() {
+    assert_no_violations(&check_admin_routes(&app_api_sources()));
+}
+
+#[test]
+fn admin_route_lint_flags_unguarded_and_misplaced_routes() {
+    let unguarded = "let r = router.routes(routes!(list_users));\n";
+    let flagged = check_admin_routes(&[("routes/admin_users.rs".to_owned(), unguarded.to_owned())]);
+    assert_eq!(flagged.len(), 1);
+    let public = "let r = router.routes(routes!(login));\n";
+    assert!(
+        check_admin_routes(&[("routes/admin_auth.rs".to_owned(), public.to_owned())]).is_empty()
+    );
+    let guarded = "let r = admin_route(r, manage, routes!(list_users));\n";
+    assert!(
+        check_admin_routes(&[("routes/admin_users.rs".to_owned(), guarded.to_owned())]).is_empty()
+    );
+    let misplaced = "#[utoipa::path(get, path = \"/admin/x\")]\n";
+    assert_eq!(
+        check_admin_routes(&[("routes/orders.rs".to_owned(), misplaced.to_owned())]).len(),
+        1
+    );
+}
+
+#[test]
+fn real_admin_domain_layer_is_pure() {
+    assert_no_violations(&check_pure_domain(&crate_sources("domain-admin-access")));
+}
+
+#[test]
+fn pure_domain_lint_flags_infrastructure_imports() {
+    let dirty = "use sqlx::PgPool;\n";
+    assert_eq!(
+        check_pure_domain(&[("domain/x.rs".to_owned(), dirty.to_owned())]).len(),
+        1
+    );
+    assert!(check_pure_domain(&[("application/x.rs".to_owned(), dirty.to_owned())]).is_empty());
 }
 
 fn fixture(name: &str) -> String {

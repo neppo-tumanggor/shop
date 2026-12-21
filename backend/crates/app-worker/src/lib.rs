@@ -22,6 +22,9 @@ pub enum WorkerError {
     /// Pendaftaran job ke Supervisor gagal.
     #[error(transparent)]
     Supervisor(#[from] SupervisorError),
+    /// Use case akses admin tidak bisa dibuat untuk job pembersihan.
+    #[error(transparent)]
+    Access(#[from] domain_admin_access::AccessError),
     /// Dispatcher outbox tidak bisa dibuat (mis. nama Consumer ganda).
     #[error(transparent)]
     Outbox(#[from] outbox::OutboxError),
@@ -34,6 +37,7 @@ impl WorkerError {
         match self {
             Self::Supervisor(error) => error.code(),
             Self::Outbox(error) => error.code(),
+            Self::Access(error) => shared_kernel::DomainError::code(error),
         }
     }
 }

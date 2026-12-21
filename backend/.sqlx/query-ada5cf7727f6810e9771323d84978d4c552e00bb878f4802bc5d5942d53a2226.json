@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO admin_challenges (id, admin_user_id, token_hash, expires_at, created_at, updated_at)\n         SELECT gen_random_uuid(), $1, sha256(('x' || g)::bytea), $2, $2, $2 FROM generate_series(1, 2300) g",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ada5cf7727f6810e9771323d84978d4c552e00bb878f4802bc5d5942d53a2226"
+}

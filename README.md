@@ -27,6 +27,17 @@ tools/      Skrip pemeriksaan lokal dan pendukung CI
 | gitleaks, lefthook | terbaru | Untuk hook lokal; lefthook juga tersedia lewat `pnpm --dir frontend exec lefthook` |
 | Python | 3.11+ | Hanya untuk `tools/check_workspace_deps.py` |
 
+## Konfigurasi akses admin (SPEC-006)
+
+API menolak start tanpa dua variabel lingkungan berikut (nilainya tidak pernah dicetak di log atau pesan error):
+
+| Variabel | Isi |
+|----------|-----|
+| `APP_SECRET_KEY` | Kunci 32 byte dalam base64 untuk mengenkripsi rahasia di basis data (ADR-015). Buat: `openssl rand -base64 32`. Menggantinya membuat rahasia 2FA lama tak terbaca |
+| `PUBLIC_ORIGIN` | Origin publik toko, mis. `https://toko.example` (tanpa path); dipakai untuk pemeriksaan `Origin` terhadap CSRF |
+
+Pemilik pertama dibuat dengan `app-cli create-owner --email <email> --name <nama>` (butuh `DATABASE_URL` dan `APP_SECRET_KEY`; kata sandi dibaca dari terminal tanpa gema, atau dari stdin bila bukan terminal, tidak pernah dari argumen).
+
 ## Pemeriksaan lokal
 
 Satu perintah menjalankan gerbang yang sama dengan CI (format, lint, uji, uji arsitektur, audit):

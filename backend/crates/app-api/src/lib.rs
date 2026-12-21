@@ -4,6 +4,7 @@
 //! Pustaka ini membentuk `Router` yang dapat diuji tanpa membuka port; `main.rs` hanya
 //! menyambungkan konfigurasi, log, database, dan server.
 
+pub mod auth;
 pub mod config;
 pub mod db;
 pub mod errors;

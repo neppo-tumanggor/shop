@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT token_hash, csrf_token_hash, ip_masked, user_agent FROM admin_sessions",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "token_hash",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "admin_sessions",
+            "name": "token_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "csrf_token_hash",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "admin_sessions",
+            "name": "csrf_token_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "ip_masked",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "admin_sessions",
+            "name": "ip_masked"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "user_agent",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "admin_sessions",
+            "name": "user_agent"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "ef0d0e159882d1ea0f28edbe66b894510a008652a07fbd0491a5c471b7ae80e1"
+}

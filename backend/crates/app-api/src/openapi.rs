@@ -89,7 +89,11 @@ fn add_standard_errors(operation: &mut Operation) {
 #[openapi(
     info(title = "Toko Online API", version = env!("CARGO_PKG_VERSION")),
     servers((url = "/api/v1")),
-    tags((name = "system", description = "Pemeriksaan proses")),
+    tags(
+        (name = "system", description = "Pemeriksaan proses"),
+        (name = "admin-auth", description = "Masuk dan keluar admin (dua langkah, TOTP wajib)"),
+        (name = "admin-users", description = "Profil sendiri dan manajemen pengguna admin"),
+    ),
     components(schemas(ErrorBody, ErrorDetails, FieldErrorBody, PageRequest, Page)),
 )]
 pub struct ApiDoc;

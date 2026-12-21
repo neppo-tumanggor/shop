@@ -5,6 +5,7 @@ use std::sync::Arc;
 use shared_kernel::Clock;
 use sqlx::PgPool;
 
+use crate::auth::AdminRuntime;
 use crate::lifecycle::Lifecycle;
 use crate::stats::Stats;
 
@@ -19,17 +20,20 @@ pub struct AppState {
     pub stats: Arc<Stats>,
     /// Penanda siklus hidup (shutdown).
     pub lifecycle: Arc<Lifecycle>,
+    /// Akses admin: use case dan asal publik toko (SPEC-006).
+    pub admin: Arc<AdminRuntime>,
 }
 
 impl AppState {
     /// Membuat keadaan baru dengan statistik dan siklus hidup segar.
     #[must_use]
-    pub fn new(pool: PgPool, clock: Arc<dyn Clock>) -> Self {
+    pub fn new(pool: PgPool, clock: Arc<dyn Clock>, admin: AdminRuntime) -> Self {
         Self {
             pool,
             clock,
             stats: Arc::new(Stats::default()),
             lifecycle: Arc::new(Lifecycle::default()),
+            admin: Arc::new(admin),
         }
     }
 }

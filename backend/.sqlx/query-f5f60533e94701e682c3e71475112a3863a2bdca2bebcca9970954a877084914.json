@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "ALTER TABLE outbox_events RENAME TO outbox_events_rusak",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "f5f60533e94701e682c3e71475112a3863a2bdca2bebcca9970954a877084914"
+}

@@ -26,6 +26,9 @@
 //! Operasi non-`public` wajib mendeklarasikan respons 401 dan 403 (404 untuk `order-token`);
 //! `Doc_Lint` menggagalkan CI bila kurang.
 
+pub mod admin_auth;
+pub mod admin_route;
+pub mod admin_users;
 pub mod health;
 pub mod internal;
 
@@ -39,7 +42,8 @@ use utoipa::OpenApi;
 /// Rute terdokumentasi (di bawah `/api/v1` saat dipasang di [`app_routes`]).
 #[must_use]
 pub fn api_router() -> OpenApiRouter<AppState> {
-    OpenApiRouter::with_openapi(ApiDoc::openapi()).routes(routes!(health::get_health))
+    let router = OpenApiRouter::with_openapi(ApiDoc::openapi()).routes(routes!(health::get_health));
+    admin_users::router(admin_auth::router(router))
 }
 
 /// Semua rute proses: rute terdokumentasi di bawah `/api/v1` ditambah rute internal.

@@ -5,9 +5,11 @@
 use std::process::ExitCode;
 use std::sync::Arc;
 
+use app_api::auth::AdminRuntime;
 use app_api::config::ApiConfig;
 use app_api::lifecycle::{SHUTDOWN_GRACE, StopSignals, serve};
 use app_api::{AppState, build_router, db, openapi};
+use domain_admin_access::{AccessSettings, AdminAccess, Argon2Hasher, SecretBox};
 use shared_kernel::SystemClock;
 use tracing_subscriber::EnvFilter;
 
@@ -15,6 +17,7 @@ use tracing_subscriber::EnvFilter;
 use axum as _;
 use http_body_util as _;
 use outbox as _;
+use secret_box as _;
 use serde as _;
 use serde_json as _;
 use serde_path_to_error as _;
@@ -76,7 +79,24 @@ async fn main() -> ExitCode {
             ));
         }
     };
-    let state = AppState::new(pool, Arc::new(SystemClock));
+    let secrets = match SecretBox::from_env_value(config.secret_key.expose()) {
+        Ok(secrets) => secrets,
+        Err(error) => return fail(&error.to_string()),
+    };
+    let hasher = match Argon2Hasher::standard() {
+        Ok(hasher) => hasher,
+        Err(error) => return fail(&format!("hasher kata sandi gagal dibuat: {error}")),
+    };
+    let clock = Arc::new(SystemClock);
+    let access = AdminAccess::new(
+        pool.clone(),
+        clock.clone(),
+        hasher,
+        secrets,
+        AccessSettings::default(),
+    );
+    let admin = AdminRuntime::new(access, config.public_origin.clone());
+    let state = AppState::new(pool, clock, admin);
     let app = build_router(&state);
     tracing::info!(bind = %config.bind, "api siap");
     match serve(

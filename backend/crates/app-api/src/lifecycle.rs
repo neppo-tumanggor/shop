@@ -58,7 +58,9 @@ pub async fn serve(
 ) -> Result<(), ServeError> {
     let stopping = Arc::new(Notify::new());
     let notify = Arc::clone(&stopping);
-    let server = axum::serve(listener, app).with_graceful_shutdown(async move {
+    // `ConnectInfo` memberi alamat peer untuk Throttle IP (SPEC-006 Requirement 7.5).
+    let service = app.into_make_service_with_connect_info::<std::net::SocketAddr>();
+    let server = axum::serve(listener, service).with_graceful_shutdown(async move {
         signal.await;
         lifecycle.begin_shutdown();
         notify.notify_one();

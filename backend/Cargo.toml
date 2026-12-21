@@ -35,14 +35,23 @@ license = "Proprietary"
 publish = false
 
 [workspace.dependencies]
+aes-gcm = "0.11"
+argon2 = "0.6"
 axum = "0.8"
 base64 = "0.22"
+data-encoding = "2"
+getrandom = "0.4"
+hmac = "0.13"
 http-body-util = "0.1"
+domain-admin-access = { path = "crates/domain-admin-access", version = "0.0.0" }
 outbox = { path = "crates/outbox", version = "0.0.0" }
 proptest = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+secret-box = { path = "crates/secret-box", version = "0.0.0" }
 serde_path_to_error = "0.1"
+sha1 = "0.11"
+sha2 = "0.11"
 shared-kernel = { path = "crates/shared-kernel", version = "0.0.0" }
 sqlx = { version = "0.9", default-features = false, features = [
     "postgres",
@@ -54,8 +63,10 @@ sqlx = { version = "0.9", default-features = false, features = [
     "macros",
     "migrate",
 ] }
+subtle = "2"
 thiserror = "2"
 time = { version = "0.3", default-features = false, features = ["std", "macros"] }
+rpassword = "7.5"  # baca kata sandi dari TTY tanpa gema (CLI create-owner)
 tokio = "1.53" # jalur LTS (sampai Sep 2027); jangan naik ke 1.54+ tanpa ADR
 tokio-util = "0.7"
 tower = "0.5"
@@ -63,6 +74,7 @@ tower-http = { version = "0.6", default-features = false }
 supervisor = { path = "crates/supervisor", version = "0.0.0" }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["std", "fmt", "json", "env-filter", "registry"] }
+unicode-normalization = "0.1"
 utoipa = { version = "5", features = ["axum_extras", "uuid", "time"] }
 utoipa-axum = "0.2"
 uuid = { version = "1", features = ["v7"] }
@@ -85,6 +97,12 @@ todo = "deny"
 dbg_macro = "deny"
 await_holding_lock = "deny"
 missing_errors_doc = "warn"
+
+# Argon2 sangat lambat tanpa optimasi; uji yang meng-hash kata sandi tetap cepat (SPEC-006).
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
 
 [profile.release]
 panic = "unwind" # ADR-014: dilarang diubah ke abort
