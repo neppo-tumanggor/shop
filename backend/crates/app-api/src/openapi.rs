@@ -93,6 +93,8 @@ fn add_standard_errors(operation: &mut Operation) {
         (name = "system", description = "Pemeriksaan proses"),
         (name = "admin-auth", description = "Masuk dan keluar admin (dua langkah, TOTP wajib)"),
         (name = "admin-users", description = "Profil sendiri dan manajemen pengguna admin"),
+        (name = "admin-categories", description = "Kelola kategori produk (izin products.read dan products.write)"),
+        (name = "categories", description = "Kategori produk untuk toko (publik)"),
     ),
     components(schemas(ErrorBody, ErrorDetails, FieldErrorBody, PageRequest, Page)),
 )]

@@ -10,6 +10,7 @@ publish.workspace = true
 [dependencies]
 axum = { workspace = true, features = ["json", "query", "tokio", "http1", "matched-path", "original-uri"] }
 domain-admin-access = { workspace = true }
+domain-catalog = { workspace = true }
 http-body-util = { workspace = true }
 outbox = { workspace = true }
 secret-box = { workspace = true }

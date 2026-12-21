@@ -69,6 +69,27 @@ pub const MESSAGES: &[(&str, &str)] = &[
         "Anda tidak dapat mengubah peran atau status akun Anda sendiri.",
     ),
     ("ADMIN_INVALID", "Data akun admin tidak valid."),
+    // Katalog: kategori (SPEC-010).
+    (
+        "CATEGORY_NAME_TAKEN",
+        "Sudah ada kategori dengan nama itu di tingkat yang sama.",
+    ),
+    (
+        "CATEGORY_SLUG_TAKEN",
+        "Alamat (slug) itu sudah dipakai kategori lain.",
+    ),
+    (
+        "CATEGORY_PARENT_INVALID",
+        "Kategori induk tidak sah. Subkategori tidak boleh punya subkategori lagi.",
+    ),
+    (
+        "CATEGORY_NOT_EMPTY",
+        "Kategori masih punya subkategori atau produk. Pindahkan atau hapus dulu, atau nonaktifkan saja.",
+    ),
+    (
+        "CATEGORY_LIMIT_REACHED",
+        "Jumlah kategori sudah mencapai batas 500.",
+    ),
 ];
 
 /// Pesan umum menurut jenis error, dipakai bila kode tidak ada di katalog.

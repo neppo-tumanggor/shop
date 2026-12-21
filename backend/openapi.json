@@ -365,6 +365,697 @@
         "x-permission": "public"
       }
     },
+    "/admin/categories": {
+      "get": {
+        "tags": [
+          "admin-categories"
+        ],
+        "summary": "Daftar semua kategori (datar, terurut)",
+        "operationId": "adminListCategories",
+        "responses": {
+          "200": {
+            "description": "Semua kategori beserta status aktif",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "active": true,
+                      "children_count": 2,
+                      "created_at": "2026-12-21T03:00:00Z",
+                      "description": "Semua pakaian",
+                      "id": "0193a1b2-0000-7000-8000-0000000000c1",
+                      "name": "Pakaian",
+                      "parent_id": null,
+                      "position": 0,
+                      "slug": "pakaian",
+                      "updated_at": "2026-12-21T03:00:00Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "products.read"
+      },
+      "post": {
+        "tags": [
+          "admin-categories"
+        ],
+        "summary": "Membuat kategori",
+        "operationId": "adminCreateCategory",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Kategori dibuat; header Location menunjuk kategori itu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryView"
+                },
+                "example": {
+                  "active": true,
+                  "children_count": 2,
+                  "created_at": "2026-12-21T03:00:00Z",
+                  "description": "Semua pakaian",
+                  "id": "0193a1b2-0000-7000-8000-0000000000c1",
+                  "name": "Pakaian",
+                  "parent_id": null,
+                  "position": 0,
+                  "slug": "pakaian",
+                  "updated_at": "2026-12-21T03:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CATEGORY_NAME_TAKEN, CATEGORY_SLUG_TAKEN, CATEGORY_PARENT_INVALID, atau CATEGORY_LIMIT_REACHED"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "products.write"
+      }
+    },
+    "/admin/categories/order": {
+      "put": {
+        "tags": [
+          "admin-categories"
+        ],
+        "summary": "Mengatur ulang urutan saudara di bawah satu induk",
+        "operationId": "adminReorderCategories",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saudara dalam urutan baru",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "active": true,
+                      "children_count": 2,
+                      "created_at": "2026-12-21T03:00:00Z",
+                      "description": "Semua pakaian",
+                      "id": "0193a1b2-0000-7000-8000-0000000000c1",
+                      "name": "Pakaian",
+                      "parent_id": null,
+                      "position": 0,
+                      "slug": "pakaian",
+                      "updated_at": "2026-12-21T03:00:00Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Induk tidak ditemukan (NOT_FOUND)"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "products.write"
+      }
+    },
+    "/admin/categories/{id}": {
+      "get": {
+        "tags": [
+          "admin-categories"
+        ],
+        "summary": "Satu kategori",
+        "operationId": "adminGetCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id kategori",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kategori",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryView"
+                },
+                "example": {
+                  "active": true,
+                  "children_count": 2,
+                  "created_at": "2026-12-21T03:00:00Z",
+                  "description": "Semua pakaian",
+                  "id": "0193a1b2-0000-7000-8000-0000000000c1",
+                  "name": "Pakaian",
+                  "parent_id": null,
+                  "position": 0,
+                  "slug": "pakaian",
+                  "updated_at": "2026-12-21T03:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Kategori tidak ditemukan (NOT_FOUND)"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "products.read"
+      },
+      "delete": {
+        "tags": [
+          "admin-categories"
+        ],
+        "summary": "Menghapus kategori (hanya bila tanpa subkategori dan produk)",
+        "operationId": "adminDeleteCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id kategori",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Kategori dihapus"
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Kategori tidak ditemukan (NOT_FOUND)"
+          },
+          "409": {
+            "description": "CATEGORY_NOT_EMPTY: masih punya subkategori atau produk"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "products.write"
+      },
+      "patch": {
+        "tags": [
+          "admin-categories"
+        ],
+        "summary": "Mengubah sebagian kolom kategori",
+        "operationId": "adminUpdateCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id kategori",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Kategori diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryView"
+                },
+                "example": {
+                  "active": true,
+                  "children_count": 2,
+                  "created_at": "2026-12-21T03:00:00Z",
+                  "description": "Semua pakaian",
+                  "id": "0193a1b2-0000-7000-8000-0000000000c1",
+                  "name": "Pakaian",
+                  "parent_id": null,
+                  "position": 0,
+                  "slug": "pakaian",
+                  "updated_at": "2026-12-21T03:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Kategori tidak ditemukan (NOT_FOUND)"
+          },
+          "409": {
+            "description": "CATEGORY_NAME_TAKEN, CATEGORY_SLUG_TAKEN, atau CATEGORY_PARENT_INVALID"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "products.write"
+      }
+    },
     "/admin/me": {
       "get": {
         "tags": [
@@ -1239,6 +1930,192 @@
         "x-permission": "users.manage"
       }
     },
+    "/categories": {
+      "get": {
+        "tags": [
+          "categories"
+        ],
+        "summary": "Pohon kategori aktif untuk toko",
+        "operationId": "listCategories",
+        "responses": {
+          "200": {
+            "description": "Kategori utama aktif beserta subkategori aktifnya",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCategoryListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "children": [
+                        {
+                          "description": null,
+                          "id": "0193a1b2-0000-7000-8000-0000000000c2",
+                          "name": "Kaos",
+                          "slug": "kaos"
+                        }
+                      ],
+                      "description": "Semua pakaian",
+                      "id": "0193a1b2-0000-7000-8000-0000000000c1",
+                      "name": "Pakaian",
+                      "slug": "pakaian"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "public"
+      }
+    },
+    "/categories/{slug}": {
+      "get": {
+        "tags": [
+          "categories"
+        ],
+        "summary": "Satu kategori menurut slug, dengan leluhur dan anak",
+        "operationId": "getCategory",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "description": "Slug kategori",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kategori tampil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCategoryDetailResponse"
+                },
+                "example": {
+                  "ancestors": [],
+                  "category": {
+                    "description": null,
+                    "id": "0193a1b2-0000-7000-8000-0000000000c2",
+                    "name": "Kaos",
+                    "slug": "kaos"
+                  },
+                  "children": []
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tidak ada atau tidak tampil (NOT_FOUND); sama untuk slug tidak sah"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "public"
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -1346,6 +2223,87 @@
           }
         }
       },
+      "CategoryListResponse": {
+        "type": "object",
+        "description": "Daftar kategori datar: kategori utama terurut, masing-masing diikuti subkategorinya.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryView"
+            },
+            "description": "Semua kategori."
+          }
+        }
+      },
+      "CategoryView": {
+        "type": "object",
+        "description": "Satu kategori untuk admin.",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "position",
+          "active",
+          "children_count",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "description": "Tampil di toko."
+          },
+          "children_count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Jumlah subkategori langsung.",
+            "minimum": 0
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Waktu dibuat (RFC 3339, UTC)."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Deskripsi; `null` bila kosong."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id kategori."
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama."
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Id induk; `null` untuk kategori utama."
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Urutan di antara saudara, mulai 0."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Slug (unik di seluruh toko)."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Waktu terakhir diubah (RFC 3339, UTC)."
+          }
+        }
+      },
       "ChangePasswordRequest": {
         "type": "object",
         "description": "Masukan ganti kata sandi sendiri.",
@@ -1361,6 +2319,49 @@
           "new_password": {
             "type": "string",
             "description": "Kata sandi baru."
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateCategoryRequest": {
+        "type": "object",
+        "description": "Masukan kategori baru.",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Status aktif; bawaan `true`."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Deskripsi (≤ 500 karakter)."
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama (1–80 karakter, unik di antara saudara tanpa membedakan huruf)."
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Id induk; kosong untuk kategori utama."
+          },
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Slug; bila kosong dibuat dari nama."
           }
         },
         "additionalProperties": false
@@ -1641,6 +2642,144 @@
           }
         }
       },
+      "PublicCategoryDetailResponse": {
+        "type": "object",
+        "description": "Halaman satu kategori.",
+        "required": [
+          "category",
+          "ancestors",
+          "children"
+        ],
+        "properties": {
+          "ancestors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicNodeView"
+            },
+            "description": "Leluhur untuk jejak navigasi (induk, bila ada)."
+          },
+          "category": {
+            "$ref": "#/components/schemas/PublicNodeView",
+            "description": "Kategori yang diminta."
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicNodeView"
+            },
+            "description": "Subkategori aktif, terurut."
+          }
+        }
+      },
+      "PublicCategoryListResponse": {
+        "type": "object",
+        "description": "Pohon kategori aktif.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicCategoryView"
+            },
+            "description": "Kategori utama aktif, terurut."
+          }
+        }
+      },
+      "PublicCategoryView": {
+        "type": "object",
+        "description": "Kategori utama aktif beserta subkategori aktifnya.",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "children"
+        ],
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicNodeView"
+            },
+            "description": "Subkategori aktif, terurut."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Deskripsi; `null` bila kosong."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id kategori."
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Slug."
+          }
+        }
+      },
+      "PublicNodeView": {
+        "type": "object",
+        "description": "Satu kategori tanpa data internal.",
+        "required": [
+          "id",
+          "name",
+          "slug"
+        ],
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Deskripsi; `null` bila kosong."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id kategori."
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Slug untuk alamat halaman."
+          }
+        }
+      },
+      "ReorderRequest": {
+        "type": "object",
+        "description": "Daftar lengkap id saudara dalam urutan yang diinginkan.",
+        "required": [
+          "ids"
+        ],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Semua id saudara tepat sekali, dalam urutan baru."
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Induk yang anaknya diurutkan; `null` untuk kategori utama."
+          }
+        },
+        "additionalProperties": false
+      },
       "RoleView": {
         "type": "object",
         "description": "Satu peran dan izinnya.",
@@ -1696,6 +2835,49 @@
           "mfa_token": {
             "type": "string",
             "description": "Token Challenge dari login."
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateCategoryRequest": {
+        "type": "object",
+        "description": "Perubahan sebagian; kolom yang tidak dikirim tidak diubah.",
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Status aktif baru."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Deskripsi baru; `null` mengosongkan."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Nama baru."
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Induk baru; `null` menjadikannya kategori utama."
+          },
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Slug baru."
           }
         },
         "additionalProperties": false
@@ -1813,6 +2995,14 @@
     {
       "name": "admin-users",
       "description": "Profil sendiri dan manajemen pengguna admin"
+    },
+    {
+      "name": "admin-categories",
+      "description": "Kelola kategori produk (izin products.read dan products.write)"
+    },
+    {
+      "name": "categories",
+      "description": "Kategori produk untuk toko (publik)"
     }
   ]
 }

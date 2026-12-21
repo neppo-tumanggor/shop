@@ -210,6 +210,7 @@ Semua event punya amplop yang sama:
 | `PesananDibatalkan` | 1 | order_id, reason (timeout/admin/customer), cancelled_by | Penjualan | Notifikasi, Audit |
 | `StokMenipis` | 1 | variant_id, available, threshold | Inventori | Notifikasi |
 | `ProdukDiubah` | 1 | product_id, changes (sebelum/sesudah) | Katalog | Audit |
+| `KategoriDiubah` | 1 | category_id, action (created/updated/moved/reordered/deleted), changes (kolom: [sebelum, sesudah]); `reordered`: parent_id dan order | Katalog | Audit |
 | `PelangganMemintaHapusData` | 1 | customer_id | Pelanggan | Audit |
 | `AdminMasuk` | 1 | admin_id, ip_masked, user_agent | Akses admin | Audit |
 | `AdminGagalMasuk` | 1 | email_masked, ip_masked, user_agent, reason | Akses admin | Audit |

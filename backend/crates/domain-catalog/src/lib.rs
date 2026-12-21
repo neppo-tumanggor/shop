@@ -1,3 +1,44 @@
 //! Konteks Katalog: produk, varian, kategori, gambar, pencarian.
 //!
-//! Kerangka kosong dari SPEC-001; diisi oleh spec berikutnya.
+//! SPEC-010 mengisi bagian **kategori**, sekaligus menetapkan pola konteks ini:
+//!
+//! - [`domain`]: aturan murni (slug, hierarki dua tingkat, urutan, rencana perubahan, payload
+//!   event) tanpa I/O;
+//! - `application`: use case di atas `PostgreSQL`, satu transaksi dengan kunci penasihat dan
+//!   event outbox di dalamnya;
+//! - `infrastructure`: `SQLx` dan pemetaan pelanggaran batasan.
+//!
+//! # Contoh: menambah agregat baru (pola yang dipakai SPEC-011)
+//!
+//! 1. Buat tabel `catalog_<agregat>` di migrasi `<stempel>_catalog_<deskripsi>.sql`, dengan
+//!    batasan `CHECK`/`UNIQUE` sebagai pengaman kedua.
+//! 2. Tulis keputusan sebagai fungsi murni di `domain/<agregat>.rs` yang menerima keadaan dan
+//!    mengembalikan sebuah rencana (baris yang ditulis ditambah event), lalu uji dengan
+//!    `proptest` terhadap model referensi sederhana.
+//! 3. Di `application/<agregat>.rs`: `begin`, kunci (bila ada aturan lintas-baris), muat
+//!    keadaan, jalankan fungsi murni, tulis rencana, `outbox::write_event`, `commit`.
+//! 4. Tambahkan varian ke `CatalogError` dan daftarkan struct use case di `Catalog`.
+//! 5. Di `app-api`: rute lewat `admin_route` (admin) atau `x-permission: public`, kode error
+//!    di `errors/catalog.rs`, lalu regenerasi `openapi.json`.
+
+pub mod application;
+pub mod domain;
+mod error;
+pub mod infrastructure;
+
+pub use application::{Catalog, Categories};
+pub use domain::category::{
+    Category, CategoryPatch, DESCRIPTION_MAX, MAX_CATEGORIES, NAME_MAX, NewCategory,
+    normalize_description, normalize_name,
+};
+pub use domain::events::{Action, CategoryEvent, FieldChange};
+pub use domain::slug::{slugify, unique_slug, validate_slug};
+pub use domain::tree::{
+    AdminCategory, CategoryTree, Plan, PublicCategory, PublicCategoryDetail, PublicNode, TreeError,
+    admin_list, admin_view, check_parent, plan_create, plan_delete, plan_reorder, plan_update,
+    public_by_slug, public_tree,
+};
+pub use error::CatalogError;
+
+#[cfg(test)]
+mod integration;

@@ -44,6 +44,7 @@ getrandom = "0.4"
 hmac = "0.13"
 http-body-util = "0.1"
 domain-admin-access = { path = "crates/domain-admin-access", version = "0.0.0" }
+domain-catalog = { path = "crates/domain-catalog", version = "0.0.0" }
 outbox = { path = "crates/outbox", version = "0.0.0" }
 proptest = "1"
 serde = { version = "1", features = ["derive"] }

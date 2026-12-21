@@ -72,6 +72,60 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/admin/categories": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Daftar semua kategori (datar, terurut) */
+    get: operations["adminListCategories"];
+    put?: never;
+    /** Membuat kategori */
+    post: operations["adminCreateCategory"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/categories/order": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Mengatur ulang urutan saudara di bawah satu induk */
+    put: operations["adminReorderCategories"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/categories/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Satu kategori */
+    get: operations["adminGetCategory"];
+    put?: never;
+    post?: never;
+    /** Menghapus kategori (hanya bila tanpa subkategori dan produk) */
+    delete: operations["adminDeleteCategory"];
+    options?: never;
+    head?: never;
+    /** Mengubah sebagian kolom kategori */
+    patch: operations["adminUpdateCategory"];
+    trace?: never;
+  };
   "/admin/me": {
     parameters: {
       query?: never;
@@ -176,6 +230,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/categories": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Pohon kategori aktif untuk toko */
+    get: operations["listCategories"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/categories/{slug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Satu kategori menurut slug, dengan leluhur dan anak */
+    get: operations["getCategory"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/health": {
     parameters: {
       query?: never;
@@ -205,12 +293,62 @@ export interface components {
       /** @description Kalimat bahasa Indonesia yang dapat ditampilkan ke pengguna. */
       message: string;
     };
+    /** @description Daftar kategori datar: kategori utama terurut, masing-masing diikuti subkategorinya. */
+    CategoryListResponse: {
+      /** @description Semua kategori. */
+      items: components["schemas"]["CategoryView"][];
+    };
+    /** @description Satu kategori untuk admin. */
+    CategoryView: {
+      /** @description Tampil di toko. */
+      active: boolean;
+      /**
+       * Format: int32
+       * @description Jumlah subkategori langsung.
+       */
+      children_count: number;
+      /** @description Waktu dibuat (RFC 3339, UTC). */
+      created_at: string;
+      /** @description Deskripsi; `null` bila kosong. */
+      description?: string | null;
+      /** @description Id kategori. */
+      id: string;
+      /** @description Nama. */
+      name: string;
+      /** @description Id induk; `null` untuk kategori utama. */
+      parent_id?: string | null;
+      /**
+       * Format: int32
+       * @description Urutan di antara saudara, mulai 0.
+       */
+      position: number;
+      /** @description Slug (unik di seluruh toko). */
+      slug: string;
+      /** @description Waktu terakhir diubah (RFC 3339, UTC). */
+      updated_at: string;
+    };
     /** @description Masukan ganti kata sandi sendiri. */
     ChangePasswordRequest: {
       /** @description Kata sandi saat ini. */
       current_password: string;
       /** @description Kata sandi baru. */
       new_password: string;
+    };
+    /** @description Masukan kategori baru. */
+    CreateCategoryRequest: {
+      /** @description Status aktif; bawaan `true`. */
+      active?: boolean | null;
+      /** @description Deskripsi (≤ 500 karakter). */
+      description?: string | null;
+      /** @description Nama (1–80 karakter, unik di antara saudara tanpa membedakan huruf). */
+      name: string;
+      /**
+       * Format: uuid
+       * @description Id induk; kosong untuk kategori utama.
+       */
+      parent_id?: string | null;
+      /** @description Slug; bila kosong dibuat dari nama. */
+      slug?: string | null;
     };
     /** @description Masukan akun baru. */
     CreateUserRequest: {
@@ -322,6 +460,54 @@ export interface components {
       /** @description Peran: `owner`, `admin`, atau `staff`. */
       role: string;
     };
+    /** @description Halaman satu kategori. */
+    PublicCategoryDetailResponse: {
+      /** @description Leluhur untuk jejak navigasi (induk, bila ada). */
+      ancestors: components["schemas"]["PublicNodeView"][];
+      /** @description Kategori yang diminta. */
+      category: components["schemas"]["PublicNodeView"];
+      /** @description Subkategori aktif, terurut. */
+      children: components["schemas"]["PublicNodeView"][];
+    };
+    /** @description Pohon kategori aktif. */
+    PublicCategoryListResponse: {
+      /** @description Kategori utama aktif, terurut. */
+      items: components["schemas"]["PublicCategoryView"][];
+    };
+    /** @description Kategori utama aktif beserta subkategori aktifnya. */
+    PublicCategoryView: {
+      /** @description Subkategori aktif, terurut. */
+      children: components["schemas"]["PublicNodeView"][];
+      /** @description Deskripsi; `null` bila kosong. */
+      description?: string | null;
+      /** @description Id kategori. */
+      id: string;
+      /** @description Nama. */
+      name: string;
+      /** @description Slug. */
+      slug: string;
+    };
+    /** @description Satu kategori tanpa data internal. */
+    PublicNodeView: {
+      /** @description Deskripsi; `null` bila kosong. */
+      description?: string | null;
+      /** @description Id kategori. */
+      id: string;
+      /** @description Nama. */
+      name: string;
+      /** @description Slug untuk alamat halaman. */
+      slug: string;
+    };
+    /** @description Daftar lengkap id saudara dalam urutan yang diinginkan. */
+    ReorderRequest: {
+      /** @description Semua id saudara tepat sekali, dalam urutan baru. */
+      ids: string[];
+      /**
+       * Format: uuid
+       * @description Induk yang anaknya diurutkan; `null` untuk kategori utama.
+       */
+      parent_id?: string | null;
+    };
     /** @description Satu peran dan izinnya. */
     RoleView: {
       /** @description Nama izin. */
@@ -345,6 +531,22 @@ export interface components {
       code: string;
       /** @description Token Challenge dari login. */
       mfa_token: string;
+    };
+    /** @description Perubahan sebagian; kolom yang tidak dikirim tidak diubah. */
+    UpdateCategoryRequest: {
+      /** @description Status aktif baru. */
+      active?: boolean | null;
+      /** @description Deskripsi baru; `null` mengosongkan. */
+      description?: string | null;
+      /** @description Nama baru. */
+      name?: string | null;
+      /**
+       * Format: uuid
+       * @description Induk baru; `null` menjadikannya kategori utama.
+       */
+      parent_id?: string | null;
+      /** @description Slug baru. */
+      slug?: string | null;
     };
     /** @description Masukan perubahan akun; kolom yang tidak dikirim tidak diubah. */
     UpdateUserRequest: {
@@ -664,6 +866,650 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ApiError"];
         };
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  adminListCategories: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Semua kategori beserta status aktif */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "items": [
+           *         {
+           *           "active": true,
+           *           "children_count": 2,
+           *           "created_at": "2026-12-21T03:00:00Z",
+           *           "description": "Semua pakaian",
+           *           "id": "0193a1b2-0000-7000-8000-0000000000c1",
+           *           "name": "Pakaian",
+           *           "parent_id": null,
+           *           "position": 0,
+           *           "slug": "pakaian",
+           *           "updated_at": "2026-12-21T03:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          "application/json": components["schemas"]["CategoryListResponse"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Belum masuk atau sesi berakhir (AUTH_REQUIRED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  adminCreateCategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateCategoryRequest"];
+      };
+    };
+    responses: {
+      /** @description Kategori dibuat; header Location menunjuk kategori itu */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "active": true,
+           *       "children_count": 2,
+           *       "created_at": "2026-12-21T03:00:00Z",
+           *       "description": "Semua pakaian",
+           *       "id": "0193a1b2-0000-7000-8000-0000000000c1",
+           *       "name": "Pakaian",
+           *       "parent_id": null,
+           *       "position": 0,
+           *       "slug": "pakaian",
+           *       "updated_at": "2026-12-21T03:00:00Z"
+           *     }
+           */
+          "application/json": components["schemas"]["CategoryView"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Belum masuk atau sesi berakhir (AUTH_REQUIRED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description CATEGORY_NAME_TAKEN, CATEGORY_SLUG_TAKEN, CATEGORY_PARENT_INVALID, atau CATEGORY_LIMIT_REACHED */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  adminReorderCategories: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReorderRequest"];
+      };
+    };
+    responses: {
+      /** @description Saudara dalam urutan baru */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "items": [
+           *         {
+           *           "active": true,
+           *           "children_count": 2,
+           *           "created_at": "2026-12-21T03:00:00Z",
+           *           "description": "Semua pakaian",
+           *           "id": "0193a1b2-0000-7000-8000-0000000000c1",
+           *           "name": "Pakaian",
+           *           "parent_id": null,
+           *           "position": 0,
+           *           "slug": "pakaian",
+           *           "updated_at": "2026-12-21T03:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          "application/json": components["schemas"]["CategoryListResponse"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Belum masuk atau sesi berakhir (AUTH_REQUIRED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Induk tidak ditemukan (NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  adminGetCategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Id kategori */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Kategori */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "active": true,
+           *       "children_count": 2,
+           *       "created_at": "2026-12-21T03:00:00Z",
+           *       "description": "Semua pakaian",
+           *       "id": "0193a1b2-0000-7000-8000-0000000000c1",
+           *       "name": "Pakaian",
+           *       "parent_id": null,
+           *       "position": 0,
+           *       "slug": "pakaian",
+           *       "updated_at": "2026-12-21T03:00:00Z"
+           *     }
+           */
+          "application/json": components["schemas"]["CategoryView"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Belum masuk atau sesi berakhir (AUTH_REQUIRED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kategori tidak ditemukan (NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  adminDeleteCategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Id kategori */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Kategori dihapus */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Belum masuk atau sesi berakhir (AUTH_REQUIRED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kategori tidak ditemukan (NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description CATEGORY_NOT_EMPTY: masih punya subkategori atau produk */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  adminUpdateCategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Id kategori */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateCategoryRequest"];
+      };
+    };
+    responses: {
+      /** @description Kategori diperbarui */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "active": true,
+           *       "children_count": 2,
+           *       "created_at": "2026-12-21T03:00:00Z",
+           *       "description": "Semua pakaian",
+           *       "id": "0193a1b2-0000-7000-8000-0000000000c1",
+           *       "name": "Pakaian",
+           *       "parent_id": null,
+           *       "position": 0,
+           *       "slug": "pakaian",
+           *       "updated_at": "2026-12-21T03:00:00Z"
+           *     }
+           */
+          "application/json": components["schemas"]["CategoryView"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Belum masuk atau sesi berakhir (AUTH_REQUIRED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kategori tidak ditemukan (NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description CATEGORY_NAME_TAKEN, CATEGORY_SLUG_TAKEN, atau CATEGORY_PARENT_INVALID */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Data tidak valid. */
       422: {
@@ -1442,6 +2288,178 @@ export interface operations {
         };
       };
       /** @description Akun tidak ditemukan */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  listCategories: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Kategori utama aktif beserta subkategori aktifnya */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "items": [
+           *         {
+           *           "children": [
+           *             {
+           *               "description": null,
+           *               "id": "0193a1b2-0000-7000-8000-0000000000c2",
+           *               "name": "Kaos",
+           *               "slug": "kaos"
+           *             }
+           *           ],
+           *           "description": "Semua pakaian",
+           *           "id": "0193a1b2-0000-7000-8000-0000000000c1",
+           *           "name": "Pakaian",
+           *           "slug": "pakaian"
+           *         }
+           *       ]
+           *     }
+           */
+          "application/json": components["schemas"]["PublicCategoryListResponse"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  getCategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Slug kategori */
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Kategori tampil */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "ancestors": [],
+           *       "category": {
+           *         "description": null,
+           *         "id": "0193a1b2-0000-7000-8000-0000000000c2",
+           *         "name": "Kaos",
+           *         "slug": "kaos"
+           *       },
+           *       "children": []
+           *     }
+           */
+          "application/json": components["schemas"]["PublicCategoryDetailResponse"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tidak ada atau tidak tampil (NOT_FOUND); sama untuk slug tidak sah */
       404: {
         headers: {
           [name: string]: unknown;

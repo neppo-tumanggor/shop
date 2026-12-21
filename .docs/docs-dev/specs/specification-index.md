@@ -118,10 +118,10 @@ Kata kunci EARS dalam bahasa Inggris, isi dalam bahasa Indonesia. Setiap kriteri
 ### M2 — Katalog
 | ID | Judul | Modul | Rujukan | Bergantung pada | Status |
 |----|-------|-------|---------|-----------------|--------|
-| [SPEC-010](SPEC-010-categories/) | Kategori: hierarki dua tingkat, slug, urutan, API admin dan publik | `domain-catalog`, `app-api` | FR-001, FR-030, US-01, US-20, TC-112–TC-125 | SPEC-002, SPEC-004, SPEC-005, SPEC-006 | **Disetujui** |
-| SPEC-011 | Produk, varian, dan gambar | `domain-catalog` | FR-003, FR-004, FR-030, US-20, RISK-006, TC-002, TC-007, TC-011 | SPEC-010 | Belum ditulis |
+| [SPEC-010](SPEC-010-categories/) | Kategori: hierarki dua tingkat, slug, urutan, API admin dan publik | `domain-catalog`, `app-api` | FR-001, FR-030, US-01, US-20, TC-112–TC-125 | SPEC-002, SPEC-004, SPEC-005, SPEC-006 | **Selesai** (menunggu merge) |
+| SPEC-011 | Produk, varian, dan gambar | `domain-catalog` | FR-003, FR-004, FR-030, US-20, RISK-006, TC-002, TC-007, TC-011 | SPEC-010 | Belum ditulis. Catatan dari SPEC-010: tambahkan `catalog_products.category_id REFERENCES catalog_categories (id) ON DELETE RESTRICT` (repositori kategori sudah memetakan pelanggaran `23503` saat hapus ke 409 `CATEGORY_NOT_EMPTY`) dan uji hapus kategori yang punya produk (TC-118); ikuti pola `domain-catalog` di komentar modul `lib.rs` |
 | SPEC-012 | Inventori: stok dan reservasi | `domain-inventory` | FR-031, BR-003, US-21, TC-008, TC-009 | SPEC-011 | Belum ditulis |
-| SPEC-013 | Etalase toko: beranda, kategori, pencarian, filter, detail produk | `features/catalog` | FR-001–FR-004, US-01, US-02, Q-03, TC-001 | SPEC-007, SPEC-011 | Belum ditulis |
+| SPEC-013 | Etalase toko: beranda, kategori, pencarian, filter, detail produk | `features/catalog` | FR-001–FR-004, US-01, US-02, Q-03, TC-001 | SPEC-007, SPEC-011 | Belum ditulis. Catatan dari SPEC-010: `revalidate` 60 detik untuk `/categories` dan `/categories/{slug}` (API tetap `no-store`) |
 | SPEC-014 | Admin: kelola produk dan kategori | `features/admin/products` | FR-030, FR-031, US-20, Q-12 | SPEC-007, SPEC-011, SPEC-012 | Belum ditulis |
 
 ### M3 — Pesanan dan pembayaran
@@ -225,3 +225,4 @@ SPEC-001 → 002 → 003 → 005 → 004 → 006 → 007 (M1 selesai), lalu ikut
 | 0.21 | 2026-12-21 | SPEC-007 Disetujui | Neppo |
 | 0.22 | 2026-12-21 | SPEC-010 ditulis, status Ditinjau | Neppo, Claude |
 | 0.23 | 2026-12-21 | SPEC-010 Disetujui | Neppo |
+| 0.24 | 2026-12-21 | SPEC-010 diimplementasikan, status Selesai (menunggu merge) | Claude |

@@ -47,7 +47,7 @@ Aturan:
 | Crate | Konteks | Modul utama | Publik (dipakai crate lain) | Tabel milik | FR | Tahap |
 |-------|---------|-------------|-----------------------------|-------------|----|-------|
 | `shared-kernel` | — | `money` (Rupiah), `ids`, `clock`, `address`, `error`, `pagination` | Semua isinya | — | — | M1 |
-| `domain-catalog` | Katalog | `product`, `variant`, `category`, `image`, `search` | `get_variants_for_checkout`, `get_variants_for_display`, `variant_exists` | `catalog_products`, `catalog_variants`, `catalog_categories`, `catalog_images` | FR-001–004, FR-030 | M2 |
+| `domain-catalog` | Katalog | `product`, `variant`, `category` (SPEC-010: `domain/category`, `slug`, `tree`, `events`; `application/categories`; `infrastructure/category_repo`), `image`, `search` | `Catalog` (`categories`), `get_variants_for_checkout`, `get_variants_for_display`, `variant_exists` | `catalog_products`, `catalog_variants`, `catalog_categories`, `catalog_images` | FR-001–004, FR-030 | M2 |
 | `domain-inventory` | Inventori | `stock`, `reservation`, `low_stock` | `init_stock`, `reserve`, `commit_reservation`, `release_reservation`, `restock`, `available` | `inventory_stock`, `inventory_reservations` | FR-031 | M2 |
 | `domain-cart` | Keranjang | `cart`, `cart_item` | `take_items`, `clear` | `cart_carts`, `cart_items` | FR-005 | M3 |
 | `domain-sales` | Penjualan | `order`, `order_item`, `status`, `checkout`, `timeouts`, `auto_complete` | Use case `PlaceOrder`, `ConfirmPayment`, `CancelOrder`, `CompleteOrder`, `ExpireUnpaidOrders`, `AutoCompleteShipped` | `sales_orders`, `sales_order_items`, `sales_order_history` | FR-006, FR-026, FR-028, FR-032 | M3 |
@@ -77,7 +77,7 @@ Semua di bawah `/api/v1`. Skema OpenAPI dihasilkan dari kode.
 
 | Grup | Rute utama | Use case / crate | Izin |
 |------|-----------|------------------|------|
-| Toko: katalog | `GET /products`, `GET /products/{slug}`, `GET /categories`, `GET /search?q=` | catalog | Publik |
+| Toko: katalog | `GET /products`, `GET /products/{slug}`, `GET /categories`, `GET /categories/{slug}`, `GET /search?q=` | catalog | Publik |
 | Toko: keranjang | `GET/POST/PATCH/DELETE /cart/items` | cart | Publik (cookie keranjang) |
 | Toko: checkout | `POST /checkout/quote`, `POST /orders` | sales (`PlaceOrder`) | Publik + CSRF |
 | Toko: pesanan | `GET /orders/{token}`, `POST /orders/{token}/payment-proofs` | sales, payment | Token pesanan (tautan email) |
@@ -85,7 +85,7 @@ Semua di bawah `/api/v1`. Skema OpenAPI dihasilkan dari kode.
 | Toko: info | `GET /store` (nama, tema, kontak) | store | Publik |
 | Admin: auth | `POST /admin/auth/login`, `/admin/auth/totp`, `/admin/auth/logout` | admin-access | — |
 | Admin: pesanan | `GET /admin/orders`, `GET /admin/orders/{id}`, `POST .../payment/confirm`, `.../payment/reject`, `.../shipping-fee`, `.../shipment`, `.../complete`, `.../cancel` | sales, payment, shipping | `Orders*` |
-| Admin: produk | `GET/POST/PATCH/DELETE /admin/products`, `/admin/categories`, `POST /admin/products/bulk`, `POST /admin/uploads/images` | catalog, inventory | `Products*` |
+| Admin: produk | `GET/POST/PATCH/DELETE /admin/products`, `GET/POST/PATCH/DELETE /admin/categories`, `PUT /admin/categories/order`, `POST /admin/products/bulk`, `POST /admin/uploads/images` | catalog, inventory | `Products*` |
 | Admin: pelanggan | `GET /admin/customers`, `GET /admin/customers/{id}` | customer | `CustomersRead` |
 | Admin: kupon | `GET/POST/PATCH/DELETE /admin/coupons` | promotion | `Coupons*` |
 | Admin: pengiriman | `GET/PUT /admin/shipping/rates`, `POST /admin/shipping/rates/import` | shipping | `SettingsShipping` |
