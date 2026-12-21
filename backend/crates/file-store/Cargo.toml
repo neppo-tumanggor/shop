@@ -1,0 +1,25 @@
+[package]
+name = "file-store"
+description = "Penyimpanan berkas di luar folder web: adaptor sistem berkas lokal dan memori (ADR-017)."
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait = { workspace = true }
+bytes = { workspace = true }
+shared-kernel = { workspace = true }
+thiserror = { workspace = true }
+time = { workspace = true }
+tokio = { workspace = true, features = ["fs", "io-util"] }
+uuid = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["fs", "rt", "macros"] }
+
+[lints]
+workspace = true

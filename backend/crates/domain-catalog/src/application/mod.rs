@@ -1,6 +1,8 @@
 //! Use case katalog di atas `PostgreSQL` (SPEC-010 C2).
 
 mod categories;
+pub mod images;
+pub mod products;
 
 use std::sync::Arc;
 
