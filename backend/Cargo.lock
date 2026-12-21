@@ -79,6 +79,7 @@ dependencies = [
  "sha1",
  "shared-kernel",
  "sqlx",
+ "tempfile",
  "thiserror",
  "time",
  "tokio",
@@ -552,6 +553,7 @@ version = "0.0.0"
 name = "domain-catalog"
 version = "0.0.0"
 dependencies = [
+ "async-trait",
  "bytes",
  "file-store",
  "image",

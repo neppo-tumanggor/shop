@@ -322,6 +322,31 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn files_and_directories_in_the_wrong_place_are_refused() {
+        let (dir, store) = store();
+        let root = dir.path().join("files");
+        std::fs::create_dir_all(root.join("dir.png")).unwrap();
+        std::fs::write(root.join("plain"), b"x").unwrap();
+
+        // Kunci menunjuk folder, bukan berkas.
+        let dir_key = FileKey::new("dir.png").unwrap();
+        assert!(store.get(&dir_key).await.is_err());
+        assert!(store.put(&dir_key, Bytes::from_static(b"x")).await.is_err());
+        assert!(store.delete(&dir_key).await.is_err());
+
+        // Bagian perantara berupa berkas biasa, bukan folder.
+        let nested = FileKey::new("plain/a.png").unwrap();
+        assert!(store.get(&nested).await.is_err());
+        assert!(store.put(&nested, Bytes::from_static(b"x")).await.is_err());
+
+        // Akar sendiri berupa berkas: tidak dapat dipakai.
+        let broken = LocalFileStore::new(root.join("plain"));
+        let key = FileKey::new("a.png").unwrap();
+        assert!(broken.put(&key, Bytes::from_static(b"x")).await.is_err());
+        assert!(broken.check_writable().await.is_err());
+    }
+
+    #[tokio::test]
     async fn failed_put_leaves_no_partial_file() {
         let (dir, store) = store();
         let key = FileKey::new("a/b.jpg").unwrap();

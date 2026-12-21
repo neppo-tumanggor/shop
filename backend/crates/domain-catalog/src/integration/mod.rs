@@ -7,6 +7,7 @@ mod concurrency;
 mod crud;
 mod database;
 mod events;
+mod products_edge;
 mod products_it;
 mod products_support;
 mod public;

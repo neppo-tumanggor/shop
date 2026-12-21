@@ -104,7 +104,7 @@ Rujukan: FR-003, FR-004, FR-030 · US-02, US-20 · RISK-006 · Q-08, Q-12 · `..
 4. THE sistem SHALL mendekode lalu menyandikan ulang gambar sehingga seluruh metadata (EXIF, GPS, profil tertanam, komentar) hilang; orientasi EXIF SHALL diterapkan ke piksel lebih dulu; sisi terpanjang SHALL dikecilkan ke paling banyak 2.000 piksel tanpa membesarkan gambar yang lebih kecil.
 5. THE keluaran SHALL berformat JPEG (kualitas 85) untuk gambar tanpa transparansi dan PNG untuk gambar dengan transparansi; WebP dan AVIF untuk pembeli dihasilkan `next/image` saat disajikan (SPEC-013).
 6. THE berkas tersimpan SHALL bernama acak (id gambar UUID v7 ditambah ekstensi dari tipe keluaran) di Image_Store di luar folder web, dengan izin yang tidak bisa dieksekusi; nama berkas asli SHALL tidak disimpan.
-7. THE pemrosesan gambar SHALL berjalan di luar penjadwal async (`spawn_blocking`) dan paling banyak satu pemrosesan berjalan sekaligus (menjaga RAM puncak sesuai Q-08); permintaan lain SHALL menunggu giliran dengan batas waktu 10 detik, lalu menerima 503 `SERVICE_UNAVAILABLE`.
+7. THE pemrosesan gambar SHALL berjalan di luar penjadwal async (`spawn_blocking`) dan paling banyak satu pemrosesan berjalan sekaligus (menjaga RAM puncak sesuai Q-08); permintaan lain SHALL menunggu giliran dengan batas waktu 10 detik, lalu menerima 503 `SERVICE_OVERLOADED`.
 8. WHEN unggahan berhasil, THE sistem SHALL membuat Staged_Image dan menjawab 201 dengan `id`, `url`, `width`, `height`, `bytes`, dan `content_type`.
 9. THE unggahan SHALL memerlukan izin `ProductsWrite` dan token CSRF, dan SHALL dibatasi laju (SPEC-005).
 

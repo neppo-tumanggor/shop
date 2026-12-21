@@ -1038,13 +1038,24 @@ proptest! {
                     world.clock += 1;
                     let ids_in: Vec<VariantId> = list.iter().filter_map(|v| v.id).collect();
                     let dup_ids = ids_in.iter().collect::<HashSet<_>>().len() != ids_in.len();
+                    // SKU akhir: eksplisit, atau dipertahankan dari varian lama; kembar menolak permintaan.
+                    let mut effective: Vec<String> = list.iter().filter_map(|v| {
+                        match v.sku.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+                            Some(explicit) => Some(explicit.to_uppercase()),
+                            None => v.id.and_then(|id| old.variants.iter().find(|o| o.id == id)).map(|o| o.sku.clone()),
+                        }
+                    }).collect();
+                    let total = effective.len();
+                    effective.sort();
+                    effective.dedup();
+                    let dup_effective = effective.len() != total;
                     let patch = ProductPatch { variants: Some(list.clone()), ..ProductPatch::default() };
                     match plan_update_product(&state, patch, counter(), at(world.clock)) {
                         Ok(plan) => {
-                            prop_assert!(model_is_valid(&list) && !dup_ids);
+                            prop_assert!(model_is_valid(&list) && !dup_ids && !dup_effective);
                             world.apply(Some(t), &plan);
                         }
-                        Err(ProductError::Invalid(_)) => prop_assert!(!model_is_valid(&list) || dup_ids),
+                        Err(ProductError::Invalid(_)) => prop_assert!(!model_is_valid(&list) || dup_ids || dup_effective),
                         Err(ProductError::SkuTaken(_)) => prop_assert!(model_is_valid(&list)),
                         Err(other) => prop_assert!(false, "{other:?}"),
                     }
@@ -1383,4 +1394,104 @@ fn like_pattern_escapes_wildcards() {
         1_797_840_000_000_000
     );
     assert!(from_micros(i64::MAX).is_none());
+}
+
+#[test]
+fn invalid_descriptions_and_names_are_reported_on_create_and_update() {
+    let too_long = "x".repeat(5001);
+    let mut world = World::new();
+    let mut data = new_product("Kaos", vec![input(None, &[], 100)]);
+    data.description = Some(too_long.clone());
+    let ProductError::Invalid(errors) = create(&mut world, data).unwrap_err() else {
+        panic!("harus Invalid");
+    };
+    assert!(errors.iter().any(|e| e.path == "description"), "{errors:?}");
+
+    create(&mut world, new_product("Kaos", vec![input(None, &[], 100)])).unwrap();
+    let state = world.state(Some(0), None, &[]);
+    let patch = ProductPatch {
+        name: Some(String::new()),
+        description: Some(Some(too_long)),
+        ..ProductPatch::default()
+    };
+    let ProductError::Invalid(errors) =
+        plan_update_product(&state, patch, counter(), at(5)).unwrap_err()
+    else {
+        panic!("harus Invalid");
+    };
+    let paths: Vec<&str> = errors.iter().map(|e| e.path.as_str()).collect();
+    assert!(
+        paths.contains(&"name") && paths.contains(&"description"),
+        "{paths:?}"
+    );
+}
+
+#[test]
+fn event_payload_lists_every_changed_product_and_variant_column() {
+    let mut world = World::new();
+    let mut data = new_product("Kaos", vec![input(Some("k-1"), &[], 100)]);
+    data.description = Some("lama".to_owned());
+    create(&mut world, data).unwrap();
+    let other_category = world.categories[1];
+    let created = world.products[0].clone();
+    let state = world.state(Some(0), Some(other_category), &[]);
+    let patch = ProductPatch {
+        slug: Some("kaos-baru".to_owned()),
+        description: Some(Some("baru".to_owned())),
+        category_id: Some(other_category),
+        active: Some(false),
+        variants: Some(vec![VariantInput {
+            id: Some(created.variants[0].id),
+            weight_gram: 999,
+            active: false,
+            ..input(None, &[], 100)
+        }]),
+        ..ProductPatch::default()
+    };
+    let plan = plan_update_product(&state, patch, counter(), at(9)).unwrap();
+    let payload = plan.event.unwrap().payload();
+    assert_eq!(payload["changes"]["slug"], json!(["kaos", "kaos-baru"]));
+    assert_eq!(payload["changes"]["description"], json!(["lama", "baru"]));
+    assert_eq!(
+        payload["changes"]["category_id"],
+        json!([created.category_id.to_string(), other_category.to_string()])
+    );
+    assert_eq!(payload["changes"]["active"], json!([true, false]));
+    let changes = &payload["variants"][0]["changes"];
+    assert_eq!(changes["weight_gram"], json!([200, 999]));
+    assert_eq!(changes["active"], json!([true, false]));
+}
+
+#[test]
+fn delete_reports_images_only_when_there_are_some() {
+    let mut world = World::new();
+    create(
+        &mut world,
+        new_product("Polos", vec![input(None, &[], 100)]),
+    )
+    .unwrap();
+    let plain = plan_delete_product(&world.state(Some(0), None, &[])).unwrap();
+    assert!(plain.event.unwrap().payload().get("images").is_none());
+
+    let mut world = World::new();
+    let image = world.staged_ids()[0];
+    let mut data = new_product("Berfoto", vec![input(None, &[], 100)]);
+    data.images = vec![ImageRef {
+        id: image,
+        alt: None,
+    }];
+    create(&mut world, data).unwrap();
+    let with = plan_delete_product(&world.state(Some(0), None, &[])).unwrap();
+    assert_eq!(
+        with.event.unwrap().payload()["images"],
+        json!([[image.to_string()], []])
+    );
+}
+
+#[test]
+fn sort_keys_parse_their_parameter_values() {
+    assert_eq!(SortKey::parse("newest"), Some(SortKey::Newest));
+    assert_eq!(SortKey::parse("price_asc"), Some(SortKey::PriceAsc));
+    assert_eq!(SortKey::parse("price_desc"), Some(SortKey::PriceDesc));
+    assert_eq!(SortKey::parse("acak"), None);
 }

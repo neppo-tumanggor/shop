@@ -94,6 +94,16 @@ mod tests {
                 422,
                 "IMAGE_INVALID",
             ),
+            (
+                CatalogError::ImageInvalid(domain_catalog::ImageError::TooLarge),
+                422,
+                "IMAGE_INVALID",
+            ),
+            (
+                CatalogError::ImageInvalid(domain_catalog::ImageError::Unsupported),
+                422,
+                "IMAGE_INVALID",
+            ),
             (CatalogError::ImageTooLarge, 413, "PAYLOAD_TOO_LARGE"),
             (CatalogError::ImageBusy, 503, "SERVICE_OVERLOADED"),
             (

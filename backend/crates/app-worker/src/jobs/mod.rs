@@ -51,9 +51,14 @@ mod tests {
     // TC-066: dengan database, kedua job berstatus Running; mendaftar dua kali ditolak.
     #[sqlx::test(migrations = "../../migrations")]
     async fn registers_dispatch_and_cleanup_as_running_jobs(pool: PgPool) {
+        // Dengan pelanggan log aktif, isi job (termasuk baris log) benar-benar dijalankan.
+        let _ = tracing_subscriber::fmt()
+            .with_max_level(tracing::Level::INFO)
+            .with_test_writer()
+            .try_init();
         let sup = Supervisor::new(Arc::new(SystemClock));
         register_all(&sup.handle(), &pool, memory_files()).unwrap();
-        tokio::time::sleep(Duration::from_millis(500)).await;
+        tokio::time::sleep(Duration::from_millis(1500)).await;
         let health = sup.health().snapshot();
         let seen: Vec<_> = health.iter().map(|job| (job.name, job.status)).collect();
         assert_eq!(

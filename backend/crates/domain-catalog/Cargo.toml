@@ -22,6 +22,7 @@ tokio = { workspace = true, features = ["rt", "sync", "time"] }
 unicode-normalization = { workspace = true }
 
 [dev-dependencies]
+async-trait = { workspace = true }
 proptest = { workspace = true }
 tokio = { workspace = true, features = ["rt", "rt-multi-thread", "sync", "macros", "time", "test-util"] }
 uuid = { workspace = true }
