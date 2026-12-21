@@ -5,6 +5,7 @@
 
 mod access;
 pub mod catalog;
+mod category;
 pub mod normalize;
 
 use axum::Json;

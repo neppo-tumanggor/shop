@@ -341,8 +341,13 @@ fn extract_tables(sql: &str) -> Vec<(String, TableUse)> {
             "from" if previous != Some("distinct") => (TableUse::Read, index + 1),
             "join" => (TableUse::Read, index + 1),
             "into" => (TableUse::Write, index + 1),
-            // `ON UPDATE CASCADE` dan `FOR UPDATE` bukan penyebutan tabel.
-            "update" if !matches!(previous, Some("on" | "for")) => (TableUse::Write, index + 1),
+            // `ON UPDATE CASCADE`, `FOR UPDATE`, dan `UPDATE OF kolom` (pemicu) bukan penyebutan tabel.
+            "update"
+                if !matches!(previous, Some("on" | "for"))
+                    && tokens.get(index + 1).map(String::as_str) != Some("of") =>
+            {
+                (TableUse::Write, index + 1)
+            }
             "table" if matches!(previous, Some("create" | "alter")) => (TableUse::Write, index + 1),
             _ => continue,
         };
@@ -679,8 +684,8 @@ fn check_admin_routes(files: &[(String, String)]) -> Vec<Violation> {
     violations
 }
 
-/// SPEC-006: lapisan `domain/` murni, tanpa `sqlx`, `axum`, `tokio`, atau `tower`.
-fn check_pure_domain(files: &[(String, String)]) -> Vec<Violation> {
+/// SPEC-006 dan SPEC-010: lapisan `domain/` murni, tanpa `sqlx`, `axum`, `tokio`, atau `tower`.
+fn check_pure_domain(krate: &str, files: &[(String, String)]) -> Vec<Violation> {
     let mut violations = Vec::new();
     for (path, source) in files {
         if !path.starts_with("domain/") {
@@ -696,7 +701,7 @@ fn check_pure_domain(files: &[(String, String)]) -> Vec<Violation> {
                     && trimmed.contains(banned)
                 {
                     violations.push(Violation(format!(
-                        "domain-admin-access/src/{path}:{}: lapisan domain memakai {banned}",
+                        "{krate}/src/{path}:{}: lapisan domain memakai {banned}",
                         index + 1
                     )));
                 }
@@ -831,17 +836,31 @@ fn admin_route_lint_flags_unguarded_and_misplaced_routes() {
 
 #[test]
 fn real_admin_domain_layer_is_pure() {
-    assert_no_violations(&check_pure_domain(&crate_sources("domain-admin-access")));
+    assert_no_violations(&check_pure_domain(
+        "domain-admin-access",
+        &crate_sources("domain-admin-access"),
+    ));
+}
+
+/// SPEC-010 Requirement 1.2: aturan hierarki, slug, dan urutan murni.
+#[test]
+fn real_catalog_domain_layer_is_pure() {
+    assert_no_violations(&check_pure_domain(
+        "domain-catalog",
+        &crate_sources("domain-catalog"),
+    ));
 }
 
 #[test]
 fn pure_domain_lint_flags_infrastructure_imports() {
     let dirty = "use sqlx::PgPool;\n";
     assert_eq!(
-        check_pure_domain(&[("domain/x.rs".to_owned(), dirty.to_owned())]).len(),
+        check_pure_domain("x", &[("domain/x.rs".to_owned(), dirty.to_owned())]).len(),
         1
     );
-    assert!(check_pure_domain(&[("application/x.rs".to_owned(), dirty.to_owned())]).is_empty());
+    assert!(
+        check_pure_domain("x", &[("application/x.rs".to_owned(), dirty.to_owned())]).is_empty()
+    );
 }
 
 fn fixture(name: &str) -> String {
@@ -975,7 +994,9 @@ fn sql_edge_cases_are_not_flagged_as_tables() {
     let sql = "WITH recent AS (SELECT id FROM sales_orders) SELECT * FROM recent \
                WHERE a IS DISTINCT FROM b FOR UPDATE; \
                INSERT INTO sales_orders (id) VALUES (1) ON CONFLICT (id) DO UPDATE SET id = 2; \
-               CREATE TABLE sales_items (o uuid REFERENCES sales_orders ON UPDATE CASCADE);";
+               CREATE TABLE sales_items (o uuid REFERENCES sales_orders ON UPDATE CASCADE); \
+               CREATE TRIGGER t BEFORE INSERT OR UPDATE OF parent_id ON sales_items \
+               FOR EACH ROW EXECUTE FUNCTION f();";
     let tables: Vec<String> = extract_tables(sql)
         .into_iter()
         .map(|(table, _)| table)

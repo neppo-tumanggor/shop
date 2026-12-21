@@ -27,8 +27,10 @@
 //! `Doc_Lint` menggagalkan CI bila kurang.
 
 pub mod admin_auth;
+pub mod admin_categories;
 pub mod admin_route;
 pub mod admin_users;
+pub mod catalog_public;
 pub mod health;
 pub mod internal;
 
@@ -43,7 +45,8 @@ use utoipa::OpenApi;
 #[must_use]
 pub fn api_router() -> OpenApiRouter<AppState> {
     let router = OpenApiRouter::with_openapi(ApiDoc::openapi()).routes(routes!(health::get_health));
-    admin_users::router(admin_auth::router(router))
+    let router = admin_users::router(admin_auth::router(router));
+    catalog_public::router(admin_categories::router(router))
 }
 
 /// Semua rute proses: rute terdokumentasi di bawah `/api/v1` ditambah rute internal.

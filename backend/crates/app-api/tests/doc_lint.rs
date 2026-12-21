@@ -141,7 +141,7 @@ fn doc_lint_p8_the_document_has_health_and_admin_and_internal_routes_are_absent(
     assert!(
         paths
             .iter()
-            .all(|p| p == "/health" || p.starts_with("/admin/"))
+            .all(|p| p == "/health" || p.starts_with("/admin/") || p.starts_with("/categories"))
     );
     for required in [
         "/admin/auth/login",
@@ -154,6 +154,11 @@ fn doc_lint_p8_the_document_has_health_and_admin_and_internal_routes_are_absent(
         "/admin/users/{id}",
         "/admin/users/{id}/totp/reset",
         "/admin/roles",
+        "/admin/categories",
+        "/admin/categories/{id}",
+        "/admin/categories/order",
+        "/categories",
+        "/categories/{slug}",
     ] {
         assert!(
             paths.contains(&required.to_owned()),
