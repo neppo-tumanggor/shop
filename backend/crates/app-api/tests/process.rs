@@ -19,7 +19,12 @@ fn api() -> Command {
         .env_remove("DATABASE_URL")
         .env_remove("API_BIND")
         .env_remove("API_ALLOW_PUBLIC_BIND")
-        .env_remove("RUST_LOG");
+        .env_remove("RUST_LOG")
+        .env(
+            "APP_SECRET_KEY",
+            "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+        )
+        .env("PUBLIC_ORIGIN", "https://toko.test");
     command
 }
 
@@ -52,6 +57,34 @@ fn startup_refuses_public_bind_and_mentions_adr_012() {
         text.contains("ADR-012") && !text.contains("RAHASIA"),
         "{text}"
     );
+}
+
+#[test]
+fn startup_fails_without_or_with_a_bad_secret_key_and_never_echoes_it() {
+    let db = "postgres://u:p@127.0.0.1:1/db";
+    let (code, text) = run_failing(api().env_remove("APP_SECRET_KEY").env("DATABASE_URL", db));
+    assert_eq!(code, Some(1));
+    assert!(text.contains("APP_SECRET_KEY"), "{text}");
+    let (code, text) = run_failing(
+        api()
+            .env("APP_SECRET_KEY", "pendek-RAHASIAKU")
+            .env("DATABASE_URL", db),
+    );
+    assert_eq!(code, Some(1));
+    assert!(!text.contains("RAHASIAKU"), "{text}");
+}
+
+#[test]
+fn startup_fails_with_a_missing_or_bad_public_origin() {
+    let db = "postgres://u:p@127.0.0.1:1/db";
+    let (code, text) = run_failing(api().env_remove("PUBLIC_ORIGIN").env("DATABASE_URL", db));
+    assert_eq!(code, Some(1));
+    assert!(text.contains("PUBLIC_ORIGIN"), "{text}");
+    for bad in ["https://toko.test/path", "toko.test", "ftp://toko.test"] {
+        let (code, text) = run_failing(api().env("PUBLIC_ORIGIN", bad).env("DATABASE_URL", db));
+        assert_eq!(code, Some(1), "{bad}");
+        assert!(text.contains("PUBLIC_ORIGIN"), "{bad}: {text}");
+    }
 }
 
 #[test]

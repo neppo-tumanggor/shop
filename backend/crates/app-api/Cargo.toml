@@ -8,16 +8,18 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
-axum = { workspace = true, features = ["json", "query", "tokio", "http1", "matched-path"] }
+axum = { workspace = true, features = ["json", "query", "tokio", "http1", "matched-path", "original-uri"] }
+domain-admin-access = { workspace = true }
 http-body-util = { workspace = true }
 outbox = { workspace = true }
+secret-box = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 serde_path_to_error = { workspace = true }
 shared-kernel = { workspace = true }
 sqlx = { workspace = true }
 thiserror = { workspace = true }
-time = { workspace = true }
+time = { workspace = true, features = ["formatting"] }
 tokio = { workspace = true, features = ["rt-multi-thread", "signal", "macros", "time", "sync", "net"] }
 tower = { workspace = true }
 tower-http = { workspace = true, features = ["catch-panic", "set-header", "sensitive-headers"] }
@@ -28,6 +30,9 @@ utoipa-axum = { workspace = true }
 uuid = { workspace = true }
 
 [dev-dependencies]
+data-encoding = { workspace = true }
+hmac = { workspace = true }
+sha1 = { workspace = true }
 proptest = { workspace = true }
 tokio = { workspace = true, features = ["rt-multi-thread", "signal", "macros", "time", "sync", "net", "test-util"] }
 tower = { workspace = true, features = ["util"] }

@@ -3,6 +3,7 @@
 //! Semua respons 4xx/5xx berbentuk `{ "code", "message", "details" }`. Pesan diambil dari
 //! [`catalog`]; detail internal tidak pernah masuk ke badan respons.
 
+mod access;
 pub mod catalog;
 pub mod normalize;
 

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE admin_login_throttle\n            SET failures = $2, window_start = $3, locked_until = $4, updated_at = $5\n          WHERE key_hash = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Int4",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f97ebd21e8d1cf51d11e2fe1406d973586a0fe3aef3a001805ab4266ed904098"
+}

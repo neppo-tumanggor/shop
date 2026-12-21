@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT event_type, actor_kind, event_version FROM outbox_events ORDER BY id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "event_type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "event_type"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "actor_kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "actor_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "event_version",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "outbox_events",
+            "name": "event_version"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "410087af39b313f8cf795039e56dcc43fe0d397cd68d698dbadcf67d61e10973"
+}

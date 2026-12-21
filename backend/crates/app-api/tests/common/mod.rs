@@ -5,6 +5,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use app_api::auth::AdminRuntime;
 use app_api::errors::ApiError;
 use app_api::extract::{ApiJson, ApiPath, ApiQuery, Validate};
 use app_api::routes::app_routes;
@@ -14,6 +15,7 @@ use axum::extract::State;
 use axum::http::{HeaderMap, Request, StatusCode};
 use axum::routing::{get, post};
 use axum::{Json, Router};
+use domain_admin_access::{AccessSettings, AdminAccess, Argon2Hasher, SecretBox};
 use serde::Deserialize;
 use shared_kernel::{DomainError, ErrorKind, SystemClock};
 use sqlx::PgPool;
@@ -68,8 +70,23 @@ pub fn lazy_pool() -> PgPool {
         .unwrap()
 }
 
+pub fn admin_runtime(pool: &PgPool, clock: Arc<SystemClock>) -> AdminRuntime {
+    let hasher = Argon2Hasher::with_params(8, 1, 1).unwrap();
+    let secrets = SecretBox::from_key(&[7u8; 32]);
+    let access = AdminAccess::new(
+        pool.clone(),
+        clock,
+        hasher,
+        secrets,
+        AccessSettings::default(),
+    );
+    AdminRuntime::new(access, "https://toko.test")
+}
+
 pub fn state_with(pool: PgPool) -> AppState {
-    AppState::new(pool, Arc::new(SystemClock))
+    let clock = Arc::new(SystemClock);
+    let admin = admin_runtime(&pool, Arc::clone(&clock));
+    AppState::new(pool, clock, admin)
 }
 
 pub fn lazy_state() -> AppState {

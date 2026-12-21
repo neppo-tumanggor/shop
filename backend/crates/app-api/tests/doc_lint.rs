@@ -87,7 +87,25 @@ fn lint(document: &Value) -> Vec<String> {
                         problems.push(format!("{at}: order-token tanpa respons 404"));
                     }
                 }
-                Some(_) => {
+                Some(name) => {
+                    let known = name == "authenticated"
+                        || domain_admin_access::Permission::ALL
+                            .iter()
+                            .any(|permission| permission.name() == name);
+                    if !known {
+                        problems.push(format!("{at}: x-permission tidak dikenal {name}"));
+                    }
+                    if path.starts_with("/admin/") {
+                        let forbidden = responses
+                            .get("403")
+                            .and_then(|r| r["description"].as_str())
+                            .unwrap_or_default();
+                        for code in ["FORBIDDEN", "CSRF_INVALID"] {
+                            if !forbidden.contains(code) {
+                                problems.push(format!("{at}: 403 tidak menyebut {code}"));
+                            }
+                        }
+                    }
                     for status in ["401", "403"] {
                         if !responses.contains_key(status) {
                             problems.push(format!("{at}: tanpa respons {status}"));
@@ -111,7 +129,7 @@ fn doc_lint_passes_for_the_real_document() {
 }
 
 #[test]
-fn doc_lint_p8_the_document_has_exactly_get_health_and_internal_routes_are_absent() {
+fn doc_lint_p8_the_document_has_health_and_admin_and_internal_routes_are_absent() {
     let document = current_document();
     let paths: Vec<_> = document["paths"]
         .as_object()
@@ -119,7 +137,29 @@ fn doc_lint_p8_the_document_has_exactly_get_health_and_internal_routes_are_absen
         .keys()
         .cloned()
         .collect();
-    assert_eq!(paths, ["/health"]);
+    assert!(paths.contains(&"/health".to_owned()));
+    assert!(
+        paths
+            .iter()
+            .all(|p| p == "/health" || p.starts_with("/admin/"))
+    );
+    for required in [
+        "/admin/auth/login",
+        "/admin/auth/totp",
+        "/admin/auth/totp/enroll",
+        "/admin/auth/logout",
+        "/admin/me",
+        "/admin/me/password",
+        "/admin/users",
+        "/admin/users/{id}",
+        "/admin/users/{id}/totp/reset",
+        "/admin/roles",
+    ] {
+        assert!(
+            paths.contains(&required.to_owned()),
+            "{required}: {paths:?}"
+        );
+    }
     assert_eq!(document["openapi"], "3.1.0");
     assert_eq!(document["servers"][0]["url"], "/api/v1");
     assert_eq!(

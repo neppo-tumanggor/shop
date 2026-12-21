@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO admin_login_throttle (key_hash, failures, window_start, locked_until, updated_at) VALUES\n            (sha256('basi'::bytea) || '\\x00', 3, $1, NULL, $1),\n            (sha256('baru'::bytea) || '\\x00', 3, $2, NULL, $2),\n            (sha256('kunci'::bytea) || '\\x00', 10, $1, $3, $1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e76da2cac474db22a6edd9d0b08a64a1d294f11d9f589df2ebf0c1b58ffbada3"
+}

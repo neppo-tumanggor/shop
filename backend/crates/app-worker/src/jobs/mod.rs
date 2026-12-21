@@ -10,9 +10,11 @@ use supervisor::SupervisorHandle;
 
 use crate::WorkerError;
 
+pub mod admin_cleanup;
 pub mod outbox;
 
-/// Mendaftarkan semua job ke Supervisor: `outbox_dispatch` dan `outbox_cleanup` (SPEC-004).
+/// Mendaftarkan semua job ke Supervisor: `outbox_dispatch`, `outbox_cleanup` (SPEC-004), dan
+/// `cleanup_admin_sessions` (SPEC-006).
 ///
 /// # Errors
 ///
@@ -24,7 +26,8 @@ pub fn register_all(sup: &SupervisorHandle, pool: &PgPool) -> Result<(), WorkerE
         pool.clone(),
         Arc::new(SystemClock),
         outbox::consumers(),
-    )
+    )?;
+    admin_cleanup::register(sup, pool.clone(), Arc::new(SystemClock))
 }
 
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // Kode uji (standards 2.1).
@@ -46,7 +49,8 @@ mod tests {
             seen,
             [
                 ("outbox_dispatch", JobStatus::Running),
-                ("outbox_cleanup", JobStatus::Running)
+                ("outbox_cleanup", JobStatus::Running),
+                ("cleanup_admin_sessions", JobStatus::Running)
             ]
         );
         let again = register_all(&sup.handle(), &pool).unwrap_err();
@@ -68,7 +72,12 @@ mod tests {
         let sup = Supervisor::new(Arc::new(SystemClock));
         register_all(&sup.handle(), &pool).unwrap();
         tokio::time::sleep(Duration::from_millis(500)).await;
-        for job in sup.health().snapshot() {
+        let outbox_jobs = sup
+            .health()
+            .snapshot()
+            .into_iter()
+            .filter(|job| job.name.starts_with("outbox_"));
+        for job in outbox_jobs {
             assert!(job.errors >= 1, "{job:?}");
             assert_eq!(job.last_failure_code, Some("OUTBOX_DB"), "{job:?}");
             assert!(job.attempts < 20, "tidak boleh loop sibuk: {job:?}");

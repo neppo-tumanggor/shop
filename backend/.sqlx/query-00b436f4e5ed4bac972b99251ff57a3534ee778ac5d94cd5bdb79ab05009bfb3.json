@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO admin_login_throttle (key_hash, failures, window_start, locked_until, updated_at)\n         VALUES ($1, 0, $2, NULL, $2)\n         ON CONFLICT (key_hash) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "00b436f4e5ed4bac972b99251ff57a3534ee778ac5d94cd5bdb79ab05009bfb3"
+}

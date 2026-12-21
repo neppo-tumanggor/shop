@@ -19,8 +19,10 @@ use crate::state::AppState;
 /// Memasang semua lapisan di sekeliling `router` (terluar → terdalam): `request_id`, penormal
 /// error, `access_log`, header keamanan, catch panic, shed, timeout, batas badan.
 ///
-/// Middleware `auth`, CSRF, dan rate limit ditambahkan spec berikutnya di antara header dan
-/// catch panic tanpa mengubah urutan ini.
+/// Akses admin (SPEC-006): `AdminRuntime` disisipkan sebagai extension di lapisan terluar; lalu
+/// `Auth_Layer` dan `Require_Permission` dipasang per rute oleh `admin_route`, sehingga berjalan
+/// sesudah semua lapisan di bawah ini dan tepat sebelum handler. Rate limit lain menyusul spec
+/// berikutnya tanpa mengubah urutan ini.
 pub fn with_middleware(router: Router, state: &AppState) -> Router {
     with_middleware_tuned(router, state, limits::MAX_IN_FLIGHT)
 }
@@ -34,6 +36,7 @@ pub fn with_middleware_tuned(router: Router, state: &AppState, max_in_flight: us
     };
     let stack = ServiceBuilder::new()
         .layer(from_fn(request_id::request_id))
+        .layer(axum::Extension(Arc::clone(&state.admin)))
         .layer(from_fn(normalize_errors))
         .layer(from_fn_with_state(
             Arc::clone(&counters),

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE admin_users\n            SET totp_secret_sealed = NULL, totp_state = 'none', totp_last_step = NULL, updated_at = $2\n          WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6d689b7a9d28d41af58694208b2140d5399aa111fd0c7c0f50eb614fcdbd6152"
+}

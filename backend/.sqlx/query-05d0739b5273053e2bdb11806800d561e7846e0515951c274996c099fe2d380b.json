@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT totp_secret_sealed, totp_state FROM admin_users WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "totp_secret_sealed",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "admin_users",
+            "name": "totp_secret_sealed"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "totp_state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "admin_users",
+            "name": "totp_state"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      false
+    ]
+  },
+  "hash": "05d0739b5273053e2bdb11806800d561e7846e0515951c274996c099fe2d380b"
+}

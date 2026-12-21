@@ -15,6 +15,1230 @@
     }
   ],
   "paths": {
+    "/admin/auth/login": {
+      "post": {
+        "tags": [
+          "admin-auth"
+        ],
+        "summary": "Masuk admin, langkah 1: email dan kata sandi",
+        "operationId": "adminLogin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Kata sandi benar; lanjutkan dengan kode TOTP",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                },
+                "example": {
+                  "mfa_token": "k3j...",
+                  "must_change_password": false,
+                  "totp_enrolled": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "public"
+      }
+    },
+    "/admin/auth/logout": {
+      "post": {
+        "tags": [
+          "admin-auth"
+        ],
+        "summary": "Keluar admin",
+        "operationId": "adminLogout",
+        "responses": {
+          "204": {
+            "description": "Session dihapus dan cookie dikedaluwarsakan"
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "authenticated"
+      }
+    },
+    "/admin/auth/totp": {
+      "post": {
+        "tags": [
+          "admin-auth"
+        ],
+        "summary": "Masuk admin, langkah 2: kode TOTP",
+        "operationId": "adminTotpVerify",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TotpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Masuk; cookie sesi dikirim lewat Set-Cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedInResponse"
+                },
+                "example": {
+                  "csrf_token": "x1y...",
+                  "principal": {
+                    "email": "pemilik@toko.example",
+                    "id": "0193...",
+                    "must_change_password": false,
+                    "name": "Pemilik",
+                    "role": "owner"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "public"
+      }
+    },
+    "/admin/auth/totp/enroll": {
+      "post": {
+        "tags": [
+          "admin-auth"
+        ],
+        "summary": "Mendaftarkan 2FA: membuat rahasia TOTP",
+        "operationId": "adminTotpEnroll",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Rahasia ditampilkan sekali",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollResponse"
+                },
+                "example": {
+                  "otpauth_uri": "otpauth://totp/Toko:pemilik%40toko.example?secret=JBSWY3DPEHPK3PXP",
+                  "secret": "JBSWY3DPEHPK3PXP"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "public"
+      }
+    },
+    "/admin/me": {
+      "get": {
+        "tags": [
+          "admin-users"
+        ],
+        "summary": "Profil sendiri, izin, dan CSRF_Token baru",
+        "operationId": "adminMe",
+        "responses": {
+          "200": {
+            "description": "Profil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                },
+                "example": {
+                  "csrf_token": "x1y...",
+                  "email": "pemilik@toko.example",
+                  "id": "0193a1b2-0000-7000-8000-000000000001",
+                  "must_change_password": false,
+                  "name": "Pemilik",
+                  "permissions": [
+                    "orders.read"
+                  ],
+                  "role": "owner"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "authenticated"
+      }
+    },
+    "/admin/me/password": {
+      "post": {
+        "tags": [
+          "admin-users"
+        ],
+        "summary": "Mengganti kata sandi sendiri",
+        "operationId": "adminChangePassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Kata sandi diganti; Session lain dicabut"
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "authenticated"
+      }
+    },
+    "/admin/roles": {
+      "get": {
+        "tags": [
+          "admin-users"
+        ],
+        "summary": "Peran dan izinnya",
+        "operationId": "adminListRoles",
+        "responses": {
+          "200": {
+            "description": "Semua peran",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RoleView"
+                  }
+                },
+                "example": [
+                  {
+                    "permissions": [
+                      "orders.read"
+                    ],
+                    "role": "owner"
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "users.manage"
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "tags": [
+          "admin-users"
+        ],
+        "summary": "Daftar pengguna admin",
+        "operationId": "adminListUsers",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "path",
+            "description": "Jumlah item, 1–100 (bawaan 20).",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "after",
+            "in": "path",
+            "description": "Kursor dari `next_cursor`.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Satu halaman akun",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "active": true,
+                      "created_at": "2026-12-21T03:00:00Z",
+                      "email": "staf@toko.example",
+                      "id": "0193a1b2-0000-7000-8000-000000000001",
+                      "must_change_password": true,
+                      "name": "Staf Gudang",
+                      "role": "staff",
+                      "totp_state": "none"
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "users.manage"
+      },
+      "post": {
+        "tags": [
+          "admin-users"
+        ],
+        "summary": "Membuat pengguna admin",
+        "operationId": "adminCreateUser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Akun dibuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserView"
+                },
+                "example": {
+                  "active": true,
+                  "created_at": "2026-12-21T03:00:00Z",
+                  "email": "staf@toko.example",
+                  "id": "0193a1b2-0000-7000-8000-000000000001",
+                  "must_change_password": true,
+                  "name": "Staf Gudang",
+                  "role": "staff",
+                  "totp_state": "none"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "users.manage"
+      }
+    },
+    "/admin/users/{id}": {
+      "delete": {
+        "tags": [
+          "admin-users"
+        ],
+        "summary": "Menonaktifkan pengguna admin",
+        "operationId": "adminDeactivateUser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id akun",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Akun dinonaktifkan dan semua Session-nya dicabut"
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Akun tidak ditemukan"
+          },
+          "409": {
+            "description": "LAST_OWNER atau SELF_CHANGE_FORBIDDEN"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "users.manage"
+      },
+      "patch": {
+        "tags": [
+          "admin-users"
+        ],
+        "summary": "Mengubah nama, peran, atau status pengguna admin",
+        "operationId": "adminUpdateUser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id akun",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Akun diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserView"
+                },
+                "example": {
+                  "active": true,
+                  "created_at": "2026-12-21T03:00:00Z",
+                  "email": "staf@toko.example",
+                  "id": "0193a1b2-0000-7000-8000-000000000001",
+                  "must_change_password": true,
+                  "name": "Staf Gudang",
+                  "role": "staff",
+                  "totp_state": "none"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Akun tidak ditemukan"
+          },
+          "409": {
+            "description": "LAST_OWNER atau SELF_CHANGE_FORBIDDEN"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "users.manage"
+      }
+    },
+    "/admin/users/{id}/totp/reset": {
+      "post": {
+        "tags": [
+          "admin-users"
+        ],
+        "summary": "Mereset 2FA pengguna admin",
+        "operationId": "adminResetTotp",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id akun",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "2FA direset; semua Session akun itu dicabut"
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Akun tidak ditemukan"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "users.manage"
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -122,6 +1346,86 @@
           }
         }
       },
+      "ChangePasswordRequest": {
+        "type": "object",
+        "description": "Masukan ganti kata sandi sendiri.",
+        "required": [
+          "current_password",
+          "new_password"
+        ],
+        "properties": {
+          "current_password": {
+            "type": "string",
+            "description": "Kata sandi saat ini."
+          },
+          "new_password": {
+            "type": "string",
+            "description": "Kata sandi baru."
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateUserRequest": {
+        "type": "object",
+        "description": "Masukan akun baru.",
+        "required": [
+          "email",
+          "name",
+          "role",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email."
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama."
+          },
+          "password": {
+            "type": "string",
+            "description": "Kata sandi awal; akun wajib menggantinya saat masuk pertama."
+          },
+          "role": {
+            "type": "string",
+            "description": "Peran: `owner`, `admin`, atau `staff`."
+          }
+        },
+        "additionalProperties": false
+      },
+      "EnrollRequest": {
+        "type": "object",
+        "description": "Masukan pendaftaran 2FA.",
+        "required": [
+          "mfa_token"
+        ],
+        "properties": {
+          "mfa_token": {
+            "type": "string",
+            "description": "Token Challenge dari login."
+          }
+        },
+        "additionalProperties": false
+      },
+      "EnrollResponse": {
+        "type": "object",
+        "description": "Rahasia TOTP yang baru dibuat; ditampilkan sekali.",
+        "required": [
+          "secret",
+          "otpauth_uri"
+        ],
+        "properties": {
+          "otpauth_uri": {
+            "type": "string",
+            "description": "URI `otpauth://` untuk dipindai aplikasi autentikator."
+          },
+          "secret": {
+            "type": "string",
+            "description": "Rahasia dalam base32."
+          }
+        }
+      },
       "ErrorDetails": {
         "type": "object",
         "description": "Rincian error validasi.",
@@ -169,6 +1473,96 @@
           }
         }
       },
+      "LoginRequest": {
+        "type": "object",
+        "description": "Masukan langkah pertama login.",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email akun.",
+            "example": "pemilik@toko.example"
+          },
+          "password": {
+            "type": "string",
+            "description": "Kata sandi.",
+            "example": "kata sandi yang panjang"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LoginResponse": {
+        "type": "object",
+        "description": "Hasil langkah pertama login.",
+        "required": [
+          "mfa_token",
+          "totp_enrolled",
+          "must_change_password"
+        ],
+        "properties": {
+          "mfa_token": {
+            "type": "string",
+            "description": "Token Challenge untuk langkah kode TOTP (berlaku 5 menit)."
+          },
+          "must_change_password": {
+            "type": "boolean",
+            "description": "Wajib mengganti kata sandi setelah masuk."
+          },
+          "totp_enrolled": {
+            "type": "boolean",
+            "description": "Apakah 2FA sudah terdaftar."
+          }
+        }
+      },
+      "MeResponse": {
+        "type": "object",
+        "description": "Profil sendiri.",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "role",
+          "permissions",
+          "must_change_password",
+          "csrf_token"
+        ],
+        "properties": {
+          "csrf_token": {
+            "type": "string",
+            "description": "`CSRF_Token` baru; token sebelumnya tidak berlaku lagi."
+          },
+          "email": {
+            "type": "string",
+            "description": "Email."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id akun."
+          },
+          "must_change_password": {
+            "type": "boolean",
+            "description": "Wajib mengganti kata sandi."
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama."
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Nama izin yang dimiliki perannya."
+          },
+          "role": {
+            "type": "string",
+            "description": "Peran."
+          }
+        }
+      },
       "Page": {
         "type": "object",
         "description": "Bentuk satu halaman hasil (cermin `shared_kernel::Page`); `items` diganti tipe item tiap endpoint.",
@@ -213,6 +1607,197 @@
             "minimum": 1
           }
         }
+      },
+      "PrincipalView": {
+        "type": "object",
+        "description": "Admin yang masuk.",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "role",
+          "must_change_password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id akun."
+          },
+          "must_change_password": {
+            "type": "boolean",
+            "description": "Wajib mengganti kata sandi."
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama."
+          },
+          "role": {
+            "type": "string",
+            "description": "Peran: `owner`, `admin`, atau `staff`."
+          }
+        }
+      },
+      "RoleView": {
+        "type": "object",
+        "description": "Satu peran dan izinnya.",
+        "required": [
+          "role",
+          "permissions"
+        ],
+        "properties": {
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Nama izin."
+          },
+          "role": {
+            "type": "string",
+            "description": "Nama peran."
+          }
+        }
+      },
+      "SignedInResponse": {
+        "type": "object",
+        "description": "Login penuh berhasil.",
+        "required": [
+          "principal",
+          "csrf_token"
+        ],
+        "properties": {
+          "csrf_token": {
+            "type": "string",
+            "description": "`CSRF_Token` untuk header `X-CSRF-Token` pada permintaan yang mengubah data."
+          },
+          "principal": {
+            "$ref": "#/components/schemas/PrincipalView",
+            "description": "Admin yang masuk."
+          }
+        }
+      },
+      "TotpRequest": {
+        "type": "object",
+        "description": "Masukan langkah kedua login.",
+        "required": [
+          "mfa_token",
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Kode 6 digit dari aplikasi autentikator.",
+            "example": "123456"
+          },
+          "mfa_token": {
+            "type": "string",
+            "description": "Token Challenge dari login."
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateUserRequest": {
+        "type": "object",
+        "description": "Masukan perubahan akun; kolom yang tidak dikirim tidak diubah.",
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Status aktif baru."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Nama baru."
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Peran baru."
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserListResponse": {
+        "type": "object",
+        "description": "Satu halaman akun.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserView"
+            },
+            "description": "Akun pada halaman ini."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kursor halaman berikutnya; `null` bila habis."
+          }
+        }
+      },
+      "UserView": {
+        "type": "object",
+        "description": "Satu akun admin; tanpa hash kata sandi atau rahasia TOTP.",
+        "required": [
+          "id",
+          "email",
+          "name",
+          "role",
+          "active",
+          "must_change_password",
+          "totp_state",
+          "created_at"
+        ],
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "description": "Akun aktif."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Waktu dibuat (RFC 3339, UTC)."
+          },
+          "email": {
+            "type": "string",
+            "description": "Email."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id akun."
+          },
+          "must_change_password": {
+            "type": "boolean",
+            "description": "Wajib mengganti kata sandi."
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama."
+          },
+          "role": {
+            "type": "string",
+            "description": "Peran."
+          },
+          "totp_state": {
+            "type": "string",
+            "description": "Status 2FA: `none`, `pending`, atau `active`."
+          }
+        }
       }
     }
   },
@@ -220,6 +1805,14 @@
     {
       "name": "system",
       "description": "Pemeriksaan proses"
+    },
+    {
+      "name": "admin-auth",
+      "description": "Masuk dan keluar admin (dua langkah, TOTP wajib)"
+    },
+    {
+      "name": "admin-users",
+      "description": "Profil sendiri dan manajemen pengguna admin"
     }
   ]
 }

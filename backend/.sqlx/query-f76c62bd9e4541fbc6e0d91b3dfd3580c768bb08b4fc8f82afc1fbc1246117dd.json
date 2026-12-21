@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO admin_challenges\n            (id, admin_user_id, token_hash, attempts, expires_at, created_at, updated_at)\n         VALUES ($1, $2, $3, 0, $4, $5, $5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bytea",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f76c62bd9e4541fbc6e0d91b3dfd3580c768bb08b4fc8f82afc1fbc1246117dd"
+}
