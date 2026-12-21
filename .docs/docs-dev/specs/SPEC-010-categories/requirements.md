@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-21 | Neppo | Ditinjau |
+| 0.2 | 2026-12-21 | Neppo | Disetujui |
 
 ## Introduction
 
@@ -175,3 +175,4 @@ Rujukan: FR-001, FR-030 · US-01, US-20 · `../../domain-map.md` 4 (agregat `Kat
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-21 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-21 | Disetujui Neppo | Neppo |

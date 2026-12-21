@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-21 | Neppo | Ditinjau |
+| 0.2 | 2026-12-21 | Neppo | Disetujui |
 
 ## Overview
 
@@ -271,17 +271,18 @@ Prinsip: gagal tertutup dan atomik. Perubahan dan event satu transaksi; kegagala
 
 ## Keputusan terbuka
 
-Harus dijawab sebelum status **Disetujui**:
+Tidak ada. Keenam keputusan disetujui Neppo sesuai usulan pada 2026-12-21:
 
-1. **Kedalaman hierarki.** Usulan: **dua tingkat** (kategori dan subkategori). Cukup untuk toko UMKM, menjaga menu toko dan layar admin sederhana (fastpath), dan membuat aturan siklus/kedalaman murah. Alternatif: tiga tingkat atau tak terbatas (butuh kueri rekursif, jejak navigasi lebih panjang, UI admin lebih rumit); bila kelak perlu, batas bisa dinaikkan lewat spec baru karena data tersimpan datar.
-2. **Perilaku hapus.** Usulan: **hapus permanen hanya bila kosong** (tanpa anak dan tanpa produk), selain itu ditolak 409 dengan saran menonaktifkan; tidak ada hapus lunak. Alternatif: hapus lunak (`deleted_at`) atau memindahkan produk otomatis ke "Tanpa kategori" (menambah status dan jalur data yang harus dijaga semua kueri).
-3. **Slug.** Usulan: **dibuat otomatis dari nama, unik global, boleh disunting, tidak ikut berubah saat nama diubah, tanpa riwayat slug dan tanpa pengalihan 301 di v1.0** (tautan lama ke kategori yang slug-nya diganti menjadi 404; peringatan ditampilkan di layar admin, SPEC-014). Alternatif: simpan riwayat slug dan alihkan permanen (lebih baik untuk SEO, tetapi menambah tabel dan aturan; ditunda ke 1.x).
-4. **Bentuk API publik.** Usulan: **satu endpoint pohon lengkap** (`GET /categories`, ≤ 500 baris, tanpa paginasi) ditambah `GET /categories/{slug}` untuk halaman kategori dengan jejak dan anak; caching oleh Next.js lewat `revalidate` pendek (60 detik) di SPEC-013, header API tetap `no-store`. Alternatif: daftar datar berhalaman (lebih banyak panggilan, tanpa manfaat pada skala ini) atau cache HTTP di API dengan ETag (menambah logika dan membingungkan aturan `no-store` global).
-5. **Event audit.** Usulan: **event baru `KategoriDiubah`** (bukan menggabungkannya ke `ProdukDiubah`), satu event per operasi dan satu untuk pengaturan ulang urutan, dengan pasangan sebelum/sesudah untuk kolom yang berubah. Alternatif: tidak ada event untuk kategori (log audit tidak lengkap, bertentangan dengan FR-039 dan RISK-016).
-6. **Penegakan "hapus karena ada produk".** Usulan: **kunci asing `ON DELETE RESTRICT` yang ditambahkan SPEC-011** dan repositori memetakan pelanggarannya ke `CATEGORY_NOT_EMPTY`; uji penghapusan dengan produk (TC-118) dilengkapi SPEC-011. Alternatif: antarmuka pemeriksa lintas-modul sekarang (menambah port yang akan dihapus lagi saat produk ada di crate yang sama).
+1. **Kedalaman hierarki:** dua tingkat (kategori dan subkategori).
+2. **Perilaku hapus:** hapus permanen hanya bila kosong; selain itu 409 dengan saran menonaktifkan.
+3. **Slug:** otomatis dari nama, unik global, boleh disunting, tanpa riwayat slug dan pengalihan 301 di v1.0.
+4. **API publik:** satu endpoint pohon lengkap ditambah detail per slug; caching oleh Next.js (SPEC-013), header API tetap `no-store`.
+5. **Event audit:** event baru `KategoriDiubah`.
+6. **Hapus karena ada produk:** kunci asing `ON DELETE RESTRICT` yang ditambahkan SPEC-011.
 
 ## Riwayat perubahan
 
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-21 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-21 | Disetujui Neppo | Neppo |
