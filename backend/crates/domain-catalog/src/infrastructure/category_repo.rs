@@ -12,6 +12,8 @@ use crate::error::CatalogError;
 const UNIQUE_VIOLATION: &str = "23505";
 /// SQLSTATE pelanggaran kunci asing.
 const FOREIGN_KEY_VIOLATION: &str = "23503";
+/// SQLSTATE `ON DELETE RESTRICT` (PostgreSQL 18 melaporkan ini, bukan 23503).
+const RESTRICT_VIOLATION: &str = "23001";
 /// SQLSTATE yang dipakai pemicu kedalaman.
 const RAISE_EXCEPTION: &str = "P0001";
 /// Pesan tetap pemicu kedalaman.
@@ -29,7 +31,9 @@ fn map_db(error: sqlx::Error, deleting: bool) -> CatalogError {
             (UNIQUE_VIOLATION, Some("catalog_categories_sibling_name_uidx")) => {
                 Some(CatalogError::NameTaken)
             }
-            (FOREIGN_KEY_VIOLATION, _) if deleting => Some(CatalogError::NotEmpty),
+            (FOREIGN_KEY_VIOLATION | RESTRICT_VIOLATION, _) if deleting => {
+                Some(CatalogError::NotEmpty)
+            }
             (FOREIGN_KEY_VIOLATION, _) => Some(CatalogError::ParentInvalid),
             (RAISE_EXCEPTION, _) if db.message() == DEPTH_MESSAGE => {
                 Some(CatalogError::ParentInvalid)
