@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.17 | 2026-12-20 | Neppo | Draf |
+| 0.18 | 2026-12-20 | Neppo | Draf |
 
 > Daftar induk semua spesifikasi (spec) untuk pengembangan **spec-driven**. Setiap fitur atau modul dikerjakan hanya setelah spec-nya berstatus **Disetujui**. Spec menurunkan kebutuhan dari dokumen di atasnya (`../../02-srs.md`, `../prd.md`) menjadi rancangan yang cukup rinci untuk langsung diimplementasikan dan diuji oleh AI agent.
 
@@ -112,7 +112,7 @@ Kata kunci EARS dalam bahasa Inggris, isi dalam bahasa Indonesia. Setiap kriteri
 | [SPEC-003](SPEC-003-supervisor/) | Supervisor dan isolasi kegagalan | `supervisor`, `app-worker` | ADR-014, QS-8, TC-030, TC-045–TC-054 | SPEC-001, SPEC-002 | **Selesai** (menunggu merge) |
 | [SPEC-004](SPEC-004-outbox/) | Transactional outbox dan amplop event | `outbox`, `app-worker` | ADR-009, `context-map` 4, QS-3, TC-030, TC-055–TC-067 | SPEC-002, SPEC-003 | **Selesai** (menunggu merge) |
 | [SPEC-005](SPEC-005-api-foundation/) | Fondasi API: middleware, format error, OpenAPI, health | `app-api` | ADR-012, ADR-013, `sad` 8.3, 8.10, Q-11, TC-029, TC-068–TC-077 | SPEC-002, SPEC-003, SPEC-004 | **Selesai** (menunggu merge) |
-| [SPEC-006](SPEC-006-admin-access/) | Akses admin: login, 2FA, peran, izin | `domain-admin-access`, `app-api`, `app-cli` | FR-035, FR-038, US-26, RISK-001, RISK-004, RISK-005, TC-013, TC-014, TC-016, TC-078–TC-093 | SPEC-002, SPEC-004, SPEC-005 | **Ditinjau** |
+| [SPEC-006](SPEC-006-admin-access/) | Akses admin: login, 2FA, peran, izin | `domain-admin-access`, `app-api`, `app-cli` | FR-035, FR-038, US-26, RISK-001, RISK-004, RISK-005, TC-013, TC-014, TC-016, TC-078–TC-093, ADR-015 | SPEC-002, SPEC-004, SPEC-005 | **Disetujui** |
 | SPEC-007 | Fondasi frontend: Next.js, token desain, komponen dasar, klien API, `proxy.ts` | `frontend` | `ui-ux-design` 2–3, 6, ADR-012, ADR-013 | SPEC-005 | Belum ditulis |
 
 ### M2 — Katalog
@@ -219,3 +219,4 @@ SPEC-001 → 002 → 003 → 005 → 004 → 006 → 007 (M1 selesai), lalu ikut
 | 0.15 | 2026-12-20 | SPEC-005 Disetujui; ADR-012 dan ADR-013 diterima | Neppo |
 | 0.16 | 2026-12-20 | SPEC-005 diimplementasikan, status Selesai (menunggu merge) | Claude |
 | 0.17 | 2026-12-20 | SPEC-006 ditulis, status Ditinjau | Neppo, Claude |
+| 0.18 | 2026-12-20 | SPEC-006 Disetujui; ADR-015 (`secret-box`) diterima | Neppo |
