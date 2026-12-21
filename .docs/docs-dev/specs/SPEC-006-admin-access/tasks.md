@@ -105,9 +105,9 @@
 - [x] 21. Dokumentasi `///` lengkap termasuk `# Errors` dan `# Panics`; contoh membuat rute admin baru di komentar modul `admin_route`
   - _Requirements: 13.6_
 
-- [ ] 22. Ukur kualitas: cakupan ≥ 95 %, skor mutasi ≥ 80 % pada `domain-admin-access` (TC-093)
+- [x] 22. Ukur kualitas: cakupan ≥ 95 %, skor mutasi ≥ 80 % pada `domain-admin-access` (TC-093). Terukur 2026-12-21: cakupan baris 98,3 %; mutasi 92,8 % (324 tertangkap + 4 timeout, 21 lolos, 77 tak terkompilasi dari 426 mutan; `cargo mutants -p domain-admin-access`)
   - _Requirements: 13.4_
-  - [ ]* 22.1 Jalankan `cargo-mutants` lokal sebelum PR
+  - [x]* 22.1 Jalankan `cargo-mutants` lokal sebelum PR
 
 - [x] 23. Selaraskan dokumen: ADR yang diterima di `../../../04-arsitektur.md` dan `../../sad.md`; `../../module-map.md` (tanpa `admin_roles`, tambah `admin_challenges`, `admin_login_throttle`, `secret-box`); `../../context-map.md` 5.1 dan katalog event; buktikan semua kriteria penerimaan, perbarui status spec, penuhi Definition of Done (`../../engineering-standards.md` 12)
   - _Requirements: semua_
