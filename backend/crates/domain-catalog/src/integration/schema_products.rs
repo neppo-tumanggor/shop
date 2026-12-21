@@ -44,7 +44,7 @@ async fn insert_variant(
         "INSERT INTO catalog_variants
             (id, product_id, sku, options, options_key, label, price, weight_gram, position,
              created_at, updated_at)
-         VALUES ($1, $2, $3, '{}'::jsonb, $4, 'Standar', $5, $6, 0, $7::timestamptz, $7::timestamptz)",
+         VALUES ($1, $2, $3, '[]'::jsonb, $4, 'Standar', $5, $6, 0, $7::timestamptz, $7::timestamptz)",
     )
     .bind(Uuid::now_v7())
     .bind(product)
@@ -160,6 +160,21 @@ async fn tc140_product_constraints(pool: PgPool) {
         .await;
         assert!(result.is_err(), "{name:?}");
     }
+
+    // Opsi harus berupa larik (urutan pilihan dijaga), bukan objek.
+    let object_options = sqlx::query(
+        "INSERT INTO catalog_variants
+            (id, product_id, sku, options, options_key, label, price, weight_gram, position,
+             created_at, updated_at)
+         VALUES ($1, $2, 'OBJ-1', '{}'::jsonb, 'o', 'Standar', 100, 100, 0,
+                 $3::timestamptz, $3::timestamptz)",
+    )
+    .bind(Uuid::now_v7())
+    .bind(ok)
+    .bind(NOW)
+    .execute(p)
+    .await;
+    assert!(object_options.is_err());
 
     // Varian: SKU berpola, harga, berat, SKU ganda, kombinasi opsi ganda.
     for bad in ["kaos-1", "-KAOS", "", "KAOS 1", &"K".repeat(41)] {

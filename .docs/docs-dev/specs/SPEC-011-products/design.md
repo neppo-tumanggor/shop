@@ -290,7 +290,7 @@ CREATE TABLE catalog_variants (
     id            uuid        PRIMARY KEY,
     product_id    uuid        NOT NULL REFERENCES catalog_products (id) ON DELETE CASCADE,
     sku           text        NOT NULL CHECK (sku ~ '^[A-Z0-9][A-Z0-9._-]{0,39}$'),
-    options       jsonb       NOT NULL CHECK (jsonb_typeof(options) = 'object'),
+    options       jsonb       NOT NULL CHECK (jsonb_typeof(options) = 'array'),  -- [{"name","value"}, …] menurut urutan pilihan
     options_key   text        NOT NULL,          -- bentuk kanonik untuk keunikan kombinasi (dihitung aplikasi)
     label         text        NOT NULL CHECK (char_length(label) BETWEEN 1 AND 200),
     price         bigint      NOT NULL CHECK (price > 0),
@@ -324,6 +324,7 @@ CREATE INDEX catalog_images_staged_idx ON catalog_images (created_at) WHERE prod
 
 Catatan:
 
+- `options` disimpan sebagai larik objek `{"name", "value"}` (bukan objek jsonb) karena jsonb tidak menjaga urutan kunci, sedangkan urutan pilihan menentukan label dan tampilan (R4.9). Bentuk logisnya tetap peta nama → nilai: nama unik per varian.
 - `Rupiah` disimpan sebagai `bigint` (rupiah utuh), sama dengan konvensi SPEC-002. `price_min`/`price_max` dihitung aplikasi; batasan `CHECK` hanya menjaga bentuknya.
 - Indeks unik posisi gambar bisa bentrok sesaat saat menyusun ulang urutan dalam satu transaksi; `apply` menghapus lalu menyisipkan ulang baris lampiran (atau memakai `DEFERRABLE INITIALLY DEFERRED` pada batasan bila dipilih saat implementasi), dan keduanya dijaga uji.
 - Indeks parsial publik memenuhi kueri daftar tanpa menyentuh produk tidak tampil. Visibilitas kategori (induk aktif) dievaluasi lewat `JOIN` pada tabel kategori yang kecil (≤ 500 baris).

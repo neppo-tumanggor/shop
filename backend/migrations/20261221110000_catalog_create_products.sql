@@ -26,7 +26,8 @@ CREATE TABLE catalog_variants (
     id           uuid        PRIMARY KEY,
     product_id   uuid        NOT NULL REFERENCES catalog_products (id) ON DELETE CASCADE,
     sku          text        NOT NULL CHECK (sku ~ '^[A-Z0-9][A-Z0-9._-]{0,39}$'),
-    options      jsonb       NOT NULL CHECK (jsonb_typeof(options) = 'object'),
+    -- Daftar objek {"name", "value"} menurut urutan pilihan; jsonb objek tidak menjaga urutan.
+    options      jsonb       NOT NULL CHECK (jsonb_typeof(options) = 'array'),
     options_key  text        NOT NULL,
     label        text        NOT NULL CHECK (char_length(label) BETWEEN 1 AND 200),
     price        bigint      NOT NULL CHECK (price > 0),
