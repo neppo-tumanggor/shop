@@ -12,3 +12,7 @@ shop.env
 
 # Catatan: `.sqlx/` (data kueri offline SQLx) dan `pnpm-lock.yaml` tetap di-commit.
 mutants.out*/
+
+# Claude Code: pengaturan lokal pribadi (settings.json dan folder .claude lainnya tetap di-commit)
+.claude/settings.local.json
+CLAUDE.local.md
