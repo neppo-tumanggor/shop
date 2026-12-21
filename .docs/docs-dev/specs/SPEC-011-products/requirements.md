@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-21 | Neppo, Claude | Ditinjau |
+| 0.2 | 2026-12-21 | Neppo | Disetujui |
 
 ## Introduction
 
@@ -234,3 +234,4 @@ Rujukan: FR-003, FR-004, FR-030 · US-02, US-20 · RISK-006 · Q-08, Q-12 · `..
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-21 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-21 | Disetujui Neppo | Neppo |
