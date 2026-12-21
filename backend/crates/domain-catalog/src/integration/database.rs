@@ -155,5 +155,6 @@ async fn tc120_the_database_rejects_every_rule_violation(pool: PgPool) {
         .execute(&pool)
         .await
         .map(|_| ());
-    assert_eq!(code(delete), "23503");
+    // RESTRICT melapor 23001 (restrict_violation) di PostgreSQL 18; versi lain 23503.
+    assert!(matches!(code(delete).as_str(), "23001" | "23503"));
 }
