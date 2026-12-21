@@ -281,6 +281,7 @@ Keputusan resmi: ADR-001 sampai ADR-008 di `../04-arsitektur.md` bagian 5. Keput
 | ADR-012 | Next.js memanggil API lewat localhost, tidak lewat internet | Latensi rendah, API internal tidak perlu dibuka | **Diterima** (`04-arsitektur.md`) |
 | ADR-013 | OpenAPI dihasilkan dari kode Rust, klien TS dihasilkan otomatis | Kontrak frontend–backend selalu sinkron | **Diterima** (`04-arsitektur.md`) |
 | ADR-014 | Isolasi kegagalan berlapis ala Erlang/OTP dengan supervisor berbasis Tokio (bagian 8.13) | Satu kegagalan tidak mengganggu permintaan, job, atau proses lain | **Diterima** (dicatat di `04`) |
+| ADR-015 | Rahasia di basis data dienkripsi AES-256-GCM lewat crate `secret-box`, kunci dari `APP_SECRET_KEY` | Rahasia TOTP dan SMTP tidak terbaca dari dump basis data | **Diterima** (dicatat di `04`) |
 
 ## 10. Kebutuhan kualitas
 

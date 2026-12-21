@@ -58,9 +58,10 @@ Aturan:
 | `domain-promotion` | Promosi | `coupon`, `rules` | `validate`, `redeem`, `revert` | `promotion_coupons`, `promotion_redemptions` | FR-009, FR-036 | M4 |
 | `domain-review` | Ulasan | `review` | — | `review_reviews` | FR-010 | 1.x |
 | `domain-store` | Toko | `settings`, `theme`, `bank_accounts`, `smtp_config` (terenkripsi) | `settings()` (cache), `smtp_config()` | `store_settings`, `store_bank_accounts` | FR-034, FR-040 | M4 |
-| `domain-admin-access` | Akses admin | `admin_user`, `role`, `permission`, `totp`, `session`, `rate_limit` | `authenticate`, `authorize`, enum `Permission` | `admin_users`, `admin_roles`, `admin_sessions` | FR-035, FR-038 | M1 |
+| `domain-admin-access` | Akses admin | `admin_user`, `role`, `permission`, `totp`, `session`, `rate_limit` | `authenticate`, `authorize`, enum `Permission` | `admin_users`, `admin_sessions`, `admin_challenges`, `admin_login_throttle` | FR-035, FR-038 | M1 |
 | `domain-audit` | Audit | `entry`, `consumer` | — (hanya konsumen event) | `audit_entries` (hanya tambah) | FR-039 | M4 |
 | `supervisor` | Infrastruktur bersama | `tree` (pohon supervisi), `policy` (jeda bertambah, intensitas restart), `health` (status job untuk `/ready` dan metrik), `shutdown` (CancellationToken) | `spawn_supervised`, `RestartPolicy`, `JobHealth` | — | ADR-014 | M1 |
+| `secret-box` | Infrastruktur bersama | `lib` (AES-256-GCM, format `versi\|nonce\|ciphertext+tag`, AAD) | `SecretBox::{from_key, from_env_value, seal, open}` | — | ADR-015 | M1 |
 | `outbox` | Infrastruktur bersama | `writer` (tulis event dalam transaksi), `dispatcher` | `write_event(tx, event)`, `Event` amplop | `outbox_events` | — | M1 |
 | `notification` | Notifikasi | `templates` (email HTML+teks), `consumer`, `mailer` (ACL SMTP), `retry` | — (hanya konsumen event) | `notification_emails` | FR-040–042 | M4 |
 | `reporting` | Pelaporan | `sales_report`, `csv_export` | Fungsi baca laporan | View `report_*` | FR-033 | M4 |
@@ -221,3 +222,4 @@ Aturan:
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-20 | Dibuat | Neppo, Claude |
 | 0.2 | 2026-12-20 | Isolasi kegagalan ala Erlang/OTP (ADR-014) | Neppo, Claude |
+| 0.3 | 2026-12-21 | Crate `secret-box` (ADR-015); tabel akses admin disesuaikan SPEC-006 | Claude |

@@ -211,7 +211,8 @@ Semua event punya amplop yang sama:
 | `StokMenipis` | 1 | variant_id, available, threshold | Inventori | Notifikasi |
 | `ProdukDiubah` | 1 | product_id, changes (sebelum/sesudah) | Katalog | Audit |
 | `PelangganMemintaHapusData` | 1 | customer_id | Pelanggan | Audit |
-| `AdminMasuk` / `AdminGagalMasuk` | 1 | admin_id/email, ip, user_agent | Akses admin | Audit |
+| `AdminMasuk` / `AdminGagalMasuk` | 1 | admin_id/email (disamarkan), ip (disamarkan), user_agent (dipangkas) | Akses admin | Audit |
+| `AdminKeluar` / `AdminDibuat` / `AdminDiubah` / `AdminDinonaktifkan` / `AdminTotpDireset` | 1 | admin_id, pelaku, perubahan tanpa nilai rahasia | Akses admin | Audit |
 | `PengaturanDiubah` | 1 | section, changes | Toko | Audit, Toko (segarkan cache) |
 
 Aturan versi event:
@@ -224,7 +225,11 @@ Aturan versi event:
 ### 5.1 Graf yang diizinkan
 ```
 app-api ──────► semua crate domain + notification + reporting
-app-worker ───► domain-sales, domain-inventory, domain-payment, notification, domain-audit
+app-worker ───► domain-sales, domain-inventory, domain-payment, notification, domain-audit,
+                domain-admin-access (job pembersihan sesi)
+app-cli ──────► domain-admin-access, secret-box (create-owner)
+app-api ──────► secret-box
+domain-admin-access ─► secret-box
 
 domain-sales ─► domain-catalog, domain-inventory, domain-cart, domain-shipping,
                 domain-promotion, domain-customer, domain-payment
@@ -274,3 +279,4 @@ notification, domain-audit ──► outbox (membaca event)
 | 0.2 | 2026-12-20 | Tambah crate infrastruktur outbox ke graf dependensi (dari module map) | Neppo, Claude |
 | 0.3 | 2026-12-20 | Isolasi kegagalan ala Erlang/OTP (ADR-014) | Neppo, Claude |
 | 0.4 | 2026-12-20 | R12: definisi tabel outbox diganti rujukan ke SPEC-004 (selaras implementasi) | Claude |
+| 0.5 | 2026-12-21 | Graf 5.1 dan katalog event disesuaikan SPEC-006 | Claude |
