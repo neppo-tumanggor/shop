@@ -4,7 +4,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.12 | 2026-12-21 | Neppo | Draf |
+| 0.13 | 2026-12-21 | Neppo | Draf |
 
 ## 1. Tujuan dan ruang lingkup pengujian
 
@@ -252,6 +252,20 @@ Prioritas pengujian ditentukan berdasarkan risiko (risk-based testing).
 | TC-109 | SPEC-007 | E2E responsif 6 lebar dan axe tiap halaman | Sesuai Correctness Properties di design SPEC-007 | E2E |
 | TC-110 | SPEC-007 | Konfigurasi server fail-fast; variabel internal tidak bocor ke bundel klien | Sesuai Correctness Properties di design SPEC-007 | Unit + CI |
 | TC-111 | SPEC-007 | Cakupan `lib` dan UI_Kit ≥ 85 %, build bersih, ukuran JS awal tercatat | Sesuai Correctness Properties di design SPEC-007 | CI |
+| TC-112 | SPEC-010 | `slugify`, `validate_slug`, `unique_slug` | Sesuai Correctness Properties di design SPEC-010 | Unit (PBT) |
+| TC-113 | SPEC-010 | Invarian pohon, kesetaraan dengan model referensi, urutan ulang | Sesuai Correctness Properties di design SPEC-010 | Unit (PBT) |
+| TC-114 | SPEC-010 | Urutan deterministik dan visibilitas publik kategori | Sesuai Correctness Properties di design SPEC-010 | Unit (PBT) |
+| TC-115 | SPEC-010 | Tanpa perubahan tanpa event; isi `changes` | Sesuai Correctness Properties di design SPEC-010 | Unit (PBT) |
+| TC-116 | SPEC-010 | CRUD admin kategori dengan PostgreSQL | Sesuai Correctness Properties di design SPEC-010 | Integrasi |
+| TC-117 | SPEC-010 | Aturan hierarki, batas 500, nama dan slug kembar lewat API | Sesuai Correctness Properties di design SPEC-010 | Integrasi |
+| TC-118 | SPEC-010 | Hapus kategori: dengan anak, tanpa anak, tidak ada, pemadatan urutan | Sesuai Correctness Properties di design SPEC-010 | Integrasi |
+| TC-119 | SPEC-010 | Penulisan kategori serentak (slug kembar, pindah induk) | Sesuai Correctness Properties di design SPEC-010 | Integrasi |
+| TC-120 | SPEC-010 | Pelanggaran langsung ke tabel ditolak basis data; `gate-migrations` | Sesuai Correctness Properties di design SPEC-010 | Integrasi + CI |
+| TC-121 | SPEC-010 | API publik kategori: pohon, detail, 404 seragam, tanpa kolom internal | Sesuai Correctness Properties di design SPEC-010 | Integrasi |
+| TC-122 | SPEC-010 | Otorisasi per peran dan CSRF rute `/admin/categories`; pemetaan error | Sesuai Correctness Properties di design SPEC-010 | Integrasi |
+| TC-123 | SPEC-010 | Event `KategoriDiubah` dalam transaksi yang sama | Sesuai Correctness Properties di design SPEC-010 | Integrasi |
+| TC-124 | SPEC-010 | OpenAPI, Doc_Lint, dan uji arsitektur untuk kategori | Sesuai Correctness Properties di design SPEC-010 | CI |
+| TC-125 | SPEC-010 | Cakupan ≥ 90 % dan mutasi `domain/` ≥ 80 % `domain-catalog` | Sesuai Correctness Properties di design SPEC-010 | CI |
 | TC-025 | Q-18, Q-20 | Pindai OWASP ZAP dan SSL Labs di staging | 0 temuan sedang ke atas, SSL Labs A+ | Keamanan |
 
 ## 7. Pengelolaan cacat (defect)
@@ -285,3 +299,4 @@ Setiap rilis memiliki laporan uji berisi: jumlah kasus uji lulus/gagal, cakupan 
 | 0.10 | 2026-12-20 | Tambah TC-068 sampai TC-077 (SPEC-005) | Neppo, Claude |
 | 0.11 | 2026-12-20 | Tambah TC-078 sampai TC-093 (SPEC-006) | Neppo, Claude |
 | 0.12 | 2026-12-21 | Tambah TC-094 sampai TC-111 (SPEC-007) | Neppo, Claude |
+| 0.13 | 2026-12-21 | Tambah TC-112 sampai TC-125 (SPEC-010) | Neppo, Claude |
