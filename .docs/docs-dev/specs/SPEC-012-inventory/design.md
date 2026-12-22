@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-22 | Neppo, Claude | Ditinjau |
+| 0.2 | 2026-12-22 | Neppo | Disetujui |
 
 ## Overview
 
@@ -375,17 +375,18 @@ TC-008 (E2E: buat pesanan lalu konfirmasi pembayaran) memerlukan checkout dan pe
 
 ## Keputusan terbuka
 
-Enam keputusan menunggu Neppo. Tiap butir punya usulan (yang dipakai dokumen ini bila disetujui).
+Tidak ada. Keenam keputusan disetujui Neppo sesuai usulan pada 2026-12-22:
 
-1. **Cara Katalog menyiapkan stok varian baru tanpa siklus dependensi.** Usulan: antarmuka `VariantLifecycle` di `domain-catalog`, diimplementasikan `domain-inventory`, dirakit di `app-api`/`app-worker` (C3); atomik dan graf crate tidak berubah. Alternatif: baris stok dibuat malas saat pertama disentuh (tanpa antarmuka, tetapi tak ada penjaga hapus yang andal dan "varian tanpa stok" jadi keadaan umum), atau mengizinkan `domain-catalog → domain-inventory` dan mengubah arah `inventory → catalog` (membutuhkan ADR dan mengubah graf yang sudah berlaku).
-2. **Aturan penjaga penghapusan.** Usulan: hapus varian atau produk **ditolak hanya bila ada reservasi aktif** (pesanan belum dibayar); sisa On_Hand dibuang dengan Movement `removed` (R10.3). Alternatif: ditolak juga bila `on_hand > 0` (lebih aman, tetapi admin wajib mengosongkan stok dulu dengan penyesuaian −N sebelum menghapus).
-3. **Seberapa banyak stok diperlihatkan ke pembeli.** Usulan: jumlah tepat (`available`) per varian di detail produk (US-02 menyebut "stok varian") dan `in_stock` di kartu. Alternatif: hanya status (`in_stock` / `low` / `out`) atau jumlah dibatasi (mis. "10+") untuk menyamarkan angka asli.
-4. **Batas stok menipis.** Usulan: per varian, kosong berarti bawaan tetap 5, bisa diubah lewat `PATCH`. Alternatif: satu batas global di pengaturan toko (menunggu SPEC-033), atau batas per produk.
-5. **Stok awal varian baru.** Usulan: 0 (varian belum bisa dibeli sampai stok diisi lewat `POST /admin/inventory/adjustments`, yang menerima banyak varian sekaligus); layar admin SPEC-014 memanggilnya setelah produk dibuat. Alternatif: tambahkan kolom `stock` pada `VariantInput` produk (satu kirim, tetapi mengubah API SPEC-011 dan membuat Katalog tahu soal stok).
-6. **Produk yang stoknya habis.** Usulan: tetap tampil di toko dengan tanda "Habis" (`in_stock = false`; tampilan di SPEC-013) agar halaman dan tautan tidak hilang. Alternatif: disembunyikan dari daftar dan detail publik sampai stok kembali.
+1. **Stok varian baru tanpa siklus dependensi:** antarmuka `VariantLifecycle` di `domain-catalog`, diimplementasikan `domain-inventory`, dirakit di `app-api`/`app-worker`.
+2. **Penjaga penghapusan:** hapus varian atau produk ditolak hanya bila ada reservasi aktif; sisa On_Hand dibuang dengan Movement `removed`.
+3. **Stok di toko:** jumlah tepat (`available`) per varian dan `in_stock` per kartu.
+4. **Batas stok menipis:** per varian, bawaan 5, dapat diubah admin.
+5. **Stok awal varian baru:** 0, diisi lewat `POST /admin/inventory/adjustments` (banyak varian sekaligus).
+6. **Produk habis:** tetap tampil dengan tanda "Habis".
 
 ## Riwayat perubahan
 
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-22 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-22 | Disetujui Neppo | Neppo |

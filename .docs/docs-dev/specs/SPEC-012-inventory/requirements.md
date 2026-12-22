@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-22 | Neppo, Claude | Ditinjau |
+| 0.2 | 2026-12-22 | Neppo | Disetujui |
 
 ## Introduction
 
@@ -220,3 +220,4 @@ Rujukan: FR-031 · BR-003 · US-21 (dan US-02 untuk stok di halaman produk) · T
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-22 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-22 | Disetujui Neppo | Neppo |
