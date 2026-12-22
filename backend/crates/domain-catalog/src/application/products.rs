@@ -1,1 +1,262 @@
-//! Use case produk di atas `PostgreSQL` (SPEC-011 C4).
+//! Use case produk: setiap penulisan satu transaksi dengan satu kunci penasihat, keputusan murni,
+//! penulisan, dan event outbox (SPEC-011 Requirement 9, 10, 12, 13).
+
+use std::sync::Arc;
+
+use shared_kernel::{AdminUserId, Clock, ProductId, VariantId};
+use sqlx::{PgConnection, PgPool};
+
+use crate::domain::listing::{
+    AdminProductFilter, ListCursor, ProductPage, PublicListQuery, PublicPage, PublicProduct,
+    SortKey, decode_cursor, public_product,
+};
+use crate::domain::product::{NewProduct, Product, ProductError, ProductPatch};
+use crate::domain::product_plan::{
+    ProductPlan, ProductState, plan_create_product, plan_delete_product, plan_update_product,
+};
+use crate::domain::product_slug::FALLBACK_PRODUCT_SLUG;
+use crate::domain::slug::{slugify_with_fallback, validate_slug};
+use crate::domain::variant::VariantInput;
+use crate::error::CatalogError;
+use crate::infrastructure::product_repo::{self as repo, StateQuery};
+
+/// Batas bawaan dan maksimum daftar admin.
+const ADMIN_DEFAULT_LIMIT: u16 = 25;
+const ADMIN_MAX_LIMIT: u16 = 100;
+/// Batas bawaan dan maksimum daftar publik.
+const PUBLIC_DEFAULT_LIMIT: u16 = 24;
+const PUBLIC_MAX_LIMIT: u16 = 60;
+
+/// Use case produk.
+#[derive(Clone)]
+pub struct Products {
+    pool: PgPool,
+    clock: Arc<dyn Clock>,
+}
+
+impl std::fmt::Debug for Products {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Products(..)")
+    }
+}
+
+/// Titik panggil stok untuk varian baru (Requirement 9.8). Tidak melakukan apa pun sampai SPEC-012
+/// mengisinya; dipanggil di dalam transaksi penulisan.
+#[allow(clippy::unused_async)] // SPEC-012 mengisi dengan kueri.
+async fn init_stock(_conn: &mut PgConnection, _variant: VariantId) -> Result<(), CatalogError> {
+    Ok(())
+}
+
+fn skus_of(variants: &[VariantInput]) -> Vec<String> {
+    variants
+        .iter()
+        .filter_map(|v| v.sku.as_deref())
+        .map(|s| s.trim().to_ascii_uppercase())
+        .filter(|s| !s.is_empty())
+        .collect()
+}
+
+impl Products {
+    /// Merakit dari pool dan jam.
+    #[must_use]
+    pub fn new(pool: PgPool, clock: Arc<dyn Clock>) -> Self {
+        Self { pool, clock }
+    }
+
+    /// Menulis rencana dalam transaksi yang sudah memegang kunci, lalu event, lalu commit.
+    async fn finish(
+        &self,
+        mut tx: sqlx::Transaction<'_, sqlx::Postgres>,
+        actor: AdminUserId,
+        plan: &ProductPlan,
+    ) -> Result<(), CatalogError> {
+        if let Some(event) = &plan.event {
+            repo::apply(&mut tx, plan).await?;
+            for variant in &plan.variants_created {
+                init_stock(&mut tx, *variant).await?;
+            }
+            let new = event.to_new_event(self.clock.as_ref(), actor)?;
+            outbox::write_event(&mut tx, new).await?;
+        }
+        tx.commit().await?;
+        Ok(())
+    }
+
+    /// Daftar admin (Requirement 11.1): urut `updated_at` menurun lalu `id`.
+    ///
+    /// # Errors
+    ///
+    /// [`CatalogError::ProductInvalid`] (kolom `limit` atau `cursor`); kesalahan database.
+    pub async fn list(
+        &self,
+        filter: AdminProductFilter,
+        limit: Option<u16>,
+        cursor: Option<&str>,
+    ) -> Result<ProductPage, CatalogError> {
+        let limit = limit.unwrap_or(ADMIN_DEFAULT_LIMIT);
+        if limit == 0 || limit > ADMIN_MAX_LIMIT {
+            return Err(field_error("limit", "OUT_OF_RANGE"));
+        }
+        let after = parse_cursor(cursor, SortKey::Newest)?;
+        let mut conn = self.pool.acquire().await?;
+        repo::admin_list(&mut conn, &filter, limit, after.as_ref()).await
+    }
+
+    /// Satu produk lengkap.
+    ///
+    /// # Errors
+    ///
+    /// [`CatalogError::NotFound`]; kesalahan database.
+    pub async fn get(&self, id: ProductId) -> Result<Product, CatalogError> {
+        let mut conn = self.pool.acquire().await?;
+        repo::load_product(&mut conn, id)
+            .await?
+            .ok_or(CatalogError::NotFound)
+    }
+
+    /// Membuat produk beserta varian dan gambar secara atomik (Requirement 9.1).
+    ///
+    /// # Errors
+    ///
+    /// [`CatalogError::ProductInvalid`] (semua kesalahan kolom), [`CatalogError::ProductSlugTaken`],
+    /// [`CatalogError::SkuTaken`]; kesalahan database atau event.
+    pub async fn create(
+        &self,
+        actor: AdminUserId,
+        input: NewProduct,
+    ) -> Result<Product, CatalogError> {
+        let now = self.clock.now();
+        let slug_base = match input.slug.as_deref() {
+            Some(slug) if validate_slug(slug).is_ok() => slug.to_owned(),
+            _ => slugify_with_fallback(&input.name, FALLBACK_PRODUCT_SLUG),
+        };
+        let query = StateQuery {
+            target: None,
+            category: Some(input.category_id),
+            slug_base,
+            explicit_skus: skus_of(&input.variants),
+            image_ids: input.images.iter().map(|i| i.id).collect(),
+        };
+        let mut tx = self.pool.begin().await?;
+        repo::lock(&mut tx).await?;
+        let state = repo::load_state(&mut tx, &query).await?;
+        let plan = plan_create_product(&state, input, ProductId::new(), VariantId::new, now)?;
+        self.finish(tx, actor, &plan).await?;
+        Ok(plan.product)
+    }
+
+    /// Mengubah produk; `variants` dan `images` bila disertakan adalah daftar lengkap. Tanpa
+    /// perubahan nilai tidak menulis apa pun dan tanpa event (Requirement 9.9).
+    ///
+    /// # Errors
+    ///
+    /// [`CatalogError::NotFound`], dan sama dengan [`Products::create`] untuk aturan lain.
+    pub async fn update(
+        &self,
+        actor: AdminUserId,
+        id: ProductId,
+        patch: ProductPatch,
+    ) -> Result<Product, CatalogError> {
+        let now = self.clock.now();
+        let mut tx = self.pool.begin().await?;
+        repo::lock(&mut tx).await?;
+        let old = repo::load_product(&mut tx, id)
+            .await?
+            .ok_or(CatalogError::NotFound)?;
+        let slug_base = match patch.slug.as_deref() {
+            Some(slug) if validate_slug(slug).is_ok() => slug.to_owned(),
+            _ => old.slug.clone(),
+        };
+        let query = StateQuery {
+            target: Some(id),
+            category: patch.category_id.filter(|c| *c != old.category_id),
+            slug_base,
+            explicit_skus: patch.variants.as_deref().map_or_else(Vec::new, skus_of),
+            image_ids: patch.images.iter().flatten().map(|i| i.id).collect(),
+        };
+        let mut state = repo::load_state(&mut tx, &query).await?;
+        state.product = Some(old);
+        let plan = plan_update_product(&state, patch, VariantId::new, now)?;
+        self.finish(tx, actor, &plan).await?;
+        Ok(plan.product)
+    }
+
+    /// Menghapus produk, varian, dan baris gambarnya secara permanen (Requirement 10).
+    ///
+    /// # Errors
+    ///
+    /// [`CatalogError::NotFound`]; kesalahan database atau event.
+    pub async fn delete(&self, actor: AdminUserId, id: ProductId) -> Result<(), CatalogError> {
+        let mut tx = self.pool.begin().await?;
+        repo::lock(&mut tx).await?;
+        let old = repo::load_product(&mut tx, id)
+            .await?
+            .ok_or(CatalogError::NotFound)?;
+        let state = ProductState {
+            product: Some(old),
+            ..ProductState::default()
+        };
+        let plan = plan_delete_product(&state).map_err(CatalogError::from)?;
+        self.finish(tx, actor, &plan).await
+    }
+
+    /// Daftar publik produk yang tampil (Requirement 12.1).
+    ///
+    /// # Errors
+    ///
+    /// [`CatalogError::ProductInvalid`] (kolom `cursor`, `limit`, `sort`); kesalahan database.
+    pub async fn public_list(
+        &self,
+        category: Option<String>,
+        sort: Option<&str>,
+        limit: Option<u16>,
+        cursor: Option<&str>,
+    ) -> Result<PublicPage, CatalogError> {
+        let sort = match sort {
+            None => SortKey::default(),
+            Some(text) => SortKey::parse(text).ok_or_else(|| field_error("sort", "INVALID"))?,
+        };
+        let limit = limit.unwrap_or(PUBLIC_DEFAULT_LIMIT);
+        if limit == 0 || limit > PUBLIC_MAX_LIMIT {
+            return Err(field_error("limit", "OUT_OF_RANGE"));
+        }
+        let after = parse_cursor(cursor, sort)?;
+        let query = PublicListQuery {
+            category,
+            sort,
+            limit,
+            after,
+        };
+        let mut conn = self.pool.acquire().await?;
+        repo::public_list(&mut conn, &query).await
+    }
+
+    /// Detail publik menurut slug. Slug tidak sah, tidak ada, atau tidak tampil semuanya
+    /// [`CatalogError::NotFound`] (Requirement 12.4, 12.6).
+    ///
+    /// # Errors
+    ///
+    /// [`CatalogError::NotFound`]; kesalahan database.
+    pub async fn public_by_slug(&self, slug: &str) -> Result<PublicProduct, CatalogError> {
+        if validate_slug(slug).is_err() {
+            return Err(CatalogError::NotFound);
+        }
+        let mut conn = self.pool.acquire().await?;
+        let (product, category, ancestors) = repo::public_lookup(&mut conn, slug)
+            .await?
+            .ok_or(CatalogError::NotFound)?;
+        public_product(&product, category, ancestors).ok_or(CatalogError::NotFound)
+    }
+}
+
+fn field_error(path: &str, code: &'static str) -> CatalogError {
+    CatalogError::from(ProductError::Invalid(vec![
+        crate::domain::product::PathError::new(path, code),
+    ]))
+}
+
+fn parse_cursor(raw: Option<&str>, sort: SortKey) -> Result<Option<ListCursor>, CatalogError> {
+    raw.map(|text| decode_cursor(text, sort))
+        .transpose()
+        .map_err(|_| field_error("cursor", "INVALID"))
+}

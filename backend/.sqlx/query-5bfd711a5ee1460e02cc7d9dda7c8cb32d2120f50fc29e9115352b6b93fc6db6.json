@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE catalog_images SET product_id = $1, position = $2, alt = $3 WHERE id = $4",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5bfd711a5ee1460e02cc7d9dda7c8cb32d2120f50fc29e9115352b6b93fc6db6"
+}

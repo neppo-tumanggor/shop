@@ -86,7 +86,13 @@ pub fn admin_runtime(pool: &PgPool, clock: Arc<SystemClock>) -> AdminRuntime {
 pub fn state_with(pool: PgPool) -> AppState {
     let clock = Arc::new(SystemClock);
     let admin = admin_runtime(&pool, Arc::clone(&clock));
-    AppState::new(pool, clock, admin)
+    let shared: Arc<dyn shared_kernel::Clock> = clock;
+    AppState::new(
+        pool,
+        Arc::clone(&shared),
+        admin,
+        Arc::new(file_store::MemoryFileStore::new(shared)),
+    )
 }
 
 pub fn lazy_state() -> AppState {

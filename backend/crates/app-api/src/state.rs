@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use domain_catalog::Catalog;
+use file_store::FileStore;
 use shared_kernel::Clock;
 use sqlx::PgPool;
 
@@ -23,15 +24,20 @@ pub struct AppState {
     pub lifecycle: Arc<Lifecycle>,
     /// Akses admin: use case dan asal publik toko (SPEC-006).
     pub admin: Arc<AdminRuntime>,
-    /// Use case katalog: kategori (SPEC-010); SPEC-011 menambahkan produk.
+    /// Use case katalog: kategori (SPEC-010), produk dan gambar (SPEC-011).
     pub catalog: Arc<Catalog>,
 }
 
 impl AppState {
     /// Membuat keadaan baru dengan statistik dan siklus hidup segar.
     #[must_use]
-    pub fn new(pool: PgPool, clock: Arc<dyn Clock>, admin: AdminRuntime) -> Self {
-        let catalog = Catalog::new(pool.clone(), Arc::clone(&clock));
+    pub fn new(
+        pool: PgPool,
+        clock: Arc<dyn Clock>,
+        admin: AdminRuntime,
+        files: Arc<dyn FileStore>,
+    ) -> Self {
+        let catalog = Catalog::new(pool.clone(), Arc::clone(&clock), files);
         Self {
             pool,
             clock,

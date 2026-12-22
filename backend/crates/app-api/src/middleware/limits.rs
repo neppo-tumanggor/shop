@@ -36,8 +36,8 @@ pub const UPLOAD_LIMITS: Limits = Limits {
     timeout: Duration::from_secs(60),
     max_body: 6 * 1024 * 1024,
 };
-/// Templat rute unggahan; spec unggahan menambahkan templatnya di sini.
-pub const UPLOAD_ROUTES: &[&str] = &[];
+/// Templat rute unggahan; spec unggahan menambahkan templatnya di sini (SPEC-011: gambar produk).
+pub const UPLOAD_ROUTES: &[&str] = &[crate::routes::admin_uploads::UPLOAD_PATH];
 /// Jumlah permintaan yang diproses bersamaan.
 pub const MAX_IN_FLIGHT: usize = 256;
 

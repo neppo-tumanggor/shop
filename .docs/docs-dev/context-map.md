@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.5 | 2026-12-20 | Neppo | Draf |
+| 0.6 | 2026-12-21 | Neppo | Draf |
 
 > Rincian dari `domain-map.md` bagian 3. Dokumen ini menetapkan **siapa bergantung pada siapa**, **pola hubungannya**, **kontrak yang dipertukarkan**, dan **aturan dependensi kode** yang diperiksa otomatis.
 >
@@ -209,7 +209,7 @@ Semua event punya amplop yang sama:
 | `PesananSelesai` | 1 | order_id, completed_by (admin/system) | Penjualan | Audit |
 | `PesananDibatalkan` | 1 | order_id, reason (timeout/admin/customer), cancelled_by | Penjualan | Notifikasi, Audit |
 | `StokMenipis` | 1 | variant_id, available, threshold | Inventori | Notifikasi |
-| `ProdukDiubah` | 1 | product_id, changes (sebelum/sesudah) | Katalog | Audit |
+| `ProdukDiubah` | 1 | product_id, action (created/updated/deleted), changes (kolom produk: [sebelum, sesudah]), variants (added/removed/changed dengan sku dan perubahan price, weight_gram, active, sku, options), images ([sebelum, sesudah] daftar id) | Katalog | Audit |
 | `KategoriDiubah` | 1 | category_id, action (created/updated/moved/reordered/deleted), changes (kolom: [sebelum, sesudah]); `reordered`: parent_id dan order | Katalog | Audit |
 | `PelangganMemintaHapusData` | 1 | customer_id | Pelanggan | Audit |
 | `AdminMasuk` | 1 | admin_id, ip_masked, user_agent | Akses admin | Audit |
@@ -232,7 +232,7 @@ Aturan versi event:
 ```
 app-api ──────► semua crate domain + notification + reporting
 app-worker ───► domain-sales, domain-inventory, domain-payment, notification, domain-audit,
-                domain-admin-access (job pembersihan sesi)
+                domain-admin-access (job pembersihan sesi), domain-catalog (job `image_gc`, SPEC-011)
 
 domain-sales ─► domain-catalog, domain-inventory, domain-cart, domain-shipping,
                 domain-promotion, domain-customer, domain-payment
@@ -244,6 +244,7 @@ reporting ────► (hanya basis data, tanpa crate domain)
 semua crate ──► shared-kernel
 domain-admin-access, domain-store ──► secret-box (enkripsi rahasia; secret-box ──► shared-kernel)
 semua crate domain ──► outbox (hanya untuk menulis event)
+domain-catalog ──► file-store (penyimpanan berkas gambar; ADR-017); app-api, app-worker merakit `FileStore`
 app-api, app-worker ──► supervisor (crate domain tidak bergantung pada supervisor)
 notification, domain-audit ──► outbox (membaca event)
 ```
@@ -284,3 +285,4 @@ notification, domain-audit ──► outbox (membaca event)
 | 0.3 | 2026-12-20 | Isolasi kegagalan ala Erlang/OTP (ADR-014) | Neppo, Claude |
 | 0.4 | 2026-12-20 | R12: definisi tabel outbox diganti rujukan ke SPEC-004 (selaras implementasi) | Claude |
 | 0.5 | 2026-12-20 | SPEC-006: katalog event admin, graf `secret-box` dan `app-worker → domain-admin-access` (ADR-015) | Neppo, Claude |
+| 0.6 | 2026-12-21 | SPEC-011: `ProdukDiubah` lengkap, crate `file-store`, `app-worker → domain-catalog` (job `image_gc`) | Claude |

@@ -1,12 +1,16 @@
 //! Binary worker: runtime Tokio, log JSON, Supervisor, sinyal, dan kode keluar (SPEC-003 C6).
 
 use std::process::ExitCode;
+use std::sync::Arc;
 
 use app_worker::db::connect_from_env;
 use app_worker::{SHUTDOWN_GRACE, run_until};
+use file_store::{FileStore, LocalFileStore};
 use tracing_subscriber::EnvFilter;
 
 // Dependensi ini dipakai oleh crate pustaka dan target uji, bukan oleh binary.
+use domain_admin_access as _;
+use domain_catalog as _;
 use outbox as _;
 use shared_kernel as _;
 use sqlx as _;
@@ -94,8 +98,13 @@ async fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    let root = std::env::var("FILE_STORE_ROOT")
+        .ok()
+        .filter(|value| !value.trim().is_empty())
+        .unwrap_or_else(|| "/var/lib/shop/files".to_owned());
+    let files: Arc<dyn FileStore> = Arc::new(LocalFileStore::new(root));
     let stop = signals.wait();
-    match run_until(stop, SHUTDOWN_GRACE, &pool).await {
+    match run_until(stop, SHUTDOWN_GRACE, &pool, files).await {
         Ok(report) if report.is_clean() => ExitCode::SUCCESS,
         Ok(report) => {
             tracing::error!(aborted = ?report.aborted, "job dihentikan paksa saat shutdown");

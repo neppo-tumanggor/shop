@@ -2,6 +2,7 @@
 
 use std::fmt;
 use std::net::SocketAddr;
+use std::path::PathBuf;
 
 /// Nama variabel lingkungan yang berisi URL database.
 pub const DATABASE_URL_VAR: &str = "DATABASE_URL";
@@ -13,6 +14,10 @@ pub const ALLOW_PUBLIC_BIND_VAR: &str = "API_ALLOW_PUBLIC_BIND";
 pub const SECRET_KEY_VAR: &str = "APP_SECRET_KEY";
 /// Nama variabel lingkungan asal publik toko, mis. `https://toko.example` (SPEC-006 Requirement 6.4).
 pub const PUBLIC_ORIGIN_VAR: &str = "PUBLIC_ORIGIN";
+/// Nama variabel lingkungan folder berkas unggahan (SPEC-011, ADR-017).
+pub const FILE_STORE_ROOT_VAR: &str = "FILE_STORE_ROOT";
+/// Folder berkas bawaan.
+pub const DEFAULT_FILE_STORE_ROOT: &str = "/var/lib/shop/files";
 /// Alamat bind bawaan (loopback, ADR-012).
 pub const DEFAULT_BIND: &str = "127.0.0.1:8080";
 
@@ -57,6 +62,8 @@ pub struct ApiConfig {
     pub secret_key: Secret,
     /// Asal publik toko dalam bentuk baku (`skema://host[:port]`, huruf kecil, tanpa garis miring).
     pub public_origin: String,
+    /// Folder penyimpanan berkas (gambar produk; SPEC-011).
+    pub file_store_root: PathBuf,
 }
 
 /// Kesalahan konfigurasi. Pesannya tidak pernah memuat nilai `DATABASE_URL`.
@@ -123,8 +130,12 @@ impl ApiConfig {
         let origin = get(PUBLIC_ORIGIN_VAR)
             .filter(|value| !value.trim().is_empty())
             .ok_or(ConfigError::MissingPublicOrigin)?;
+        let file_store_root = get(FILE_STORE_ROOT_VAR)
+            .filter(|value| !value.trim().is_empty())
+            .unwrap_or_else(|| DEFAULT_FILE_STORE_ROOT.to_owned());
         Ok(Self {
             database_url: Secret::new(database_url),
+            file_store_root: PathBuf::from(file_store_root),
             bind,
             secret_key: Secret::new(secret_key),
             public_origin: normalize_origin(&origin).ok_or(ConfigError::InvalidPublicOrigin)?,

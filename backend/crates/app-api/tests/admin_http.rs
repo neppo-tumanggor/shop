@@ -53,7 +53,12 @@ fn world(pool: PgPool) -> World {
         AccessSettings::default(),
     );
     let admin = AdminRuntime::new(access.clone(), ORIGIN);
-    let state = AppState::new(pool.clone(), Arc::new(SystemClock), admin);
+    let state = AppState::new(
+        pool.clone(),
+        Arc::new(SystemClock),
+        admin,
+        Arc::new(file_store::MemoryFileStore::new(Arc::new(SystemClock))),
+    );
     World {
         app: build_router(&state),
         access,
@@ -242,6 +247,41 @@ fn protected_routes() -> Vec<(Method, &'static str, Option<Permission>)> {
             Method::DELETE,
             "/admin/categories/00000000-0000-7000-8000-000000000001",
             Some(Permission::ProductsWrite),
+        ),
+        (
+            Method::GET,
+            "/admin/products",
+            Some(Permission::ProductsRead),
+        ),
+        (
+            Method::GET,
+            "/admin/products/00000000-0000-7000-8000-000000000001",
+            Some(Permission::ProductsRead),
+        ),
+        (
+            Method::POST,
+            "/admin/products",
+            Some(Permission::ProductsWrite),
+        ),
+        (
+            Method::PATCH,
+            "/admin/products/00000000-0000-7000-8000-000000000001",
+            Some(Permission::ProductsWrite),
+        ),
+        (
+            Method::DELETE,
+            "/admin/products/00000000-0000-7000-8000-000000000001",
+            Some(Permission::ProductsWrite),
+        ),
+        (
+            Method::POST,
+            "/admin/uploads/images",
+            Some(Permission::ProductsWrite),
+        ),
+        (
+            Method::GET,
+            "/admin/uploads/images/00000000-0000-7000-8000-000000000001",
+            Some(Permission::ProductsRead),
         ),
         // `/admin/me` memutar CSRF_Token, jadi harus paling akhir.
         (Method::GET, "/admin/me", None),

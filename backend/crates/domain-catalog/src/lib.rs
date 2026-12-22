@@ -8,6 +8,19 @@
 //!   event outbox di dalamnya;
 //! - `infrastructure`: `SQLx` dan pemetaan pelanggaran batasan.
 //!
+//! SPEC-011 menambahkan **produk, varian, dan gambar** dengan pola yang sama:
+//!
+//! - agregat produk ditulis **utuh**: `variants` dan `images` pada `PATCH` adalah daftar
+//!   lengkap, dan `plan_create_product`/`plan_update_product`/`plan_delete_product` (murni)
+//!   menghasilkan [`ProductPlan`] berisi baris yang ditulis dan event `ProdukDiubah`;
+//! - satu kunci penasihat (`catalog_products`) menserialkan semua penulisan produk, sehingga slug
+//!   dan SKU unik tanpa deadlock, sementara pembacaan tidak terhalang;
+//! - gambar: `Images::upload` memproses (dekode, orientasi, perkecil, sandi ulang tanpa metadata)
+//!   di `spawn_blocking` dengan satu proses sekaligus, menyimpan berkas lewat `file-store`, lalu
+//!   mencatat `Staged_Image`; `Images::gc` merekonsiliasi berkas dan baris tiap jam;
+//! - kegagalan database dan berkas tidak pernah bocor ke pengguna: [`CatalogError`] memetakan
+//!   semuanya ke `INTERNAL_ERROR`, sedangkan `app-api` memetakan 413 dan 503 secara khusus.
+//!
 //! # Contoh: menambah agregat baru (pola yang dipakai SPEC-011)
 //!
 //! 1. Buat tabel `catalog_<agregat>` di migrasi `<stempel>_catalog_<deskripsi>.sql`, dengan
@@ -26,17 +39,40 @@ pub mod domain;
 mod error;
 pub mod infrastructure;
 
-pub use application::{Catalog, Categories};
+pub use application::{Catalog, Categories, GcReport, ImageMeta, Images, Products, StagedUpload};
 pub use domain::category::{
     Category, CategoryPatch, DESCRIPTION_MAX, MAX_CATEGORIES, NAME_MAX, NewCategory,
     normalize_description, normalize_name,
 };
 pub use domain::events::{Action, CategoryEvent, FieldChange};
+pub use domain::image::{
+    ImageError, ImageInfo, ImageRef, ImageType, ProcessedImage, ProductImage, StagedImage,
+    inspect_image, plan_images, process_image,
+};
+pub use domain::listing::{
+    AdminProductFilter, AdminProductSummary, CategoryRef, ListCursor, ProductPage, PublicPage,
+    PublicProduct, PublicProductCard, SortKey, SummaryImage, decode_cursor, encode_cursor,
+    is_visible, public_card, public_product,
+};
+pub use domain::product::{
+    NewProduct, PathError, Product, ProductError, ProductPatch, normalize_product_description,
+    normalize_product_name,
+};
+pub use domain::product_events::ProductEvent;
+pub use domain::product_plan::{
+    PlanKind, ProductPlan, ProductState, plan_create_product, plan_delete_product,
+    plan_update_product,
+};
+pub use domain::product_slug::product_slug;
 pub use domain::slug::{slugify, unique_slug, validate_slug};
 pub use domain::tree::{
     AdminCategory, CategoryTree, Plan, PublicCategory, PublicCategoryDetail, PublicNode, TreeError,
     admin_list, admin_view, check_parent, plan_create, plan_delete, plan_reorder, plan_update,
     public_by_slug, public_tree,
+};
+pub use domain::variant::{
+    Options, Variant, VariantInput, generate_sku, normalize_sku, price_range, validate_variants,
+    variant_label,
 };
 pub use error::CatalogError;
 

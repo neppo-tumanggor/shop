@@ -4,6 +4,7 @@
 
 use std::sync::Arc;
 
+use file_store::FileStore;
 use shared_kernel::SystemClock;
 use sqlx::PgPool;
 use supervisor::SupervisorHandle;
@@ -11,23 +12,29 @@ use supervisor::SupervisorHandle;
 use crate::WorkerError;
 
 pub mod admin_cleanup;
+pub mod image_gc;
 pub mod outbox;
 
 /// Mendaftarkan semua job ke Supervisor: `outbox_dispatch`, `outbox_cleanup` (SPEC-004), dan
-/// `cleanup_admin_sessions` (SPEC-006).
+/// `cleanup_admin_sessions` (SPEC-006), dan `image_gc` (SPEC-011).
 ///
 /// # Errors
 ///
 /// [`WorkerError`] bila pendaftaran gagal (nama ganda, kebijakan salah, shutdown, atau nama
 /// Consumer ganda).
-pub fn register_all(sup: &SupervisorHandle, pool: &PgPool) -> Result<(), WorkerError> {
+pub fn register_all(
+    sup: &SupervisorHandle,
+    pool: &PgPool,
+    files: Arc<dyn FileStore>,
+) -> Result<(), WorkerError> {
     outbox::register(
         sup,
         pool.clone(),
         Arc::new(SystemClock),
         outbox::consumers(),
     )?;
-    admin_cleanup::register(sup, pool.clone(), Arc::new(SystemClock))
+    admin_cleanup::register(sup, pool.clone(), Arc::new(SystemClock))?;
+    image_gc::register(sup, pool.clone(), Arc::new(SystemClock), files)
 }
 
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // Kode uji (standards 2.1).
@@ -37,12 +44,21 @@ mod tests {
     use std::time::Duration;
     use supervisor::{JobStatus, Supervisor, SupervisorError};
 
+    fn memory_files() -> Arc<dyn FileStore> {
+        Arc::new(file_store::MemoryFileStore::new(Arc::new(SystemClock)))
+    }
+
     // TC-066: dengan database, kedua job berstatus Running; mendaftar dua kali ditolak.
     #[sqlx::test(migrations = "../../migrations")]
     async fn registers_dispatch_and_cleanup_as_running_jobs(pool: PgPool) {
+        // Dengan pelanggan log aktif, isi job (termasuk baris log) benar-benar dijalankan.
+        let _ = tracing_subscriber::fmt()
+            .with_max_level(tracing::Level::INFO)
+            .with_test_writer()
+            .try_init();
         let sup = Supervisor::new(Arc::new(SystemClock));
-        register_all(&sup.handle(), &pool).unwrap();
-        tokio::time::sleep(Duration::from_millis(500)).await;
+        register_all(&sup.handle(), &pool, memory_files()).unwrap();
+        tokio::time::sleep(Duration::from_millis(1500)).await;
         let health = sup.health().snapshot();
         let seen: Vec<_> = health.iter().map(|job| (job.name, job.status)).collect();
         assert_eq!(
@@ -50,10 +66,11 @@ mod tests {
             [
                 ("outbox_dispatch", JobStatus::Running),
                 ("outbox_cleanup", JobStatus::Running),
-                ("cleanup_admin_sessions", JobStatus::Running)
+                ("cleanup_admin_sessions", JobStatus::Running),
+                ("image_gc", JobStatus::Running)
             ]
         );
-        let again = register_all(&sup.handle(), &pool).unwrap_err();
+        let again = register_all(&sup.handle(), &pool, memory_files()).unwrap_err();
         assert!(matches!(
             again,
             WorkerError::Supervisor(SupervisorError::JobNameDuplicate)
@@ -70,7 +87,7 @@ mod tests {
             .await
             .unwrap();
         let sup = Supervisor::new(Arc::new(SystemClock));
-        register_all(&sup.handle(), &pool).unwrap();
+        register_all(&sup.handle(), &pool, memory_files()).unwrap();
         tokio::time::sleep(Duration::from_millis(500)).await;
         let outbox_jobs = sup
             .health()

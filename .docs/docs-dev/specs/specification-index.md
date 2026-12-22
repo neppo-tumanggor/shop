@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.26 | 2026-12-21 | Neppo | Draf |
+| 0.27 | 2026-12-21 | Neppo | Draf |
 
 > Daftar induk semua spesifikasi (spec) untuk pengembangan **spec-driven**. Setiap fitur atau modul dikerjakan hanya setelah spec-nya berstatus **Disetujui**. Spec menurunkan kebutuhan dari dokumen di atasnya (`../../02-srs.md`, `../prd.md`) menjadi rancangan yang cukup rinci untuk langsung diimplementasikan dan diuji oleh AI agent.
 
@@ -119,10 +119,10 @@ Kata kunci EARS dalam bahasa Inggris, isi dalam bahasa Indonesia. Setiap kriteri
 | ID | Judul | Modul | Rujukan | Bergantung pada | Status |
 |----|-------|-------|---------|-----------------|--------|
 | [SPEC-010](SPEC-010-categories/) | Kategori: hierarki dua tingkat, slug, urutan, API admin dan publik | `domain-catalog`, `app-api` | FR-001, FR-030, US-01, US-20, TC-112–TC-125 | SPEC-002, SPEC-004, SPEC-005, SPEC-006 | **Selesai** (menunggu merge) |
-| [SPEC-011](SPEC-011-products/) | Produk, varian, dan gambar | `domain-catalog`, `file-store`, `app-api`, `app-worker` | FR-003, FR-004, FR-030, US-02, US-20, RISK-006, Q-08, Q-12, TC-007 (sisi API), TC-126–TC-145; TC-002 dan TC-011 (E2E) di SPEC-013/014 | SPEC-010 | **Disetujui**. Catatan dari SPEC-010: `catalog_products.category_id ... ON DELETE RESTRICT` dan uji hapus kategori yang punya produk (TC-118) sudah masuk spec |
-| SPEC-012 | Inventori: stok dan reservasi | `domain-inventory` | FR-031, BR-003, US-21, TC-008, TC-009 | SPEC-011 | Belum ditulis |
+| [SPEC-011](SPEC-011-products/) | Produk, varian, dan gambar | `domain-catalog`, `file-store`, `app-api`, `app-worker` | FR-003, FR-004, FR-030, US-02, US-20, RISK-006, Q-08, Q-12, TC-007 (sisi API), TC-126–TC-145; TC-002 dan TC-011 (E2E) di SPEC-013/014 | SPEC-010 | **Selesai** (menunggu merge PR 38–41 dan wave 5). Catatan dari SPEC-010: `catalog_products.category_id ... ON DELETE RESTRICT` dan uji hapus kategori yang punya produk (TC-118) sudah masuk spec |
+| SPEC-012 | Inventori: stok dan reservasi | `domain-inventory` | FR-031, BR-003, US-21, TC-008, TC-009 | SPEC-011 | Belum ditulis. Catatan dari SPEC-011: `Products` memanggil hook `init_stock` kosong saat varian dibuat (TODO SPEC-012); penjaga hapus varian bila stok atau reservasi ada ditambahkan di sini |
 | SPEC-013 | Etalase toko: beranda, kategori, pencarian, filter, detail produk | `features/catalog` | FR-001–FR-004, US-01, US-02, Q-03, TC-001 | SPEC-007, SPEC-011 | Belum ditulis. Catatan dari SPEC-010: `revalidate` 60 detik untuk `/categories` dan `/categories/{slug}` (API tetap `no-store`) |
-| SPEC-014 | Admin: kelola produk dan kategori | `features/admin/products` | FR-030, FR-031, US-20, Q-12 | SPEC-007, SPEC-011, SPEC-012 | Belum ditulis |
+| SPEC-014 | Admin: kelola produk dan kategori | `features/admin/products` | FR-030, FR-031, US-20, Q-12 | SPEC-007, SPEC-011, SPEC-012 | Belum ditulis. Catatan dari SPEC-011: aksi massal (`POST /admin/products/bulk`) dan saran nonaktifkan dipindah ke sini; `GET /search` ke SPEC-013 |
 
 ### M3 — Pesanan dan pembayaran
 | ID | Judul | Modul | Rujukan | Bergantung pada | Status |
@@ -131,7 +131,7 @@ Kata kunci EARS dalam bahasa Inggris, isi dalam bahasa Indonesia. Setiap kriteri
 | SPEC-021 | Tarif ongkir per wilayah dan pengiriman | `domain-shipping` | FR-024, FR-025, FR-027, BR-008, US-30, TC-010, TC-027 | SPEC-005 | Belum ditulis |
 | SPEC-022 | Checkout dan pembuatan pesanan | `domain-sales`, `features/checkout` | FR-006, BR-004, US-03, `ui-ux-design` 4.1, TC-003 | SPEC-012, SPEC-020, SPEC-021, SPEC-024 | Belum ditulis |
 | SPEC-023 | Siklus status pesanan dan job otomatis | `domain-sales`, `app-worker` | FR-026, FR-028, FR-032, BR-002, BR-009, TC-026, TC-028 | SPEC-003, SPEC-022 | Belum ditulis |
-| SPEC-024 | Pembayaran manual dan antarmuka plugin | `domain-payment`, `payment-manual` | FR-020–FR-023, BR-005, ADR-005, TC-006, TC-008 | SPEC-004, SPEC-005 | Belum ditulis |
+| SPEC-024 | Pembayaran manual dan antarmuka plugin | `domain-payment`, `payment-manual` | FR-020–FR-023, BR-005, ADR-005, TC-006, TC-008 | SPEC-004, SPEC-005 | Belum ditulis. Catatan dari SPEC-011: pakai crate `file-store` (ADR-017) untuk bukti pembayaran, dengan awalan kunci sendiri |
 | SPEC-025 | Halaman pesanan dan pembayaran pembeli | `features/order`, `features/payment` | FR-020, FR-021, US-04, US-05, `ui-ux-design` 4.2 | SPEC-022, SPEC-024 | Belum ditulis |
 | SPEC-026 | Admin: pemrosesan pesanan | `features/admin/orders` | FR-022, FR-025, FR-027, FR-032, US-23, `ui-ux-design` 4.3 | SPEC-023, SPEC-024 | Belum ditulis |
 
@@ -151,7 +151,7 @@ Kata kunci EARS dalam bahasa Inggris, isi dalam bahasa Indonesia. Setiap kriteri
 ### M5 — Operasional
 | ID | Judul | Modul | Rujukan | Bergantung pada | Status |
 |----|-------|-------|---------|-----------------|--------|
-| SPEC-040 | Skrip pemasangan dan `app-cli` | `deploy/install.sh`, `app-cli` | FR-050, US-40, Q-24, TC-019, TC-031 (dari SPEC-003); Caddyfile wajib memblokir `/api/v1/ready` dan `/internal/*` (dari SPEC-005); Caddy meneruskan `/api/v1/*` ke API dan sisanya ke Next.js, serta memasang CSP statis untuk halaman toko (dari SPEC-007) | M1–M4 | Belum ditulis |
+| SPEC-040 | Skrip pemasangan dan `app-cli` | `deploy/install.sh`, `app-cli` | FR-050, US-40, Q-24, TC-019, TC-031 (dari SPEC-003); Caddyfile wajib memblokir `/api/v1/ready` dan `/internal/*` (dari SPEC-005); Caddy meneruskan `/api/v1/*` ke API dan sisanya ke Next.js, serta memasang CSP statis untuk halaman toko (dari SPEC-007) | M1–M4 | Belum ditulis. Catatan dari SPEC-011: folder `FILE_STORE_ROOT` (izin `0640`, pemilik pengguna layanan), Caddy untuk media (`/api/v1/media/*`), dan backup folder ini (SPEC-042) |
 | SPEC-041 | Pembaruan versi tanpa henti | `deploy/update.sh` | FR-051, US-41, Q-25, ADR-011, TC-020 | SPEC-040 | Belum ditulis |
 | SPEC-042 | Backup dan pemulihan | `deploy/backup.sh`, `restore.sh` | FR-052, US-42, Q-17, TC-021 | SPEC-040; **keputusan lokasi backup** | Belum ditulis |
 | SPEC-043 | Pengerasan server dan pemantauan | `deploy/harden.sh`, `monitoring/` | RISK-008, RISK-013, Q-15, Q-16, ADR-014 lapis 3 | SPEC-040 | Belum ditulis |
@@ -228,3 +228,4 @@ SPEC-001 → 002 → 003 → 005 → 004 → 006 → 007 (M1 selesai), lalu ikut
 | 0.24 | 2026-12-21 | SPEC-010 diimplementasikan, status Selesai (menunggu merge) | Claude |
 | 0.25 | 2026-12-21 | SPEC-011 ditulis, status Ditinjau | Neppo, Claude |
 | 0.26 | 2026-12-21 | SPEC-011 Disetujui | Neppo |
+| 0.27 | 2026-12-21 | SPEC-011 diimplementasikan (wave 1–5), menunggu merge; catatan untuk SPEC-012/013/014/024/040 | Claude |

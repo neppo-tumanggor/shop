@@ -34,7 +34,7 @@ backend/crates/domain-catalog/src/
 │   ├── image.rs                # inspect_image (byte→ImageInfo), process_image (byte→byte), plan gambar (R6, R7)
 │   ├── product_plan.rs         # plan_create_product, plan_update_product, plan_delete_product   (R9, R10)
 │   ├── listing.rs              # Cursor, SortKey, visibilitas publik, kartu dan detail publik   (R12)
-│   └── events.rs               # + ProdukDiubah (payload, diff varian)                          (R13)
+│   └── product_events.rs       # ProdukDiubah (payload, diff varian), berkas terpisah dari events.rs (R13)
 ├── application/
 │   ├── products.rs             # Products: list, get, create, update, delete, public_list, public_by_slug
 │   └── images.rs               # Images: upload, get_staged, serve, gc
@@ -213,7 +213,7 @@ impl Images {
 | `PRODUCT_SLUG_TAKEN` | 409 | "Alamat (slug) itu sudah dipakai produk lain." |
 | `SKU_TAKEN` | 409 | "SKU sudah dipakai varian lain: {daftar}." |
 | `IMAGE_INVALID` | 422 | "Berkas bukan gambar JPEG, PNG, atau WebP yang sah, atau ukurannya melebihi batas (maksimal 4.000 piksel per sisi dan 12 juta piksel)." |
-| `SERVICE_UNAVAILABLE` (bawaan SPEC-005) | 503 | pesan bawaan; dipakai bila antrean pemrosesan gambar penuh |
+| `SERVICE_OVERLOADED` (bawaan SPEC-005) | 503 | pesan bawaan; dipakai bila antrean pemrosesan gambar penuh |
 | `PAYLOAD_TOO_LARGE` (bawaan) | 413 | gambar melebihi 5 MB |
 
 ### C5. Rute — R8, R11, R12
@@ -367,7 +367,7 @@ Model referensi: `RefCatalog` menyimpan produk, varian, dan gambar sebagai struk
 | Tidak ada atau tak tampil (publik) | Respons sama persis untuk keduanya | 404 `NOT_FOUND` |
 | Berkas bukan gambar sah, dimensi melebihi batas | Tidak ada yang disimpan | 422 `IMAGE_INVALID` |
 | Berkas > 5 MB | Pembacaan dihentikan | 413 `PAYLOAD_TOO_LARGE` |
-| Antrean pemrosesan gambar penuh (> 10 dtk) | Tidak ada yang disimpan | 503 `SERVICE_UNAVAILABLE` |
+| Antrean pemrosesan gambar penuh (> 10 dtk) | Tidak ada yang disimpan | 503 `SERVICE_OVERLOADED` |
 | `cursor` tidak sah | — | 422 (kolom `cursor`) |
 | Hapus kategori yang masih dipakai produk | Tidak ada perubahan | 409 `CATEGORY_NOT_EMPTY` |
 | Berkas gagal ditulis ke `FileStore` | Tidak ada baris dibuat | 500 `INTERNAL_ERROR` |

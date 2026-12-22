@@ -62,8 +62,12 @@ fn lint(document: &Value) -> Vec<String> {
                 problems.push(format!("{at}: tanpa respons 2xx"));
             }
             for (status, response) in success {
+                // Respons berkas (mis. gambar) tanpa badan JSON tidak memerlukan contoh JSON.
                 let media = &response["content"]["application/json"];
-                if media.get("example").is_none()
+                let json_body = response["content"].get("application/json").is_some()
+                    || response.get("content").is_none();
+                if json_body
+                    && media.get("example").is_none()
                     && media.get("examples").is_none()
                     && status != "204"
                 {
@@ -138,11 +142,13 @@ fn doc_lint_p8_the_document_has_health_and_admin_and_internal_routes_are_absent(
         .cloned()
         .collect();
     assert!(paths.contains(&"/health".to_owned()));
-    assert!(
-        paths
-            .iter()
-            .all(|p| p == "/health" || p.starts_with("/admin/") || p.starts_with("/categories"))
-    );
+    assert!(paths.iter().all(|p| {
+        p == "/health"
+            || p.starts_with("/admin/")
+            || p.starts_with("/categories")
+            || p.starts_with("/products")
+            || p.starts_with("/media/")
+    }));
     for required in [
         "/admin/auth/login",
         "/admin/auth/totp",
@@ -155,6 +161,13 @@ fn doc_lint_p8_the_document_has_health_and_admin_and_internal_routes_are_absent(
         "/admin/users/{id}/totp/reset",
         "/admin/roles",
         "/admin/categories",
+        "/admin/products",
+        "/admin/products/{id}",
+        "/admin/uploads/images",
+        "/admin/uploads/images/{id}",
+        "/products",
+        "/products/{slug}",
+        "/media/images/{id}",
         "/admin/categories/{id}",
         "/admin/categories/order",
         "/categories",

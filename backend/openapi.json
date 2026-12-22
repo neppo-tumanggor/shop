@@ -1254,6 +1254,720 @@
         "x-permission": "authenticated"
       }
     },
+    "/admin/products": {
+      "get": {
+        "tags": [
+          "admin-products"
+        ],
+        "summary": "Daftar produk (kursor, terbaru diubah lebih dulu)",
+        "operationId": "adminListProducts",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "path",
+            "description": "Substring nama atau SKU, tanpa membedakan huruf.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "category_id",
+            "in": "path",
+            "description": "Kategori; kategori utama mencakup subkategorinya.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "active",
+            "in": "path",
+            "description": "Hanya aktif atau tidak aktif.",
+            "required": true,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "path",
+            "description": "Jumlah per halaman (bawaan 25, maksimal 100).",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "path",
+            "description": "Kursor dari `next_cursor`.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Satu halaman ringkasan produk",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "active": true,
+                      "category_id": "0193a1b2-0000-7000-8000-0000000000c1",
+                      "id": "0193a1b2-0000-7000-8000-0000000000d1",
+                      "image": null,
+                      "name": "Kaos Polos",
+                      "price_max": 60000,
+                      "price_min": 50000,
+                      "slug": "kaos-polos",
+                      "updated_at": "2026-12-21T03:00:00Z",
+                      "variant_count": 2
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "products.read"
+      },
+      "post": {
+        "tags": [
+          "admin-products"
+        ],
+        "summary": "Membuat produk beserta varian dan gambar secara atomik",
+        "operationId": "adminCreateProduct",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Produk dibuat; header Location menunjuk produk itu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductView"
+                },
+                "example": {
+                  "active": true,
+                  "category_id": "0193a1b2-0000-7000-8000-0000000000c1",
+                  "created_at": "2026-12-21T03:00:00Z",
+                  "description": null,
+                  "id": "0193a1b2-0000-7000-8000-0000000000d1",
+                  "images": [
+                    {
+                      "alt": null,
+                      "height": 600,
+                      "id": "0193a1b2-0000-7000-8000-0000000000f1",
+                      "position": 0,
+                      "url": "/api/v1/media/images/0193a1b2-0000-7000-8000-0000000000f1",
+                      "width": 800
+                    }
+                  ],
+                  "name": "Kaos Polos",
+                  "price_max": 60000,
+                  "price_min": 50000,
+                  "slug": "kaos-polos",
+                  "updated_at": "2026-12-21T03:00:00Z",
+                  "variants": [
+                    {
+                      "active": true,
+                      "id": "0193a1b2-0000-7000-8000-0000000000e1",
+                      "label": "M",
+                      "options": [
+                        {
+                          "name": "Ukuran",
+                          "value": "M"
+                        }
+                      ],
+                      "position": 0,
+                      "price": 50000,
+                      "sku": "KAOS-POLOS-1",
+                      "weight_gram": 200
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PRODUCT_SLUG_TAKEN atau SKU_TAKEN"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "products.write"
+      }
+    },
+    "/admin/products/{id}": {
+      "get": {
+        "tags": [
+          "admin-products"
+        ],
+        "summary": "Satu produk lengkap dengan varian dan gambar",
+        "operationId": "adminGetProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id produk",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Produk",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductView"
+                },
+                "example": {
+                  "active": true,
+                  "category_id": "0193a1b2-0000-7000-8000-0000000000c1",
+                  "created_at": "2026-12-21T03:00:00Z",
+                  "description": null,
+                  "id": "0193a1b2-0000-7000-8000-0000000000d1",
+                  "images": [
+                    {
+                      "alt": null,
+                      "height": 600,
+                      "id": "0193a1b2-0000-7000-8000-0000000000f1",
+                      "position": 0,
+                      "url": "/api/v1/media/images/0193a1b2-0000-7000-8000-0000000000f1",
+                      "width": 800
+                    }
+                  ],
+                  "name": "Kaos Polos",
+                  "price_max": 60000,
+                  "price_min": 50000,
+                  "slug": "kaos-polos",
+                  "updated_at": "2026-12-21T03:00:00Z",
+                  "variants": [
+                    {
+                      "active": true,
+                      "id": "0193a1b2-0000-7000-8000-0000000000e1",
+                      "label": "M",
+                      "options": [
+                        {
+                          "name": "Ukuran",
+                          "value": "M"
+                        }
+                      ],
+                      "position": 0,
+                      "price": 50000,
+                      "sku": "KAOS-POLOS-1",
+                      "weight_gram": 200
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produk tidak ditemukan (NOT_FOUND)"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "products.read"
+      },
+      "delete": {
+        "tags": [
+          "admin-products"
+        ],
+        "summary": "Menghapus produk, varian, dan baris gambarnya secara permanen",
+        "operationId": "adminDeleteProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id produk",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Produk dihapus"
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produk tidak ditemukan (NOT_FOUND)"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "products.write"
+      },
+      "patch": {
+        "tags": [
+          "admin-products"
+        ],
+        "summary": "Mengubah sebagian kolom produk; variants dan images menggantikan seluruhnya bila dikirim",
+        "operationId": "adminUpdateProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id produk",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Produk diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductView"
+                },
+                "example": {
+                  "active": true,
+                  "category_id": "0193a1b2-0000-7000-8000-0000000000c1",
+                  "created_at": "2026-12-21T03:00:00Z",
+                  "description": null,
+                  "id": "0193a1b2-0000-7000-8000-0000000000d1",
+                  "images": [
+                    {
+                      "alt": null,
+                      "height": 600,
+                      "id": "0193a1b2-0000-7000-8000-0000000000f1",
+                      "position": 0,
+                      "url": "/api/v1/media/images/0193a1b2-0000-7000-8000-0000000000f1",
+                      "width": 800
+                    }
+                  ],
+                  "name": "Kaos Polos",
+                  "price_max": 60000,
+                  "price_min": 50000,
+                  "slug": "kaos-polos",
+                  "updated_at": "2026-12-21T03:00:00Z",
+                  "variants": [
+                    {
+                      "active": true,
+                      "id": "0193a1b2-0000-7000-8000-0000000000e1",
+                      "label": "M",
+                      "options": [
+                        {
+                          "name": "Ukuran",
+                          "value": "M"
+                        }
+                      ],
+                      "position": 0,
+                      "price": 50000,
+                      "sku": "KAOS-POLOS-1",
+                      "weight_gram": 200
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produk tidak ditemukan (NOT_FOUND)"
+          },
+          "409": {
+            "description": "PRODUCT_SLUG_TAKEN atau SKU_TAKEN"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "products.write"
+      }
+    },
     "/admin/roles": {
       "get": {
         "tags": [
@@ -1355,6 +2069,234 @@
           }
         },
         "x-permission": "users.manage"
+      }
+    },
+    "/admin/uploads/images": {
+      "post": {
+        "tags": [
+          "admin-uploads"
+        ],
+        "summary": "Mengunggah gambar produk (multipart, satu bagian `file`)",
+        "operationId": "adminUploadImage",
+        "requestBody": {
+          "description": "Satu bagian bernama `file`: JPEG, PNG, atau WebP, paling besar 5 MB",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Gambar diproses dan disimpan sebagai Staged_Image",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StagedImageResponse"
+                },
+                "example": {
+                  "bytes": 52311,
+                  "content_type": "image/jpeg",
+                  "height": 600,
+                  "id": "0193a1b2-0000-7000-8000-0000000000f1",
+                  "url": "/api/v1/media/images/0193a1b2-0000-7000-8000-0000000000f1",
+                  "width": 800
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Berkas lebih dari 5 MB (PAYLOAD_TOO_LARGE)"
+          },
+          "415": {
+            "description": "Bukan multipart/form-data (UNSUPPORTED_MEDIA_TYPE)"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "products.write"
+      }
+    },
+    "/admin/uploads/images/{id}": {
+      "get": {
+        "tags": [
+          "admin-uploads"
+        ],
+        "summary": "Berkas Staged_Image untuk pratinjau admin",
+        "operationId": "adminGetStagedImage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id gambar",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berkas gambar",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tidak ada atau sudah terlampir ke produk (NOT_FOUND)"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "products.read"
       }
     },
     "/admin/users": {
@@ -2190,10 +3132,548 @@
         },
         "x-permission": "public"
       }
+    },
+    "/media/images/{id}": {
+      "get": {
+        "tags": [
+          "media"
+        ],
+        "summary": "Berkas gambar produk (cache imutabel, ETag)",
+        "operationId": "getImage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id gambar",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berkas gambar",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "If-None-Match cocok; tanpa badan"
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tidak ada, id tak sah, atau masih Staged_Image (NOT_FOUND)"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "public"
+      }
+    },
+    "/products": {
+      "get": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Daftar produk yang tampil di toko",
+        "operationId": "listProducts",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "path",
+            "description": "Slug kategori; kategori utama mencakup subkategori aktifnya.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "path",
+            "description": "`newest` (bawaan), `price_asc`, atau `price_desc`.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "path",
+            "description": "Jumlah per halaman (bawaan 24, maksimal 60).",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "path",
+            "description": "Kursor dari `next_cursor`; hanya berlaku untuk `sort` yang sama.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Satu halaman kartu produk",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProductListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "category": {
+                        "name": "Kaos",
+                        "slug": "kaos"
+                      },
+                      "id": "0193a1b2-0000-7000-8000-0000000000d1",
+                      "image": {
+                        "alt": null,
+                        "height": 600,
+                        "url": "/api/v1/media/images/0193a1b2-0000-7000-8000-0000000000f1",
+                        "width": 800
+                      },
+                      "name": "Kaos Polos",
+                      "price_max": 60000,
+                      "price_min": 50000,
+                      "slug": "kaos-polos"
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "public"
+      }
+    },
+    "/products/{slug}": {
+      "get": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Detail produk menurut slug",
+        "operationId": "getProduct",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "description": "Slug produk",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Produk tampil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProductView"
+                },
+                "example": {
+                  "ancestors": [],
+                  "category": {
+                    "name": "Kaos",
+                    "slug": "kaos"
+                  },
+                  "description": null,
+                  "id": "0193a1b2-0000-7000-8000-0000000000d1",
+                  "images": [],
+                  "name": "Kaos Polos",
+                  "options": [
+                    {
+                      "name": "Ukuran",
+                      "values": [
+                        "M",
+                        "L"
+                      ]
+                    }
+                  ],
+                  "price_max": 60000,
+                  "price_min": 50000,
+                  "slug": "kaos-polos",
+                  "variants": [
+                    {
+                      "id": "0193a1b2-0000-7000-8000-0000000000e1",
+                      "label": "M",
+                      "options": [
+                        {
+                          "name": "Ukuran",
+                          "value": "M"
+                        }
+                      ],
+                      "price": 50000
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tidak ada atau tidak tampil (NOT_FOUND); sama untuk slug tidak sah"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "public"
+      }
     }
   },
   "components": {
     "schemas": {
+      "AdminProductListResponse": {
+        "type": "object",
+        "description": "Satu halaman daftar produk admin.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminProductSummaryView"
+            },
+            "description": "Ringkasan produk."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kursor buram halaman berikutnya; `null` bila habis."
+          }
+        }
+      },
+      "AdminProductSummaryView": {
+        "type": "object",
+        "description": "Ringkasan produk di daftar admin.",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "category_id",
+          "active",
+          "variant_count",
+          "updated_at"
+        ],
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "description": "Status aktif."
+          },
+          "category_id": {
+            "type": "string",
+            "description": "Id kategori."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id produk."
+          },
+          "image": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SummaryImageView",
+                "description": "Gambar utama; `null` bila belum ada."
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama."
+          },
+          "price_max": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Harga tertinggi varian aktif; `null` bila tidak ada."
+          },
+          "price_min": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Harga terendah varian aktif; `null` bila tidak ada."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Slug."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Waktu terakhir diubah (RFC 3339, UTC)."
+          },
+          "variant_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Jumlah varian."
+          }
+        }
+      },
+      "AdminProductView": {
+        "type": "object",
+        "description": "Produk lengkap untuk admin.",
+        "required": [
+          "id",
+          "category_id",
+          "name",
+          "slug",
+          "active",
+          "variants",
+          "images",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "description": "Status aktif yang diatur admin."
+          },
+          "category_id": {
+            "type": "string",
+            "description": "Id kategori."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Waktu dibuat (RFC 3339, UTC)."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Deskripsi; `null` bila kosong."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id produk."
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductImageView"
+            },
+            "description": "Gambar terurut."
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama."
+          },
+          "price_max": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Harga tertinggi varian aktif; `null` bila tidak ada varian aktif."
+          },
+          "price_min": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Harga terendah varian aktif; `null` bila tidak ada varian aktif."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Slug."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Waktu terakhir diubah (RFC 3339, UTC)."
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VariantView"
+            },
+            "description": "Varian terurut."
+          }
+        }
+      },
       "ApiError": {
         "type": "object",
         "description": "Badan error di kawat.",
@@ -2236,6 +3716,24 @@
               "$ref": "#/components/schemas/CategoryView"
             },
             "description": "Semua kategori."
+          }
+        }
+      },
+      "CategoryRefView": {
+        "type": "object",
+        "description": "Rujukan kategori.",
+        "required": [
+          "name",
+          "slug"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nama."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Slug."
           }
         }
       },
@@ -2366,6 +3864,62 @@
         },
         "additionalProperties": false
       },
+      "CreateProductRequest": {
+        "type": "object",
+        "description": "Masukan produk baru.",
+        "required": [
+          "name",
+          "category_id",
+          "variants"
+        ],
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Status aktif; bawaan `true`."
+          },
+          "category_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Id kategori."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Deskripsi teks polos (≤ 5000 karakter)."
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImageRequest"
+            },
+            "description": "Gambar terurut (maksimal 10)."
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama (1–120 karakter)."
+          },
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Slug; bila kosong dibuat dari nama."
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VariantRequest"
+            },
+            "description": "Varian (minimal satu)."
+          }
+        },
+        "additionalProperties": false
+      },
       "CreateUserRequest": {
         "type": "object",
         "description": "Masukan akun baru.",
@@ -2474,6 +4028,28 @@
           }
         }
       },
+      "ImageRequest": {
+        "type": "object",
+        "description": "Gambar pada permintaan.",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "alt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Teks alternatif (≤ 125 karakter)."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Id gambar (hasil unggahan atau gambar produk ini)."
+          }
+        },
+        "additionalProperties": false
+      },
       "LoginRequest": {
         "type": "object",
         "description": "Masukan langkah pertama login.",
@@ -2564,6 +4140,25 @@
           }
         }
       },
+      "OptionPairBody": {
+        "type": "object",
+        "description": "Satu pasang pilihan varian.",
+        "required": [
+          "name",
+          "value"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nama pilihan, mis. `Ukuran`."
+          },
+          "value": {
+            "type": "string",
+            "description": "Nilai pilihan, mis. `M`."
+          }
+        },
+        "additionalProperties": false
+      },
       "Page": {
         "type": "object",
         "description": "Bentuk satu halaman hasil (cermin `shared_kernel::Page`); `items` diganti tipe item tiap endpoint.",
@@ -2639,6 +4234,51 @@
           "role": {
             "type": "string",
             "description": "Peran: `owner`, `admin`, atau `staff`."
+          }
+        }
+      },
+      "ProductImageView": {
+        "type": "object",
+        "description": "Gambar produk pada respons admin.",
+        "required": [
+          "id",
+          "url",
+          "position",
+          "width",
+          "height"
+        ],
+        "properties": {
+          "alt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Teks alternatif; `null` bila kosong."
+          },
+          "height": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tinggi (piksel).",
+            "minimum": 0
+          },
+          "id": {
+            "type": "string",
+            "description": "Id gambar."
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Urutan mulai 0; 0 adalah gambar utama."
+          },
+          "url": {
+            "type": "string",
+            "description": "URL relatif `/api/v1/media/images/{id}`."
+          },
+          "width": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Lebar (piksel).",
+            "minimum": 0
           }
         }
       },
@@ -2725,6 +4365,40 @@
           }
         }
       },
+      "PublicImageView": {
+        "type": "object",
+        "description": "Gambar untuk toko.",
+        "required": [
+          "url",
+          "width",
+          "height"
+        ],
+        "properties": {
+          "alt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Teks alternatif; `null` berarti penampil memakai nama produk."
+          },
+          "height": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tinggi (piksel).",
+            "minimum": 0
+          },
+          "url": {
+            "type": "string",
+            "description": "URL relatif `/api/v1/media/images/{id}`."
+          },
+          "width": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Lebar (piksel).",
+            "minimum": 0
+          }
+        }
+      },
       "PublicNodeView": {
         "type": "object",
         "description": "Satu kategori tanpa data internal.",
@@ -2752,6 +4426,212 @@
           "slug": {
             "type": "string",
             "description": "Slug untuk alamat halaman."
+          }
+        }
+      },
+      "PublicOptionView": {
+        "type": "object",
+        "description": "Sumbu pilihan beserta nilainya.",
+        "required": [
+          "name",
+          "values"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nama pilihan."
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Nilai menurut urutan kemunculan."
+          }
+        }
+      },
+      "PublicProductCardView": {
+        "type": "object",
+        "description": "Kartu produk di daftar toko.",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "price_min",
+          "price_max",
+          "category"
+        ],
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/CategoryRefView",
+            "description": "Kategori."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id produk."
+          },
+          "image": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PublicImageView",
+                "description": "Gambar utama; `null` bila belum ada."
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama."
+          },
+          "price_max": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Harga tertinggi varian aktif (rupiah)."
+          },
+          "price_min": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Harga terendah varian aktif (rupiah)."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Slug."
+          }
+        }
+      },
+      "PublicProductListResponse": {
+        "type": "object",
+        "description": "Satu halaman daftar produk.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicProductCardView"
+            },
+            "description": "Kartu produk."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kursor buram halaman berikutnya; `null` bila habis."
+          }
+        }
+      },
+      "PublicProductView": {
+        "type": "object",
+        "description": "Detail produk untuk toko.",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "price_min",
+          "price_max",
+          "images",
+          "options",
+          "variants",
+          "category",
+          "ancestors"
+        ],
+        "properties": {
+          "ancestors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryRefView"
+            },
+            "description": "Leluhur kategori untuk jejak navigasi, dari yang teratas."
+          },
+          "category": {
+            "$ref": "#/components/schemas/CategoryRefView",
+            "description": "Kategori."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Deskripsi teks polos; `null` bila kosong."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id produk."
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicImageView"
+            },
+            "description": "Gambar terurut."
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicOptionView"
+            },
+            "description": "Sumbu pilihan."
+          },
+          "price_max": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Harga tertinggi varian aktif."
+          },
+          "price_min": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Harga terendah varian aktif."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Slug."
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicVariantView"
+            },
+            "description": "Varian aktif terurut."
+          }
+        }
+      },
+      "PublicVariantView": {
+        "type": "object",
+        "description": "Varian aktif untuk toko.",
+        "required": [
+          "id",
+          "label",
+          "options",
+          "price"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id varian."
+          },
+          "label": {
+            "type": "string",
+            "description": "Label tampilan."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionPairBody"
+            },
+            "description": "Pilihan terurut."
+          },
+          "price": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Harga (rupiah)."
           }
         }
       },
@@ -2819,6 +4699,75 @@
           }
         }
       },
+      "StagedImageResponse": {
+        "type": "object",
+        "description": "Hasil unggahan: `Staged_Image` yang dapat dilampirkan ke produk.",
+        "required": [
+          "id",
+          "url",
+          "width",
+          "height",
+          "bytes",
+          "content_type"
+        ],
+        "properties": {
+          "bytes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Ukuran berkas akhir (byte).",
+            "minimum": 0
+          },
+          "content_type": {
+            "type": "string",
+            "description": "`image/jpeg` atau `image/png`."
+          },
+          "height": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tinggi akhir (piksel).",
+            "minimum": 0
+          },
+          "id": {
+            "type": "string",
+            "description": "Id gambar."
+          },
+          "url": {
+            "type": "string",
+            "description": "URL relatif `/api/v1/media/images/{id}` (publik setelah dilampirkan)."
+          },
+          "width": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Lebar akhir (piksel).",
+            "minimum": 0
+          }
+        }
+      },
+      "SummaryImageView": {
+        "type": "object",
+        "description": "Gambar utama pada ringkasan.",
+        "required": [
+          "id",
+          "url"
+        ],
+        "properties": {
+          "alt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Teks alternatif; `null` bila kosong."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id gambar."
+          },
+          "url": {
+            "type": "string",
+            "description": "URL relatif."
+          }
+        }
+      },
       "TotpRequest": {
         "type": "object",
         "description": "Masukan langkah kedua login.",
@@ -2878,6 +4827,69 @@
               "null"
             ],
             "description": "Slug baru."
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateProductRequest": {
+        "type": "object",
+        "description": "Perubahan sebagian; kolom yang tidak dikirim tidak diubah. `variants` dan `images` bila\ndikirim adalah daftar lengkap yang menggantikan seluruhnya.",
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Status aktif baru."
+          },
+          "category_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Kategori baru."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Deskripsi baru; `null` mengosongkan."
+          },
+          "images": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ImageRequest"
+            },
+            "description": "Daftar gambar lengkap."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Nama baru."
+          },
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Slug baru."
+          },
+          "variants": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/VariantRequest"
+            },
+            "description": "Daftar varian lengkap."
           }
         },
         "additionalProperties": false
@@ -2978,6 +4990,112 @@
           "totp_state": {
             "type": "string",
             "description": "Status 2FA: `none`, `pending`, atau `active`."
+          }
+        }
+      },
+      "VariantRequest": {
+        "type": "object",
+        "description": "Varian pada permintaan buat atau ubah.",
+        "required": [
+          "price",
+          "weight_gram"
+        ],
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Dapat dibeli; bawaan `true`."
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Id varian lama yang dipertahankan; kosong untuk varian baru."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionPairBody"
+            },
+            "description": "Pilihan terurut; kosong untuk produk tanpa pilihan."
+          },
+          "price": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Harga dalam rupiah (lebih dari 0)."
+          },
+          "sku": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "SKU; kosong berarti pertahankan (lama) atau buat otomatis (baru)."
+          },
+          "weight_gram": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Berat dalam gram.",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "VariantView": {
+        "type": "object",
+        "description": "Varian pada respons admin.",
+        "required": [
+          "id",
+          "sku",
+          "options",
+          "label",
+          "price",
+          "weight_gram",
+          "active",
+          "position"
+        ],
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "description": "Dapat dibeli."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id varian."
+          },
+          "label": {
+            "type": "string",
+            "description": "Label tampilan turunan."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionPairBody"
+            },
+            "description": "Pilihan terurut."
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Urutan mulai 0."
+          },
+          "price": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Harga (rupiah)."
+          },
+          "sku": {
+            "type": "string",
+            "description": "SKU (huruf besar)."
+          },
+          "weight_gram": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Berat (gram).",
+            "minimum": 0
           }
         }
       }

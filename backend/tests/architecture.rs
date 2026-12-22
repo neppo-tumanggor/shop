@@ -128,6 +128,8 @@ fn allowed_graph() -> Graph {
             "notification",
             "domain-audit",
             "domain-admin-access",
+            // SPEC-011: job `image_gc` memakai `Images::gc` dari Katalog.
+            "domain-catalog",
             "supervisor",
             "outbox",
             "file-store",
