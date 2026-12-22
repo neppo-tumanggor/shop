@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT variant_id AS \"variant_id!\" FROM inventory_reservations\n         WHERE variant_id = ANY($1) AND status = 'reserved'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "variant_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory_reservations",
+            "name": "variant_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "39f48d7551358383589a66e21b49a121e8f7e1514fa7d8aad253f91134f40072"
+}

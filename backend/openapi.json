@@ -1056,6 +1056,702 @@
         "x-permission": "products.write"
       }
     },
+    "/admin/inventory/adjustments": {
+      "post": {
+        "tags": [
+          "admin-inventory"
+        ],
+        "summary": "Penyesuaian stok atomik (1 sampai 100 butir)",
+        "operationId": "adminAdjustStock",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Stok terkini tiap butir",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdjustmentResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "available": 9,
+                      "effective_threshold": 5,
+                      "label": "M / Hitam",
+                      "low": false,
+                      "low_stock_threshold": null,
+                      "on_hand": 12,
+                      "product": {
+                        "id": "0193a1b2-0000-7000-8000-0000000000d1",
+                        "name": "Kaos Polos"
+                      },
+                      "reserved": 3,
+                      "sku": "KAOS-M-HITAM",
+                      "updated_at": "2026-12-22T08:00:00Z",
+                      "variant_active": true,
+                      "variant_id": "0193a1b2-0000-7000-8000-0000000000e1"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STOCK_BELOW_RESERVED: stok akan lebih kecil dari yang ditahan"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "products.write"
+      }
+    },
+    "/admin/inventory/stock": {
+      "get": {
+        "tags": [
+          "admin-inventory"
+        ],
+        "summary": "Daftar stok (Available menaik, lalu id varian), dapat disaring",
+        "operationId": "adminListStock",
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "description": "Hanya varian produk ini; produk yang tidak ada memberi daftar kosong.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "path",
+            "description": "`low` atau `out`.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "path",
+            "description": "Jumlah per halaman (bawaan 50, maksimal 100).",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "path",
+            "description": "Kursor dari halaman sebelumnya.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Satu halaman stok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "available": 9,
+                      "effective_threshold": 5,
+                      "label": "M / Hitam",
+                      "low": false,
+                      "low_stock_threshold": null,
+                      "on_hand": 12,
+                      "product": {
+                        "id": "0193a1b2-0000-7000-8000-0000000000d1",
+                        "name": "Kaos Polos"
+                      },
+                      "reserved": 3,
+                      "sku": "KAOS-M-HITAM",
+                      "updated_at": "2026-12-22T08:00:00Z",
+                      "variant_active": true,
+                      "variant_id": "0193a1b2-0000-7000-8000-0000000000e1"
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "products.read"
+      }
+    },
+    "/admin/inventory/stock/{variant_id}": {
+      "get": {
+        "tags": [
+          "admin-inventory"
+        ],
+        "summary": "Stok satu varian",
+        "operationId": "adminGetStock",
+        "parameters": [
+          {
+            "name": "variant_id",
+            "in": "path",
+            "description": "Id varian",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockView"
+                },
+                "example": {
+                  "available": 9,
+                  "effective_threshold": 5,
+                  "label": "M / Hitam",
+                  "low": false,
+                  "low_stock_threshold": null,
+                  "on_hand": 12,
+                  "product": {
+                    "id": "0193a1b2-0000-7000-8000-0000000000d1",
+                    "name": "Kaos Polos"
+                  },
+                  "reserved": 3,
+                  "sku": "KAOS-M-HITAM",
+                  "updated_at": "2026-12-22T08:00:00Z",
+                  "variant_active": true,
+                  "variant_id": "0193a1b2-0000-7000-8000-0000000000e1"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Stok tidak ditemukan (NOT_FOUND)"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "products.read"
+      },
+      "patch": {
+        "tags": [
+          "admin-inventory"
+        ],
+        "summary": "Mengubah batas stok menipis varian",
+        "operationId": "adminUpdateStock",
+        "parameters": [
+          {
+            "name": "variant_id",
+            "in": "path",
+            "description": "Id varian",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchStockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Stok diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockView"
+                },
+                "example": {
+                  "available": 9,
+                  "effective_threshold": 5,
+                  "label": "M / Hitam",
+                  "low": false,
+                  "low_stock_threshold": null,
+                  "on_hand": 12,
+                  "product": {
+                    "id": "0193a1b2-0000-7000-8000-0000000000d1",
+                    "name": "Kaos Polos"
+                  },
+                  "reserved": 3,
+                  "sku": "KAOS-M-HITAM",
+                  "updated_at": "2026-12-22T08:00:00Z",
+                  "variant_active": true,
+                  "variant_id": "0193a1b2-0000-7000-8000-0000000000e1"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Stok tidak ditemukan (NOT_FOUND)"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "products.write"
+      }
+    },
+    "/admin/inventory/stock/{variant_id}/movements": {
+      "get": {
+        "tags": [
+          "admin-inventory"
+        ],
+        "summary": "Riwayat stok varian (terbaru lebih dulu)",
+        "operationId": "adminListStockMovements",
+        "parameters": [
+          {
+            "name": "variant_id",
+            "in": "path",
+            "description": "Id varian",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "path",
+            "description": "Jumlah per halaman (bawaan 50, maksimal 200).",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "path",
+            "description": "Kursor dari halaman sebelumnya.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Satu halaman riwayat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovementListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "admin_id": "0193a1b2-0000-7000-8000-0000000000b1",
+                      "created_at": "2026-12-22T08:00:00Z",
+                      "delta_on_hand": 10,
+                      "delta_reserved": 0,
+                      "id": "0193a1b2-0000-7000-8000-0000000000a1",
+                      "kind": "adjust",
+                      "note": "Barang masuk",
+                      "on_hand_after": 12,
+                      "order_id": null,
+                      "reserved_after": 3
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk atau sesi berakhir (AUTH_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Stok tidak ditemukan (NOT_FOUND)"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "products.read"
+      }
+    },
     "/admin/me": {
       "get": {
         "tags": [
@@ -3308,6 +4004,7 @@
                         "url": "/api/v1/media/images/0193a1b2-0000-7000-8000-0000000000f1",
                         "width": 800
                       },
+                      "in_stock": true,
                       "name": "Kaos Polos",
                       "price_max": 60000,
                       "price_min": 50000,
@@ -3423,6 +4120,7 @@
                   "slug": "kaos-polos",
                   "variants": [
                     {
+                      "available": 9,
                       "id": "0193a1b2-0000-7000-8000-0000000000e1",
                       "label": "M",
                       "options": [
@@ -3498,6 +4196,67 @@
   },
   "components": {
     "schemas": {
+      "AdjustItemRequest": {
+        "type": "object",
+        "description": "Satu butir penyesuaian.",
+        "required": [
+          "variant_id",
+          "delta"
+        ],
+        "properties": {
+          "delta": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Selisih `on_hand`, bukan nol, nilai mutlak paling banyak 1.000.000."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Catatan (paling banyak 200 karakter)."
+          },
+          "variant_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Varian yang disesuaikan."
+          }
+        },
+        "additionalProperties": false
+      },
+      "AdjustRequest": {
+        "type": "object",
+        "description": "Penyesuaian atomik 1 sampai 100 butir.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdjustItemRequest"
+            },
+            "description": "Butir penyesuaian."
+          }
+        },
+        "additionalProperties": false
+      },
+      "AdjustmentResponse": {
+        "type": "object",
+        "description": "Daftar stok yang berisi respons penyesuaian.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockView"
+            },
+            "description": "Keadaan stok terkini, urut seperti butir permintaan."
+          }
+        }
+      },
       "AdminProductListResponse": {
         "type": "object",
         "description": "Satu halaman daftar produk admin.",
@@ -4140,6 +4899,99 @@
           }
         }
       },
+      "MovementListResponse": {
+        "type": "object",
+        "description": "Satu halaman riwayat.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovementView"
+            },
+            "description": "Isi halaman, terbaru lebih dulu."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kursor halaman berikutnya; `null` bila habis."
+          }
+        }
+      },
+      "MovementView": {
+        "type": "object",
+        "description": "Satu baris riwayat stok.",
+        "required": [
+          "id",
+          "kind",
+          "delta_on_hand",
+          "delta_reserved",
+          "on_hand_after",
+          "reserved_after",
+          "created_at"
+        ],
+        "properties": {
+          "admin_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Admin pemicu; `null` bila tidak ada."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Saat dicatat (RFC 3339, UTC)."
+          },
+          "delta_on_hand": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Perubahan `on_hand`."
+          },
+          "delta_reserved": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Perubahan `reserved`."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id mutasi."
+          },
+          "kind": {
+            "type": "string",
+            "description": "`initial`, `adjust`, `reserve`, `release`, `commit`, `restock`, atau `removed`."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Catatan admin; `null` bila tidak ada."
+          },
+          "on_hand_after": {
+            "type": "integer",
+            "format": "int32",
+            "description": "`on_hand` sesudah mutasi.",
+            "minimum": 0
+          },
+          "order_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pesanan pemicu; `null` bila tidak ada."
+          },
+          "reserved_after": {
+            "type": "integer",
+            "format": "int32",
+            "description": "`reserved` sesudah mutasi.",
+            "minimum": 0
+          }
+        }
+      },
       "OptionPairBody": {
         "type": "object",
         "description": "Satu pasang pilihan varian.",
@@ -4203,6 +5055,22 @@
             "minimum": 1
           }
         }
+      },
+      "PatchStockRequest": {
+        "type": "object",
+        "description": "Mengubah batas stok menipis.",
+        "properties": {
+          "low_stock_threshold": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Bilangan bulat 0 sampai 100.000, atau `null` untuk memakai bawaan.",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
       },
       "PrincipalView": {
         "type": "object",
@@ -4279,6 +5147,24 @@
             "format": "int32",
             "description": "Lebar (piksel).",
             "minimum": 0
+          }
+        }
+      },
+      "ProductRefView": {
+        "type": "object",
+        "description": "Produk pemilik varian (keterangan dari Katalog).",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id produk."
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama produk."
           }
         }
       },
@@ -4459,7 +5345,8 @@
           "slug",
           "price_min",
           "price_max",
-          "category"
+          "category",
+          "in_stock"
         ],
         "properties": {
           "category": {
@@ -4480,6 +5367,10 @@
                 "description": "Gambar utama; `null` bila belum ada."
               }
             ]
+          },
+          "in_stock": {
+            "type": "boolean",
+            "description": "Benar bila ada varian aktif dengan stok tersedia; produk habis tetap tampil."
           },
           "name": {
             "type": "string",
@@ -4610,9 +5501,16 @@
           "id",
           "label",
           "options",
-          "price"
+          "price",
+          "available"
         ],
         "properties": {
+          "available": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Stok tersedia (bilangan bulat, 0 bila habis); petunjuk, keputusan akhir ada pada checkout.",
+            "minimum": 0
+          },
           "id": {
             "type": "string",
             "description": "Id varian."
@@ -4740,6 +5638,121 @@
             "format": "int32",
             "description": "Lebar akhir (piksel).",
             "minimum": 0
+          }
+        }
+      },
+      "StockListResponse": {
+        "type": "object",
+        "description": "Satu halaman daftar stok.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockView"
+            },
+            "description": "Isi halaman (Available menaik, lalu id varian)."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kursor halaman berikutnya; `null` bila habis."
+          }
+        }
+      },
+      "StockView": {
+        "type": "object",
+        "description": "Keadaan stok satu varian beserta keterangan Katalog.",
+        "required": [
+          "variant_id",
+          "on_hand",
+          "reserved",
+          "available",
+          "effective_threshold",
+          "low",
+          "updated_at"
+        ],
+        "properties": {
+          "available": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Stok tersedia (`on_hand - reserved`).",
+            "minimum": 0
+          },
+          "effective_threshold": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Batas yang berlaku (bawaan 5).",
+            "minimum": 0
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Label varian; `null` bila Katalog tidak lagi mengenalnya."
+          },
+          "low": {
+            "type": "boolean",
+            "description": "Benar bila tersedia pada atau di bawah batas efektif."
+          },
+          "low_stock_threshold": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Batas stok menipis yang diatur; `null` berarti bawaan.",
+            "minimum": 0
+          },
+          "on_hand": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Unit fisik yang dimiliki.",
+            "minimum": 0
+          },
+          "product": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProductRefView",
+                "description": "Produk pemilik; `null` bila Katalog tidak lagi mengenalnya."
+              }
+            ]
+          },
+          "reserved": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Unit yang ditahan pesanan yang belum dibayar.",
+            "minimum": 0
+          },
+          "sku": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "SKU varian; `null` bila Katalog tidak lagi mengenalnya."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Terakhir berubah (RFC 3339, UTC)."
+          },
+          "variant_active": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Varian aktif; `null` bila Katalog tidak lagi mengenalnya."
+          },
+          "variant_id": {
+            "type": "string",
+            "description": "Id varian."
           }
         }
       },
@@ -5121,6 +6134,10 @@
     {
       "name": "categories",
       "description": "Kategori produk untuk toko (publik)"
+    },
+    {
+      "name": "admin-inventory",
+      "description": "Stok, penyesuaian, ambang stok menipis, dan riwayat (izin products.read dan products.write)"
     }
   ]
 }

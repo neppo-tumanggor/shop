@@ -283,6 +283,32 @@ fn protected_routes() -> Vec<(Method, &'static str, Option<Permission>)> {
             "/admin/uploads/images/00000000-0000-7000-8000-000000000001",
             Some(Permission::ProductsRead),
         ),
+        // SPEC-012 (TC-157): inventori.
+        (
+            Method::GET,
+            "/admin/inventory/stock",
+            Some(Permission::ProductsRead),
+        ),
+        (
+            Method::GET,
+            "/admin/inventory/stock/00000000-0000-7000-8000-000000000001",
+            Some(Permission::ProductsRead),
+        ),
+        (
+            Method::PATCH,
+            "/admin/inventory/stock/00000000-0000-7000-8000-000000000001",
+            Some(Permission::ProductsWrite),
+        ),
+        (
+            Method::POST,
+            "/admin/inventory/adjustments",
+            Some(Permission::ProductsWrite),
+        ),
+        (
+            Method::GET,
+            "/admin/inventory/stock/00000000-0000-7000-8000-000000000001/movements",
+            Some(Permission::ProductsRead),
+        ),
         // `/admin/me` memutar CSRF_Token, jadi harus paling akhir.
         (Method::GET, "/admin/me", None),
     ]

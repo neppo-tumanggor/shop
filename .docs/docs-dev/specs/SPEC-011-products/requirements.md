@@ -144,7 +144,7 @@ Rujukan: FR-003, FR-004, FR-030 · US-02, US-20 · RISK-006 · Q-08, Q-12 · `..
 5. WHEN `category_id` diubah, THE Product SHALL berpindah Category dalam transaksi yang sama.
 6. THE seluruh pembuatan dan pembaruan SHALL berjalan dalam satu transaksi dengan satu kunci penasihat transaksi untuk semua penulisan produk, sehingga hasil akhir sama dengan salah satu urutan serial dan tidak ada deadlock; operasi baca SHALL tidak terhalang.
 7. IF dua permintaan serentak memakai slug atau SKU yang sama THEN tepat satu SHALL berhasil dan yang lain SHALL menerima 409 (bukan 500).
-8. WHEN sebuah Variant baru dibuat, THE sistem SHALL menyediakan titik panggil `init_stock(variant_id)` yang tidak melakukan apa pun sampai SPEC-012 mengisinya (kontrak `../../context-map.md` 3).
+8. WHEN sebuah Variant baru dibuat, THE sistem SHALL menyediakan titik panggil `init_stock(variant_id)` yang tidak melakukan apa pun sampai SPEC-012 mengisinya (kontrak `../../context-map.md` 3). _Catatan SPEC-012: titik panggil ini digantikan antarmuka `VariantLifecycle.variants_created`, yang kini mengisi stok awal 0 di transaksi yang sama._
 9. THE operasi yang tidak mengubah apa pun (PATCH tanpa perubahan nilai) SHALL tidak menulis event dan tidak mengubah `updated_at`.
 
 ### Requirement 10 — Menghapus produk
@@ -156,7 +156,7 @@ Rujukan: FR-003, FR-004, FR-030 · US-02, US-20 · RISK-006 · Q-08, Q-12 · `..
 2. THE pesanan lama SHALL tidak terpengaruh karena item pesanan menyalin data varian (`VariantSnapshot`, `../../domain-map.md` 3); THE tabel katalog SHALL tidak memiliki kunci asing dari konteks lain.
 3. IF Product tidak ada THEN sistem SHALL menjawab 404 `NOT_FOUND`.
 4. THE penghapusan SHALL menulis event `ProdukDiubah` (`deleted`) yang memuat ringkasan Product dan SKU Variant yang terhapus.
-5. THE saran menonaktifkan produk sebagai alternatif SHALL ditampilkan layar admin (SPEC-014); WHEN SPEC-012, SPEC-020, atau SPEC-022 menambah konteks yang merujuk Variant, THE spec itu SHALL menambah penjaga penghapusan (mis. reservasi aktif) dan mengubah Requirement ini lewat prosedur perubahan.
+5. THE saran menonaktifkan produk sebagai alternatif SHALL ditampilkan layar admin (SPEC-014); WHEN SPEC-012, SPEC-020, atau SPEC-022 menambah konteks yang merujuk Variant, THE spec itu SHALL menambah penjaga penghapusan (mis. reservasi aktif) dan mengubah Requirement ini lewat prosedur perubahan. _Catatan SPEC-012: penjaga untuk reservasi `reserved` kini ada lewat `VariantLifecycle.variants_removing` (409 `VARIANT_IN_USE`)._
 
 ### Requirement 11 — API admin
 

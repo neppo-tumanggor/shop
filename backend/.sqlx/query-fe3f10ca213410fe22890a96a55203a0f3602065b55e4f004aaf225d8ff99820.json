@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT variant_id, on_hand, reserved, low_stock_threshold\n         FROM inventory_stock WHERE variant_id = ANY($1) ORDER BY variant_id FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "variant_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory_stock",
+            "name": "variant_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "on_hand",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "inventory_stock",
+            "name": "on_hand"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "reserved",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "inventory_stock",
+            "name": "reserved"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "low_stock_threshold",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "inventory_stock",
+            "name": "low_stock_threshold"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "fe3f10ca213410fe22890a96a55203a0f3602065b55e4f004aaf225d8ff99820"
+}

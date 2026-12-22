@@ -126,6 +126,75 @@ export interface paths {
     patch: operations["adminUpdateCategory"];
     trace?: never;
   };
+  "/admin/inventory/adjustments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Penyesuaian stok atomik (1 sampai 100 butir) */
+    post: operations["adminAdjustStock"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/inventory/stock": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Daftar stok (Available menaik, lalu id varian), dapat disaring */
+    get: operations["adminListStock"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/inventory/stock/{variant_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Stok satu varian */
+    get: operations["adminGetStock"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Mengubah batas stok menipis varian */
+    patch: operations["adminUpdateStock"];
+    trace?: never;
+  };
+  "/admin/inventory/stock/{variant_id}/movements": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Riwayat stok varian (terbaru lebih dulu) */
+    get: operations["adminListStockMovements"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/me": {
     parameters: {
       query?: never;
@@ -407,6 +476,31 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** @description Satu butir penyesuaian. */
+    AdjustItemRequest: {
+      /**
+       * Format: int64
+       * @description Selisih `on_hand`, bukan nol, nilai mutlak paling banyak 1.000.000.
+       */
+      delta: number;
+      /** @description Catatan (paling banyak 200 karakter). */
+      note?: string | null;
+      /**
+       * Format: uuid
+       * @description Varian yang disesuaikan.
+       */
+      variant_id: string;
+    };
+    /** @description Penyesuaian atomik 1 sampai 100 butir. */
+    AdjustRequest: {
+      /** @description Butir penyesuaian. */
+      items: components["schemas"]["AdjustItemRequest"][];
+    };
+    /** @description Daftar stok yang berisi respons penyesuaian. */
+    AdjustmentResponse: {
+      /** @description Keadaan stok terkini, urut seperti butir permintaan. */
+      items: components["schemas"]["StockView"][];
+    };
     /** @description Satu halaman daftar produk admin. */
     AdminProductListResponse: {
       /** @description Ringkasan produk. */
@@ -659,6 +753,48 @@ export interface components {
       /** @description Peran. */
       role: string;
     };
+    /** @description Satu halaman riwayat. */
+    MovementListResponse: {
+      /** @description Isi halaman, terbaru lebih dulu. */
+      items: components["schemas"]["MovementView"][];
+      /** @description Kursor halaman berikutnya; `null` bila habis. */
+      next_cursor?: string | null;
+    };
+    /** @description Satu baris riwayat stok. */
+    MovementView: {
+      /** @description Admin pemicu; `null` bila tidak ada. */
+      admin_id?: string | null;
+      /** @description Saat dicatat (RFC 3339, UTC). */
+      created_at: string;
+      /**
+       * Format: int64
+       * @description Perubahan `on_hand`.
+       */
+      delta_on_hand: number;
+      /**
+       * Format: int64
+       * @description Perubahan `reserved`.
+       */
+      delta_reserved: number;
+      /** @description Id mutasi. */
+      id: string;
+      /** @description `initial`, `adjust`, `reserve`, `release`, `commit`, `restock`, atau `removed`. */
+      kind: string;
+      /** @description Catatan admin; `null` bila tidak ada. */
+      note?: string | null;
+      /**
+       * Format: int32
+       * @description `on_hand` sesudah mutasi.
+       */
+      on_hand_after: number;
+      /** @description Pesanan pemicu; `null` bila tidak ada. */
+      order_id?: string | null;
+      /**
+       * Format: int32
+       * @description `reserved` sesudah mutasi.
+       */
+      reserved_after: number;
+    };
     /** @description Satu pasang pilihan varian. */
     OptionPairBody: {
       /** @description Nama pilihan, mis. `Ukuran`. */
@@ -683,6 +819,14 @@ export interface components {
        * @default 20
        */
       limit: number | null;
+    };
+    /** @description Mengubah batas stok menipis. */
+    PatchStockRequest: {
+      /**
+       * Format: int32
+       * @description Bilangan bulat 0 sampai 100.000, atau `null` untuk memakai bawaan.
+       */
+      low_stock_threshold?: number | null;
     };
     /** @description Admin yang masuk. */
     PrincipalView: {
@@ -720,6 +864,13 @@ export interface components {
        * @description Lebar (piksel).
        */
       width: number;
+    };
+    /** @description Produk pemilik varian (keterangan dari Katalog). */
+    ProductRefView: {
+      /** @description Id produk. */
+      id: string;
+      /** @description Nama produk. */
+      name: string;
     };
     /** @description Halaman satu kategori. */
     PublicCategoryDetailResponse: {
@@ -790,6 +941,8 @@ export interface components {
       /** @description Id produk. */
       id: string;
       image?: null | components["schemas"]["PublicImageView"];
+      /** @description Benar bila ada varian aktif dengan stok tersedia; produk habis tetap tampil. */
+      in_stock: boolean;
       /** @description Nama. */
       name: string;
       /**
@@ -845,6 +998,11 @@ export interface components {
     };
     /** @description Varian aktif untuk toko. */
     PublicVariantView: {
+      /**
+       * Format: int32
+       * @description Stok tersedia (bilangan bulat, 0 bila habis); petunjuk, keputusan akhir ada pada checkout.
+       */
+      available: number;
       /** @description Id varian. */
       id: string;
       /** @description Label tampilan. */
@@ -904,6 +1062,54 @@ export interface components {
        * @description Lebar akhir (piksel).
        */
       width: number;
+    };
+    /** @description Satu halaman daftar stok. */
+    StockListResponse: {
+      /** @description Isi halaman (Available menaik, lalu id varian). */
+      items: components["schemas"]["StockView"][];
+      /** @description Kursor halaman berikutnya; `null` bila habis. */
+      next_cursor?: string | null;
+    };
+    /** @description Keadaan stok satu varian beserta keterangan Katalog. */
+    StockView: {
+      /**
+       * Format: int32
+       * @description Stok tersedia (`on_hand - reserved`).
+       */
+      available: number;
+      /**
+       * Format: int32
+       * @description Batas yang berlaku (bawaan 5).
+       */
+      effective_threshold: number;
+      /** @description Label varian; `null` bila Katalog tidak lagi mengenalnya. */
+      label?: string | null;
+      /** @description Benar bila tersedia pada atau di bawah batas efektif. */
+      low: boolean;
+      /**
+       * Format: int32
+       * @description Batas stok menipis yang diatur; `null` berarti bawaan.
+       */
+      low_stock_threshold?: number | null;
+      /**
+       * Format: int32
+       * @description Unit fisik yang dimiliki.
+       */
+      on_hand: number;
+      product?: null | components["schemas"]["ProductRefView"];
+      /**
+       * Format: int32
+       * @description Unit yang ditahan pesanan yang belum dibayar.
+       */
+      reserved: number;
+      /** @description SKU varian; `null` bila Katalog tidak lagi mengenalnya. */
+      sku?: string | null;
+      /** @description Terakhir berubah (RFC 3339, UTC). */
+      updated_at: string;
+      /** @description Varian aktif; `null` bila Katalog tidak lagi mengenalnya. */
+      variant_active?: boolean | null;
+      /** @description Id varian. */
+      variant_id: string;
     };
     /** @description Gambar utama pada ringkasan. */
     SummaryImageView: {
@@ -1973,6 +2179,583 @@ export interface operations {
       };
       /** @description CATEGORY_NAME_TAKEN, CATEGORY_SLUG_TAKEN, atau CATEGORY_PARENT_INVALID */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  adminAdjustStock: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AdjustRequest"];
+      };
+    };
+    responses: {
+      /** @description Stok terkini tiap butir */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "items": [
+           *         {
+           *           "available": 9,
+           *           "effective_threshold": 5,
+           *           "label": "M / Hitam",
+           *           "low": false,
+           *           "low_stock_threshold": null,
+           *           "on_hand": 12,
+           *           "product": {
+           *             "id": "0193a1b2-0000-7000-8000-0000000000d1",
+           *             "name": "Kaos Polos"
+           *           },
+           *           "reserved": 3,
+           *           "sku": "KAOS-M-HITAM",
+           *           "updated_at": "2026-12-22T08:00:00Z",
+           *           "variant_active": true,
+           *           "variant_id": "0193a1b2-0000-7000-8000-0000000000e1"
+           *         }
+           *       ]
+           *     }
+           */
+          "application/json": components["schemas"]["AdjustmentResponse"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Belum masuk atau sesi berakhir (AUTH_REQUIRED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description STOCK_BELOW_RESERVED: stok akan lebih kecil dari yang ditahan */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  adminListStock: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Hanya varian produk ini; produk yang tidak ada memberi daftar kosong. */
+        product_id: string | null;
+        /** @description `low` atau `out`. */
+        status: string | null;
+        /** @description Jumlah per halaman (bawaan 50, maksimal 100). */
+        limit: number | null;
+        /** @description Kursor dari halaman sebelumnya. */
+        cursor: string | null;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Satu halaman stok */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "items": [
+           *         {
+           *           "available": 9,
+           *           "effective_threshold": 5,
+           *           "label": "M / Hitam",
+           *           "low": false,
+           *           "low_stock_threshold": null,
+           *           "on_hand": 12,
+           *           "product": {
+           *             "id": "0193a1b2-0000-7000-8000-0000000000d1",
+           *             "name": "Kaos Polos"
+           *           },
+           *           "reserved": 3,
+           *           "sku": "KAOS-M-HITAM",
+           *           "updated_at": "2026-12-22T08:00:00Z",
+           *           "variant_active": true,
+           *           "variant_id": "0193a1b2-0000-7000-8000-0000000000e1"
+           *         }
+           *       ],
+           *       "next_cursor": null
+           *     }
+           */
+          "application/json": components["schemas"]["StockListResponse"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Belum masuk atau sesi berakhir (AUTH_REQUIRED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  adminGetStock: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Id varian */
+        variant_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Stok */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "available": 9,
+           *       "effective_threshold": 5,
+           *       "label": "M / Hitam",
+           *       "low": false,
+           *       "low_stock_threshold": null,
+           *       "on_hand": 12,
+           *       "product": {
+           *         "id": "0193a1b2-0000-7000-8000-0000000000d1",
+           *         "name": "Kaos Polos"
+           *       },
+           *       "reserved": 3,
+           *       "sku": "KAOS-M-HITAM",
+           *       "updated_at": "2026-12-22T08:00:00Z",
+           *       "variant_active": true,
+           *       "variant_id": "0193a1b2-0000-7000-8000-0000000000e1"
+           *     }
+           */
+          "application/json": components["schemas"]["StockView"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Belum masuk atau sesi berakhir (AUTH_REQUIRED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Stok tidak ditemukan (NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  adminUpdateStock: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Id varian */
+        variant_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PatchStockRequest"];
+      };
+    };
+    responses: {
+      /** @description Stok diperbarui */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "available": 9,
+           *       "effective_threshold": 5,
+           *       "label": "M / Hitam",
+           *       "low": false,
+           *       "low_stock_threshold": null,
+           *       "on_hand": 12,
+           *       "product": {
+           *         "id": "0193a1b2-0000-7000-8000-0000000000d1",
+           *         "name": "Kaos Polos"
+           *       },
+           *       "reserved": 3,
+           *       "sku": "KAOS-M-HITAM",
+           *       "updated_at": "2026-12-22T08:00:00Z",
+           *       "variant_active": true,
+           *       "variant_id": "0193a1b2-0000-7000-8000-0000000000e1"
+           *     }
+           */
+          "application/json": components["schemas"]["StockView"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Belum masuk atau sesi berakhir (AUTH_REQUIRED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Stok tidak ditemukan (NOT_FOUND) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  adminListStockMovements: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Id varian */
+        variant_id: string;
+        /** @description Jumlah per halaman (bawaan 50, maksimal 200). */
+        limit: number | null;
+        /** @description Kursor dari halaman sebelumnya. */
+        cursor: string | null;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Satu halaman riwayat */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "items": [
+           *         {
+           *           "admin_id": "0193a1b2-0000-7000-8000-0000000000b1",
+           *           "created_at": "2026-12-22T08:00:00Z",
+           *           "delta_on_hand": 10,
+           *           "delta_reserved": 0,
+           *           "id": "0193a1b2-0000-7000-8000-0000000000a1",
+           *           "kind": "adjust",
+           *           "note": "Barang masuk",
+           *           "on_hand_after": 12,
+           *           "order_id": null,
+           *           "reserved_after": 3
+           *         }
+           *       ],
+           *       "next_cursor": null
+           *     }
+           */
+          "application/json": components["schemas"]["MovementListResponse"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Belum masuk atau sesi berakhir (AUTH_REQUIRED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Tanpa izin (FORBIDDEN), token CSRF atau Origin salah (CSRF_INVALID), atau wajib mengganti kata sandi (PASSWORD_CHANGE_REQUIRED). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Stok tidak ditemukan (NOT_FOUND) */
+      404: {
         headers: {
           [name: string]: unknown;
         };
@@ -3985,6 +4768,7 @@ export interface operations {
            *             "url": "/api/v1/media/images/0193a1b2-0000-7000-8000-0000000000f1",
            *             "width": 800
            *           },
+           *           "in_stock": true,
            *           "name": "Kaos Polos",
            *           "price_max": 60000,
            *           "price_min": 50000,
@@ -4087,6 +4871,7 @@ export interface operations {
            *       "slug": "kaos-polos",
            *       "variants": [
            *         {
+           *           "available": 9,
            *           "id": "0193a1b2-0000-7000-8000-0000000000e1",
            *           "label": "M",
            *           "options": [

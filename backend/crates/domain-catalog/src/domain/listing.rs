@@ -61,6 +61,27 @@ pub struct PublicProductCard {
     pub image: Option<PublicImage>,
     /// Kategori.
     pub category: CategoryRef,
+    /// Id varian aktif, untuk komposisi ketersediaan di lapisan API (SPEC-012); tidak
+    /// diserialisasi ke JSON.
+    #[serde(skip)]
+    pub active_variant_ids: Vec<VariantId>,
+}
+
+/// Ringkasan varian untuk komposisi dengan konteks lain (daftar stok admin, SPEC-012).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VariantBrief {
+    /// Id varian.
+    pub variant_id: VariantId,
+    /// Produk pemilik.
+    pub product_id: ProductId,
+    /// Nama produk.
+    pub product_name: String,
+    /// SKU varian.
+    pub sku: String,
+    /// Label tampilan varian.
+    pub label: String,
+    /// Status aktif varian.
+    pub active: bool,
 }
 
 /// Satu sumbu pilihan beserta nilainya menurut urutan kemunculan.
@@ -137,6 +158,12 @@ pub fn public_card(product: &Product, category: CategoryRef) -> Option<PublicPro
         price_max,
         image: product.images.first().map(public_image),
         category,
+        active_variant_ids: product
+            .variants
+            .iter()
+            .filter(|v| v.active)
+            .map(|v| v.id)
+            .collect(),
     })
 }
 

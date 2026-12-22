@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT kind, delta_on_hand, on_hand_after FROM inventory_movements WHERE variant_id = $1 ORDER BY id DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory_movements",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "delta_on_hand",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "inventory_movements",
+            "name": "delta_on_hand"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "on_hand_after",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "inventory_movements",
+            "name": "on_hand_after"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "604a444d01183b89d7b62d5072de411b643032b3aeef35ee35d831d2309028f0"
+}

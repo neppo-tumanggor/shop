@@ -1,12 +1,14 @@
 //! Rute publik produk untuk toko (SPEC-011 C5, Requirement 12). Tanpa Session dan tanpa cookie.
 
+use std::collections::HashMap;
+
 use axum::Json;
 use axum::extract::State;
 use domain_catalog::domain::listing::{PublicImage, PublicVariant};
 use domain_catalog::{CategoryRef, PublicPage, PublicProduct, PublicProductCard};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use shared_kernel::Rupiah;
+use shared_kernel::{Rupiah, VariantId};
 use utoipa::ToSchema;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -76,10 +78,12 @@ pub struct PublicProductCardView {
     pub image: Option<PublicImageView>,
     /// Kategori.
     pub category: CategoryRefView,
+    /// Benar bila ada varian aktif dengan stok tersedia; produk habis tetap tampil.
+    pub in_stock: bool,
 }
 
-impl From<&PublicProductCard> for PublicProductCardView {
-    fn from(c: &PublicProductCard) -> Self {
+impl PublicProductCardView {
+    fn new(c: &PublicProductCard, available: &HashMap<VariantId, u32>) -> Self {
         Self {
             id: c.id.to_string(),
             name: c.name.clone(),
@@ -88,6 +92,10 @@ impl From<&PublicProductCard> for PublicProductCardView {
             price_max: c.price_max.value(),
             image: c.image.as_ref().map(PublicImageView::from),
             category: CategoryRefView::from(&c.category),
+            in_stock: c
+                .active_variant_ids
+                .iter()
+                .any(|id| available.get(id).copied().unwrap_or(0) > 0),
         }
     }
 }
@@ -101,10 +109,14 @@ pub struct PublicProductListResponse {
     pub next_cursor: Option<String>,
 }
 
-impl From<&PublicPage> for PublicProductListResponse {
-    fn from(page: &PublicPage) -> Self {
+impl PublicProductListResponse {
+    fn new(page: &PublicPage, available: &HashMap<VariantId, u32>) -> Self {
         Self {
-            items: page.items.iter().map(PublicProductCardView::from).collect(),
+            items: page
+                .items
+                .iter()
+                .map(|c| PublicProductCardView::new(c, available))
+                .collect(),
             next_cursor: page.next_cursor.clone(),
         }
     }
@@ -130,10 +142,12 @@ pub struct PublicVariantView {
     pub options: Vec<OptionPairBody>,
     /// Harga (rupiah).
     pub price: i64,
+    /// Stok tersedia (bilangan bulat, 0 bila habis); petunjuk, keputusan akhir ada pada checkout.
+    pub available: u32,
 }
 
-impl From<&PublicVariant> for PublicVariantView {
-    fn from(v: &PublicVariant) -> Self {
+impl PublicVariantView {
+    fn new(v: &PublicVariant, available: &HashMap<VariantId, u32>) -> Self {
         Self {
             id: v.id.to_string(),
             label: v.label.clone(),
@@ -146,6 +160,7 @@ impl From<&PublicVariant> for PublicVariantView {
                 })
                 .collect(),
             price: v.price.value(),
+            available: available.get(&v.id).copied().unwrap_or(0),
         }
     }
 }
@@ -177,8 +192,8 @@ pub struct PublicProductView {
     pub ancestors: Vec<CategoryRefView>,
 }
 
-impl From<&PublicProduct> for PublicProductView {
-    fn from(p: &PublicProduct) -> Self {
+impl PublicProductView {
+    fn new(p: &PublicProduct, available: &HashMap<VariantId, u32>) -> Self {
         Self {
             id: p.id.to_string(),
             name: p.name.clone(),
@@ -195,7 +210,11 @@ impl From<&PublicProduct> for PublicProductView {
                     values: o.values.clone(),
                 })
                 .collect(),
-            variants: p.variants.iter().map(PublicVariantView::from).collect(),
+            variants: p
+                .variants
+                .iter()
+                .map(|v| PublicVariantView::new(v, available))
+                .collect(),
             category: CategoryRefView::from(&p.category),
             ancestors: p.ancestors.iter().map(CategoryRefView::from).collect(),
         }
@@ -223,7 +242,7 @@ fn example_card() -> serde_json::Value {
         "price_min": 50000, "price_max": 60000,
         "image": {"url": "/api/v1/media/images/0193a1b2-0000-7000-8000-0000000000f1", "alt": null,
                   "width": 800, "height": 600},
-        "category": {"name": "Kaos", "slug": "kaos"}})
+        "category": {"name": "Kaos", "slug": "kaos"}, "in_stock": true})
 }
 
 /// `GET /products`.
@@ -249,7 +268,14 @@ pub(crate) async fn list_products(
             query.cursor.as_deref(),
         )
         .await?;
-    Ok(Json(PublicProductListResponse::from(&page)))
+    // Satu panggilan ketersediaan untuk seluruh halaman (tanpa N+1).
+    let ids: Vec<VariantId> = page
+        .items
+        .iter()
+        .flat_map(|c| c.active_variant_ids.iter().copied())
+        .collect();
+    let available = state.inventory.available(&ids).await?;
+    Ok(Json(PublicProductListResponse::new(&page, &available)))
 }
 
 /// `GET /products/{slug}`.
@@ -262,7 +288,7 @@ pub(crate) async fn list_products(
             "slug": "kaos-polos", "description": null, "price_min": 50000, "price_max": 60000,
             "images": [], "options": [{"name": "Ukuran", "values": ["M", "L"]}],
             "variants": [{"id": "0193a1b2-0000-7000-8000-0000000000e1", "label": "M",
-                "options": [{"name": "Ukuran", "value": "M"}], "price": 50000}],
+                "options": [{"name": "Ukuran", "value": "M"}], "price": 50000, "available": 9}],
             "category": {"name": "Kaos", "slug": "kaos"}, "ancestors": []})),
         (status = 404, description = "Tidak ada atau tidak tampil (NOT_FOUND); sama untuk slug tidak sah")),
     extensions(("x-permission" = json!("public")))
@@ -272,7 +298,9 @@ pub(crate) async fn get_product(
     ApiPath(SlugPath(slug)): ApiPath<SlugPath>,
 ) -> Result<Json<PublicProductView>, ApiError> {
     let product = state.catalog.products.public_by_slug(&slug).await?;
-    Ok(Json(PublicProductView::from(&product)))
+    let ids: Vec<VariantId> = product.variants.iter().map(|v| v.id).collect();
+    let available = state.inventory.available(&ids).await?;
+    Ok(Json(PublicProductView::new(&product, &available)))
 }
 
 /// Rute publik produk.

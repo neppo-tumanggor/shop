@@ -2,8 +2,9 @@
 //!
 //! Pesan `Display` tidak memuat nama kategori atau data masukan lain (Requirement 1.3).
 
-use shared_kernel::{DomainError, ErrorKind, FieldError, ValidationError};
+use shared_kernel::{DomainError, ErrorKind, FieldError, ValidationError, VariantId};
 
+use crate::application::VariantLifecycleError;
 use crate::domain::image::ImageError;
 use crate::domain::product::{PathError, ProductError};
 use crate::domain::tree::TreeError;
@@ -41,6 +42,9 @@ pub enum CatalogError {
     /// SKU sudah dipakai varian produk lain; berisi SKU yang bentrok.
     #[error("SKU sudah dipakai")]
     SkuTaken(Vec<String>),
+    /// Varian tidak boleh dihapus karena masih dipakai (reservasi aktif); berisi id varian.
+    #[error("varian masih dipakai")]
+    VariantInUse(Vec<VariantId>),
     /// Berkas bukan gambar yang sah atau melebihi batas dimensi.
     #[error("gambar tidak sah")]
     ImageInvalid(ImageError),
@@ -56,6 +60,9 @@ pub enum CatalogError {
     /// Pekerjaan latar pemrosesan gambar gagal; detail hanya untuk log.
     #[error("kesalahan pemrosesan gambar")]
     Task(#[source] tokio::task::JoinError),
+    /// Kegagalan hook siklus hidup varian; detail hanya untuk log.
+    #[error("kesalahan hook varian")]
+    Lifecycle(#[source] Box<dyn std::error::Error + Send + Sync>),
     /// Kesalahan database; detail hanya untuk log.
     #[error("kesalahan database")]
     Db(#[source] sqlx::Error),
@@ -67,6 +74,15 @@ pub enum CatalogError {
 impl From<sqlx::Error> for CatalogError {
     fn from(error: sqlx::Error) -> Self {
         Self::Db(error)
+    }
+}
+
+impl From<VariantLifecycleError> for CatalogError {
+    fn from(error: VariantLifecycleError) -> Self {
+        match error {
+            VariantLifecycleError::InUse(ids) => Self::VariantInUse(ids),
+            VariantLifecycleError::Database(source) => Self::Lifecycle(source),
+        }
     }
 }
 
@@ -150,6 +166,7 @@ impl DomainError for CatalogError {
             Self::ProductInvalid(_) => "VALIDATION_FAILED",
             Self::ProductSlugTaken => "PRODUCT_SLUG_TAKEN",
             Self::SkuTaken(_) => "SKU_TAKEN",
+            Self::VariantInUse(_) => "VARIANT_IN_USE",
             Self::ImageInvalid(_) => "IMAGE_INVALID",
             Self::ImageTooLarge => "PAYLOAD_TOO_LARGE",
             Self::ImageBusy => "SERVICE_OVERLOADED",
@@ -159,7 +176,9 @@ impl DomainError for CatalogError {
             Self::NotEmpty => "CATEGORY_NOT_EMPTY",
             Self::LimitReached => "CATEGORY_LIMIT_REACHED",
             Self::NotFound => "NOT_FOUND",
-            Self::Db(_) | Self::Outbox(_) | Self::Files(_) | Self::Task(_) => "INTERNAL_ERROR",
+            Self::Db(_) | Self::Outbox(_) | Self::Files(_) | Self::Task(_) | Self::Lifecycle(_) => {
+                "INTERNAL_ERROR"
+            }
         }
     }
 
@@ -171,6 +190,7 @@ impl DomainError for CatalogError {
             Self::NameTaken
             | Self::ProductSlugTaken
             | Self::SkuTaken(_)
+            | Self::VariantInUse(_)
             | Self::SlugTaken
             | Self::ParentInvalid
             | Self::NotEmpty
@@ -182,7 +202,8 @@ impl DomainError for CatalogError {
             | Self::Db(_)
             | Self::Outbox(_)
             | Self::Files(_)
-            | Self::Task(_) => ErrorKind::Internal,
+            | Self::Task(_)
+            | Self::Lifecycle(_) => ErrorKind::Internal,
         }
     }
 }

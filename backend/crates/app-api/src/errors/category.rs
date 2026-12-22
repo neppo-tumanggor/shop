@@ -48,12 +48,21 @@ impl From<&CatalogError> for ApiError {
                     .take(1)
                     .collect(),
             ),
+            CatalogError::VariantInUse(ids) => Self::from_domain(error).with_fields(
+                ids.iter()
+                    .map(|id| FieldErrorBody {
+                        field: format!("variants[{id}]"),
+                        code: "VARIANT_IN_USE".to_owned(),
+                    })
+                    .collect(),
+            ),
             CatalogError::ImageTooLarge => Self::generic("PAYLOAD_TOO_LARGE"),
             CatalogError::ImageBusy => Self::generic("SERVICE_OVERLOADED").with_retry_after(5),
             CatalogError::Db(_)
             | CatalogError::Outbox(_)
             | CatalogError::Files(_)
-            | CatalogError::Task(_) => {
+            | CatalogError::Task(_)
+            | CatalogError::Lifecycle(_) => {
                 // Detail hanya di log; badan respons selalu INTERNAL_ERROR tanpa rincian.
                 tracing::error!(error = %error, source = ?std::error::Error::source(error), "kesalahan internal katalog");
                 Self::generic("INTERNAL_ERROR")
@@ -89,6 +98,11 @@ mod tests {
             (CatalogError::NotFound, 404, "NOT_FOUND"),
             (CatalogError::ProductSlugTaken, 409, "PRODUCT_SLUG_TAKEN"),
             (CatalogError::SkuTaken(vec!["A".into()]), 409, "SKU_TAKEN"),
+            (
+                CatalogError::VariantInUse(vec![shared_kernel::VariantId::new()]),
+                409,
+                "VARIANT_IN_USE",
+            ),
             (
                 CatalogError::ImageInvalid(domain_catalog::ImageError::Corrupt),
                 422,

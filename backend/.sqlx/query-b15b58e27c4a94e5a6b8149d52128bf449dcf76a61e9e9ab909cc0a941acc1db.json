@@ -1,0 +1,93 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT variant_id, on_hand, reserved, low_stock_threshold, created_at, updated_at\n         FROM inventory_stock\n         WHERE ($1::uuid[] IS NULL OR variant_id = ANY($1))\n           AND ($2::text IS NULL\n                OR ($2 = 'out' AND available = 0)\n                OR ($2 = 'low' AND available <= COALESCE(low_stock_threshold, $3)))\n           AND ($4::int IS NULL OR (available, variant_id) > ($4, $5))\n         ORDER BY available, variant_id\n         LIMIT $6",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "variant_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory_stock",
+            "name": "variant_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "on_hand",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "inventory_stock",
+            "name": "on_hand"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "reserved",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "inventory_stock",
+            "name": "reserved"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "low_stock_threshold",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "inventory_stock",
+            "name": "low_stock_threshold"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "inventory_stock",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "inventory_stock",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Text",
+        "Int4",
+        "Int4",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "b15b58e27c4a94e5a6b8149d52128bf449dcf76a61e9e9ab909cc0a941acc1db"
+}

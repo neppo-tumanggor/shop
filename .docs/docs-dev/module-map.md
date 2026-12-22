@@ -49,7 +49,7 @@ Aturan:
 | `shared-kernel` | — | `money` (Rupiah), `ids`, `clock`, `address`, `error`, `pagination` | Semua isinya | — | — | M1 |
 | `file-store` | — | `FileStore` (trait), `FileKey`, `LocalFileStore`, `MemoryFileStore` (SPEC-011, ADR-017) | `put`, `get`, `delete`, `list`, `check_writable` | — (berkas di `FILE_STORE_ROOT`) | FR-030 | M2 |
 | `domain-catalog` | Katalog | `product`, `variant`, `category` (SPEC-011: `domain/product`, `variant`, `image`, `product_plan`, `product_events`, `listing`; `application/products`, `images`; `infrastructure/product_repo`, `image_repo`) (SPEC-010: `domain/category`, `slug`, `tree`, `events`; `application/categories`; `infrastructure/category_repo`), `image`, `search` | `Catalog` (`categories`, `products`, `images`), `get_variants_for_checkout`, `get_variants_for_display`, `variant_exists` | `catalog_products`, `catalog_variants`, `catalog_categories`, `catalog_images` | FR-001–004, FR-030 | M2 |
-| `domain-inventory` | Inventori | `stock`, `reservation`, `low_stock` | `init_stock`, `reserve`, `commit_reservation`, `release_reservation`, `restock`, `available` | `inventory_stock`, `inventory_reservations` | FR-031 | M2 |
+| `domain-inventory` | Inventori | SPEC-012: `domain/quantity`, `stock`, `reservation`, `reserve_plan`, `movement`, `events`; `application/inventory`, `lifecycle`; `infrastructure/stock_repo` | `Inventory` (`reserve`, `commit_reservation`, `release_reservation`, `restock`, `available`, `get`, `list`, `movements`, `adjust`, `set_threshold`), `impl VariantLifecycle` (`variants_created`, `variants_removing`) | `inventory_stock`, `inventory_reservations`, `inventory_movements` | FR-031 | M2 |
 | `domain-cart` | Keranjang | `cart`, `cart_item` | `take_items`, `clear` | `cart_carts`, `cart_items` | FR-005 | M3 |
 | `domain-sales` | Penjualan | `order`, `order_item`, `status`, `checkout`, `timeouts`, `auto_complete` | Use case `PlaceOrder`, `ConfirmPayment`, `CancelOrder`, `CompleteOrder`, `ExpireUnpaidOrders`, `AutoCompleteShipped` | `sales_orders`, `sales_order_items`, `sales_order_history` | FR-006, FR-026, FR-028, FR-032 | M3 |
 | `domain-payment` | Pembayaran | `payment`, `proof`, `provider` (trait `PaymentProvider`), `registry` | `create_payment`, `update_amount`, `confirm`, `reject`, trait `PaymentProvider` | `payment_payments`, `payment_proofs` | FR-020–023 | M3 |
@@ -87,6 +87,7 @@ Semua di bawah `/api/v1`. Skema OpenAPI dihasilkan dari kode.
 | Admin: auth | `POST /admin/auth/login`, `/admin/auth/totp`, `/admin/auth/logout` | admin-access | — |
 | Admin: pesanan | `GET /admin/orders`, `GET /admin/orders/{id}`, `POST .../payment/confirm`, `.../payment/reject`, `.../shipping-fee`, `.../shipment`, `.../complete`, `.../cancel` | sales, payment, shipping | `Orders*` |
 | Admin: produk | `GET/POST/PATCH/DELETE /admin/products`, `GET/POST/PATCH/DELETE /admin/categories`, `PUT /admin/categories/order`, `POST /admin/products/bulk` (SPEC-014), `POST /admin/uploads/images`, `GET /admin/uploads/images/{id}` | catalog, inventory | `Products*` |
+| Admin: inventori | `GET /admin/inventory/stock`, `GET/PATCH /admin/inventory/stock/{variant_id}`, `GET /admin/inventory/stock/{variant_id}/movements`, `POST /admin/inventory/adjustments` (SPEC-012) | inventory, catalog | `ProductsRead` / `ProductsWrite` |
 | Admin: pelanggan | `GET /admin/customers`, `GET /admin/customers/{id}` | customer | `CustomersRead` |
 | Admin: kupon | `GET/POST/PATCH/DELETE /admin/coupons` | promotion | `Coupons*` |
 | Admin: pengiriman | `GET/PUT /admin/shipping/rates`, `POST /admin/shipping/rates/import` | shipping | `SettingsShipping` |
@@ -239,3 +240,4 @@ Aturan:
 | 0.3 | 2026-12-20 | SPEC-006: tabel admin disesuaikan, crate `secret-box` (ADR-015) | Neppo, Claude |
 | 0.4 | 2026-12-21 | SPEC-007: struktur frontend aktual (`proxy.ts`, `lib/security`, `lib/session`, `lib/theme`, fitur `admin-auth` dan `admin-shell`) | Neppo, Claude |
 | 0.5 | 2026-12-21 | SPEC-011: modul produk/gambar, crate `file-store`, rute produk dan media, job `image_gc`; aksi massal ke SPEC-014 dan `GET /search` ke SPEC-013 | Claude |
+| 0.6 | 2026-12-22 | SPEC-012: modul `domain-inventory`, rute `/admin/inventory/*`, kolom publik `available` (varian) dan `in_stock` (kartu) | Claude |

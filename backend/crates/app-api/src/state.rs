@@ -2,7 +2,8 @@
 
 use std::sync::Arc;
 
-use domain_catalog::Catalog;
+use domain_catalog::{Catalog, VariantLifecycle};
+use domain_inventory::Inventory;
 use file_store::FileStore;
 use shared_kernel::Clock;
 use sqlx::PgPool;
@@ -26,6 +27,8 @@ pub struct AppState {
     pub admin: Arc<AdminRuntime>,
     /// Use case katalog: kategori (SPEC-010), produk dan gambar (SPEC-011).
     pub catalog: Arc<Catalog>,
+    /// Use case inventori: stok, reservasi, penyesuaian (SPEC-012).
+    pub inventory: Arc<Inventory>,
 }
 
 impl AppState {
@@ -37,7 +40,14 @@ impl AppState {
         admin: AdminRuntime,
         files: Arc<dyn FileStore>,
     ) -> Self {
-        let catalog = Catalog::new(pool.clone(), Arc::clone(&clock), files);
+        // Inventori mengimplementasikan hook siklus hidup varian milik Katalog (SPEC-012 C3).
+        let inventory = Arc::new(Inventory::new(pool.clone(), Arc::clone(&clock)));
+        let catalog = Catalog::new(
+            pool.clone(),
+            Arc::clone(&clock),
+            files,
+            Arc::clone(&inventory) as Arc<dyn VariantLifecycle>,
+        );
         Self {
             pool,
             clock,
@@ -45,6 +55,7 @@ impl AppState {
             lifecycle: Arc::new(Lifecycle::default()),
             admin: Arc::new(admin),
             catalog: Arc::new(catalog),
+            inventory,
         }
     }
 }

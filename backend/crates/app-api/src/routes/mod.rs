@@ -28,6 +28,7 @@
 
 pub mod admin_auth;
 pub mod admin_categories;
+pub mod admin_inventory;
 pub mod admin_products;
 pub mod admin_route;
 pub mod admin_uploads;
@@ -51,7 +52,7 @@ pub fn api_router() -> OpenApiRouter<AppState> {
     let router = OpenApiRouter::with_openapi(ApiDoc::openapi()).routes(routes!(health::get_health));
     let router = admin_users::router(admin_auth::router(router));
     let router = catalog_public::router(admin_categories::router(router));
-    let router = admin_uploads::router(admin_products::router(router));
+    let router = admin_inventory::router(admin_uploads::router(admin_products::router(router)));
     media::router(catalog_products_public::router(router))
 }
 

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE inventory_stock s SET on_hand = u.on_hand, reserved = u.reserved, updated_at = $4\n         FROM UNNEST($1::uuid[], $2::int[], $3::int[]) AS u(variant_id, on_hand, reserved)\n         WHERE s.variant_id = u.variant_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Int4Array",
+        "Int4Array",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "65564f6413c5db48325897692a4e8a6362e3f2775da870f288f31961df201dd8"
+}
