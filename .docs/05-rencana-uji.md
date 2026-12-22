@@ -4,7 +4,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.14 | 2026-12-21 | Neppo | Draf |
+| 0.15 | 2026-12-22 | Neppo | Draf |
 
 ## 1. Tujuan dan ruang lingkup pengujian
 
@@ -286,6 +286,22 @@ Prioritas pengujian ditentukan berdasarkan risiko (risk-based testing).
 | TC-143 | SPEC-011 | OpenAPI, Doc_Lint (termasuk berkas dan multipart), uji arsitektur; `gate-openapi` | Sesuai Correctness Properties di design SPEC-011 | CI |
 | TC-144 | SPEC-011 | Cakupan ≥ 90 % (`domain-catalog`, `file-store`), mutasi `domain/` ≥ 80 %, dokumentasi item `pub` | Sesuai Correctness Properties di design SPEC-011 | CI |
 | TC-145 | SPEC-011 | RAM puncak saat memproses gambar 12 MP (laporan di PR SPEC-011 wave 5) | Sesuai Correctness Properties di design SPEC-011 | Kinerja |
+| TC-146 | SPEC-012 | Invarian stok, reservasi semua-atau-tidak, penggabungan baris (P1–P3) | Sesuai Correctness Properties di design SPEC-012 | Unit (PBT) |
+| TC-147 | SPEC-012 | Idempotensi, mesin status reservasi, efek tiap operasi pada Available (P4, P5, P7) | Sesuai Correctness Properties di design SPEC-012 | Unit (PBT) |
+| TC-148 | SPEC-012 | Konservasi buku mutasi dan kesetaraan dengan model referensi (P6, P11) | Sesuai Correctness Properties di design SPEC-012 | Unit (PBT) |
+| TC-149 | SPEC-012 | Penyesuaian batch, stok menipis, urutan kunci (P8–P10) | Sesuai Correctness Properties di design SPEC-012 | Unit (PBT) |
+| TC-150 | SPEC-012 | TC-009 tingkat integrasi: transaksi serentak berebut stok terakhir; stok tidak negatif | Sesuai Correctness Properties di design SPEC-012 | Integrasi |
+| TC-151 | SPEC-012 | Tanpa deadlock: pesanan multi-varian berlawanan urutan; reservasi vs penyesuaian, pelepasan, penghapusan varian (P13) | Sesuai Correctness Properties di design SPEC-012 | Integrasi |
+| TC-152 | SPEC-012 | Siklus hidup reserve/commit/release/restock dengan PostgreSQL; idempotensi; padanan tingkat inventori TC-008 dan TC-026 | Sesuai Correctness Properties di design SPEC-012 | Integrasi |
+| TC-153 | SPEC-012 | Penyesuaian admin lewat API: batch atomik, `STOCK_BELOW_RESERVED`, batas, riwayat, event `StokDiubah` | Sesuai Correctness Properties di design SPEC-012 | Integrasi |
+| TC-154 | SPEC-012 | Event `StokMenipis`: hanya saat melintasi batas, tidak berulang, atomik dengan perubahan | Sesuai Correctness Properties di design SPEC-012 | Integrasi |
+| TC-155 | SPEC-012 | `VariantLifecycle` dengan `Products`: stok awal, penjaga `VARIANT_IN_USE`, hapus varian/produk, data awal migrasi | Sesuai Correctness Properties di design SPEC-012 | Integrasi |
+| TC-156 | SPEC-012 | API publik: `available` per varian dan `in_stock` per kartu; tanpa `on_hand`/`reserved` | Sesuai Correctness Properties di design SPEC-012 | Integrasi |
+| TC-157 | SPEC-012 | Otorisasi per peran semua rute `/admin/inventory`, CSRF, pemetaan error | Sesuai Correctness Properties di design SPEC-012 | Integrasi |
+| TC-158 | SPEC-012 | Pelanggaran langsung ke tabel `inventory_*` ditolak basis data; `gate-migrations` | Sesuai Correctness Properties di design SPEC-012 | Integrasi + CI |
+| TC-159 | SPEC-012 | OpenAPI, Doc_Lint, uji arsitektur (graf crate, awalan `inventory_`); `gate-openapi` | Sesuai Correctness Properties di design SPEC-012 | CI |
+| TC-160 | SPEC-012 | Cakupan ≥ 95 % (`domain/` 100 %), mutasi `domain/` ≥ 90 %, dokumentasi item `pub` | Sesuai Correctness Properties di design SPEC-012 | CI |
+| TC-161 | SPEC-012 | `reserve` 10 baris dengan 50 transaksi serentak (laporan p95 di PR) | Sesuai Correctness Properties di design SPEC-012 | Kinerja |
 | TC-025 | Q-18, Q-20 | Pindai OWASP ZAP dan SSL Labs di staging | 0 temuan sedang ke atas, SSL Labs A+ | Keamanan |
 
 ## 7. Pengelolaan cacat (defect)
@@ -321,3 +337,4 @@ Setiap rilis memiliki laporan uji berisi: jumlah kasus uji lulus/gagal, cakupan 
 | 0.12 | 2026-12-21 | Tambah TC-094 sampai TC-111 (SPEC-007) | Neppo, Claude |
 | 0.13 | 2026-12-21 | Tambah TC-112 sampai TC-125 (SPEC-010) | Neppo, Claude |
 | 0.14 | 2026-12-21 | Tambah TC-126 sampai TC-145 (SPEC-011) | Neppo, Claude |
+| 0.15 | 2026-12-22 | Tambah TC-146 sampai TC-161 (SPEC-012) | Neppo, Claude |
