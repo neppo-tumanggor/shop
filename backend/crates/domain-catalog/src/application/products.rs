@@ -9,7 +9,7 @@ use sqlx::PgPool;
 use crate::application::lifecycle::VariantLifecycle;
 use crate::domain::listing::{
     AdminProductFilter, ListCursor, ProductPage, PublicListQuery, PublicPage, PublicProduct,
-    SortKey, decode_cursor, public_product,
+    SortKey, VariantBrief, decode_cursor, public_product,
 };
 use crate::domain::product::{NewProduct, Product, ProductError, ProductPatch};
 use crate::domain::product_plan::{
@@ -204,6 +204,33 @@ impl Products {
         };
         let plan = plan_delete_product(&state).map_err(CatalogError::from)?;
         self.finish(tx, actor, &plan).await
+    }
+
+    /// Ringkasan varian untuk komposisi lintas konteks (SPEC-012 Requirement 11.2); varian yang
+    /// tidak dikenal dilewati.
+    ///
+    /// # Errors
+    ///
+    /// Kesalahan database.
+    pub async fn variant_briefs(
+        &self,
+        ids: &[VariantId],
+    ) -> Result<Vec<VariantBrief>, CatalogError> {
+        let mut conn = self.pool.acquire().await?;
+        repo::variant_briefs(&mut conn, ids).await
+    }
+
+    /// Id semua varian satu produk; kosong bila produk tidak ada (SPEC-012 Requirement 11.1).
+    ///
+    /// # Errors
+    ///
+    /// Kesalahan database.
+    pub async fn variant_ids_of_product(
+        &self,
+        product_id: ProductId,
+    ) -> Result<Vec<VariantId>, CatalogError> {
+        let mut conn = self.pool.acquire().await?;
+        repo::variant_ids_of_product(&mut conn, product_id).await
     }
 
     /// Daftar publik produk yang tampil (Requirement 12.1).

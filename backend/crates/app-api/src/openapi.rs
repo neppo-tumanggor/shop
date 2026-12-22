@@ -95,6 +95,7 @@ fn add_standard_errors(operation: &mut Operation) {
         (name = "admin-users", description = "Profil sendiri dan manajemen pengguna admin"),
         (name = "admin-categories", description = "Kelola kategori produk (izin products.read dan products.write)"),
         (name = "categories", description = "Kategori produk untuk toko (publik)"),
+        (name = "admin-inventory", description = "Stok, penyesuaian, ambang stok menipis, dan riwayat (izin products.read dan products.write)"),
     ),
     components(schemas(ErrorBody, ErrorDetails, FieldErrorBody, PageRequest, Page)),
 )]

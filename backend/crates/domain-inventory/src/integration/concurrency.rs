@@ -2,8 +2,9 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)] // Kode uji (engineering-standards 2.1).
 
 use domain_catalog::{VariantLifecycle, VariantLifecycleError};
-use shared_kernel::{OrderId, VariantId};
+use shared_kernel::OrderId;
 use sqlx::PgPool;
+use tokio::task::JoinSet;
 
 use super::support::{Env, env, row};
 use crate::{AdjustItem, InventoryError};
@@ -18,24 +19,24 @@ async fn tc150_only_as_many_reservations_succeed_as_there_is_stock(pool: PgPool)
     for (stock, contenders) in [(1_i64, 20_usize), (7, 20), (30, 12)] {
         let e = env(pool.clone());
         let v = e.variant_with(stock).await;
-        let mut tasks = Vec::new();
+        let mut tasks = JoinSet::new();
         for _ in 0..contenders {
             let (pool, inv) = shared(&e);
-            tasks.push(tokio::spawn(async move {
+            tasks.spawn(async move {
                 let mut tx = pool.begin().await.unwrap();
                 let result = inv.reserve(&mut tx, OrderId::new(), &[row(v, 1)]).await;
                 if result.is_ok() {
                     tx.commit().await.unwrap();
                 }
                 result
-            }));
+            });
         }
         let mut won = 0_i64;
-        for task in tasks {
-            match task.await.unwrap() {
+        while let Some(done) = tasks.join_next().await {
+            match done.unwrap() {
                 Ok(()) => won += 1,
                 Err(InventoryError::InsufficientStock(_)) => {}
-                Err(other) => panic!("{other:?}"),
+                Err(other) => unreachable!("{other:?}"),
             }
         }
         let expected = stock.min(i64::try_from(contenders).unwrap());
@@ -56,28 +57,28 @@ async fn tc151_opposite_variant_orders_never_deadlock(pool: PgPool) {
     for id in &ids {
         e.adjust(*id, 25).await;
     }
-    let mut tasks = Vec::new();
+    let mut tasks = JoinSet::new();
     for n in 0..24_usize {
         let (pool, inv) = shared(&e);
         let mut items: Vec<_> = ids.iter().map(|id| row(*id, 1)).collect();
         if n % 2 == 1 {
             items.reverse();
         }
-        tasks.push(tokio::spawn(async move {
+        tasks.spawn(async move {
             let mut tx = pool.begin().await.unwrap();
             let result = inv.reserve(&mut tx, OrderId::new(), &items).await;
             if result.is_ok() {
                 tx.commit().await.unwrap();
             }
             result
-        }));
+        });
     }
     let mut won = 0_u32;
-    for task in tasks {
-        match task.await.unwrap() {
+    while let Some(done) = tasks.join_next().await {
+        match done.unwrap() {
             Ok(()) => won += 1,
             Err(InventoryError::InsufficientStock(_)) => {}
-            Err(other) => panic!("tidak boleh ada kegagalan lain: {other:?}"),
+            Err(other) => unreachable!("tidak boleh ada kegagalan lain: {other:?}"),
         }
     }
     assert_eq!(won, 24, "stok cukup untuk semua pesanan");
@@ -104,13 +105,13 @@ async fn tc151_reserve_races_adjust_and_release_without_losing_updates(pool: PgP
         .await
         .unwrap();
     }
-    let mut tasks = Vec::new();
+    let mut tasks = JoinSet::new();
     for n in 0..30_usize {
         let (pool, inv) = shared(&e);
         let ids = ids.clone();
         let admin = e.admin;
         let held = held.clone();
-        tasks.push(tokio::spawn(async move {
+        tasks.spawn(async move {
             match n % 3 {
                 0 => {
                     let mut tx = pool.begin().await.unwrap();
@@ -147,10 +148,10 @@ async fn tc151_reserve_races_adjust_and_release_without_losing_updates(pool: PgP
                     r
                 }
             }
-        }));
+        });
     }
-    for task in tasks {
-        task.await.unwrap().unwrap();
+    while let Some(done) = tasks.join_next().await {
+        done.unwrap().unwrap();
     }
     // 10 penyesuaian +1, 10 reservasi 1, 3 pelepasan (idempoten, 2 satuan per varian).
     for id in &ids {
@@ -167,32 +168,31 @@ async fn tc151_reserve_races_variant_removal(pool: PgPool) {
         let v = e.variant_with(5).await;
         let (p1, i1) = shared(&e);
         let (p2, i2) = shared(&e);
-        let reserve = tokio::spawn(async move {
+        let reserve = async {
             let mut tx = p1.begin().await.unwrap();
             let r = i1.reserve(&mut tx, OrderId::new(), &[row(v, 1)]).await;
             if r.is_ok() {
                 tx.commit().await.unwrap();
             }
             r
-        });
-        let remove = tokio::spawn(async move {
+        };
+        let remove = async {
             let mut tx = p2.begin().await.unwrap();
             let r = i2.variants_removing(&mut tx, &[v]).await;
             if r.is_ok() {
                 tx.commit().await.unwrap();
             }
             r
-        });
-        match (reserve.await.unwrap(), remove.await.unwrap()) {
+        };
+        match tokio::join!(reserve, remove) {
             (Ok(()), Err(VariantLifecycleError::InUse(ids))) => assert_eq!(ids, [v]),
             (Err(InventoryError::InsufficientStock(s)), Ok(())) => assert_eq!(s[0].available, 0),
             (Ok(()), Ok(())) => {
                 // Penghapusan menang atas reservasi hanya bila reservasi dibuat lebih dulu dan
                 // sudah dilepas; di sini tidak mungkin.
-                panic!("reserve dan hapus tidak boleh sama-sama berhasil");
+                unreachable!("reserve dan hapus tidak boleh sama-sama berhasil");
             }
-            other => panic!("{other:?}"),
+            other => unreachable!("{other:?}"),
         }
-        let _ = VariantId::new();
     }
 }

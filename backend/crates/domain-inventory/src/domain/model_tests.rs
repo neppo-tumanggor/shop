@@ -1,5 +1,6 @@
 //! Uji properti urutan operasi acak terhadap `RefInventory` (SPEC-012 P1, P4–P7, P9, P11;
 //! TC-146, TC-147, TC-148, TC-149).
+#![allow(clippy::unwrap_used, clippy::expect_used)] // Kode uji (engineering-standards 2.1).
 
 use std::collections::{BTreeMap, HashMap};
 
@@ -377,6 +378,8 @@ proptest! {
 }
 
 /// P5: tabel transisi lengkap untuk semua status awal dan operasi.
+type Plan = fn(&[Stock], &[Reservation]) -> Result<TransitionPlan, ReservationError>;
+
 #[test]
 fn transition_table_matches_the_design() {
     use ReservationStatus::{Committed, Released, Reserved, Restocked};
@@ -387,7 +390,6 @@ fn transition_table_matches_the_design() {
         reserved: 2,
         low_stock_threshold: None,
     };
-    type Plan = fn(&[Stock], &[Reservation]) -> Result<TransitionPlan, ReservationError>;
     let ops: [(Plan, [Option<Option<ReservationStatus>>; 4]); 3] = [
         // Hasil: None = ditolak, Some(None) = no-op, Some(Some(s)) = ke status s.
         (plan_commit, [Some(Some(Committed)), Some(None), None, None]),

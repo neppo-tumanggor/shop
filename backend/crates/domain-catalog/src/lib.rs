@@ -54,8 +54,8 @@ pub use domain::image::{
 };
 pub use domain::listing::{
     AdminProductFilter, AdminProductSummary, CategoryRef, ListCursor, ProductPage, PublicPage,
-    PublicProduct, PublicProductCard, SortKey, SummaryImage, decode_cursor, encode_cursor,
-    is_visible, public_card, public_product,
+    PublicProduct, PublicProductCard, SortKey, SummaryImage, VariantBrief, decode_cursor,
+    encode_cursor, is_visible, public_card, public_product,
 };
 pub use domain::product::{
     NewProduct, PathError, Product, ProductError, ProductPatch, normalize_product_description,

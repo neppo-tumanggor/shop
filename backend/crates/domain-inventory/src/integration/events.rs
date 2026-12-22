@@ -25,7 +25,7 @@ async fn low_stock_event_fires_once_per_downward_crossing(pool: PgPool) {
     let v = e.variant_with(10).await;
     let a = OrderId::new();
     e.reserve(a, &[row(v, 4)]).await.unwrap(); // 6: di atas batas 5
-    assert!(low_events(&e).await.is_empty());
+    assert_eq!(low_events(&e).await.len(), 0);
     let b = OrderId::new();
     e.reserve(b, &[row(v, 2)]).await.unwrap(); // 4: melintasi
     let events = low_events(&e).await;

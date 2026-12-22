@@ -11,8 +11,8 @@ use sqlx::types::Uuid;
 use crate::domain::image::{ImageType, ProductImage, StagedImage};
 use crate::domain::listing::{
     AdminProductFilter, AdminProductSummary, CategoryRef, ListCursor, ProductPage, PublicImage,
-    PublicListQuery, PublicPage, PublicProductCard, SortKey, SummaryImage, contains_pattern,
-    encode_cursor, from_micros, sort_value,
+    PublicListQuery, PublicPage, PublicProductCard, SortKey, SummaryImage, VariantBrief,
+    contains_pattern, encode_cursor, from_micros, sort_value,
 };
 use crate::domain::product::{PathError, Product};
 use crate::domain::product_plan::{PlanKind, ProductPlan, ProductState};
@@ -618,6 +618,20 @@ pub async fn public_list(
             },
         );
     }
+    let mut active_ids: HashMap<Uuid, Vec<VariantId>> = HashMap::new();
+    for r in sqlx::query!(
+        "SELECT product_id, id FROM catalog_variants
+         WHERE product_id = ANY($1) AND active ORDER BY position",
+        &ids
+    )
+    .fetch_all(&mut *conn)
+    .await?
+    {
+        active_ids
+            .entry(r.product_id)
+            .or_default()
+            .push(VariantId::from_uuid(r.id));
+    }
     let next_cursor = if has_more {
         rows.last().map(|last| {
             encode_cursor(&ListCursor {
@@ -646,9 +660,59 @@ pub async fn public_list(
                 name: r.category_name,
                 slug: r.category_slug,
             },
+            active_variant_ids: active_ids.remove(&r.id).unwrap_or_default(),
         });
     }
     Ok(PublicPage { items, next_cursor })
+}
+
+/// Ringkasan varian menurut id (varian yang tidak ada dilewati), urut menurut id.
+///
+/// # Errors
+///
+/// Kesalahan database.
+pub async fn variant_briefs(
+    conn: &mut PgConnection,
+    ids: &[VariantId],
+) -> Result<Vec<VariantBrief>, CatalogError> {
+    let ids: Vec<Uuid> = ids.iter().map(VariantId::as_uuid).collect();
+    let rows = sqlx::query!(
+        "SELECT v.id, v.product_id, p.name AS product_name, v.sku, v.label, v.active
+         FROM catalog_variants v JOIN catalog_products p ON p.id = v.product_id
+         WHERE v.id = ANY($1) ORDER BY v.id",
+        &ids
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|r| VariantBrief {
+            variant_id: VariantId::from_uuid(r.id),
+            product_id: ProductId::from_uuid(r.product_id),
+            product_name: r.product_name,
+            sku: r.sku,
+            label: r.label,
+            active: r.active,
+        })
+        .collect())
+}
+
+/// Id semua varian satu produk (kosong bila produk tidak ada), urut menurut posisi.
+///
+/// # Errors
+///
+/// Kesalahan database.
+pub async fn variant_ids_of_product(
+    conn: &mut PgConnection,
+    product: ProductId,
+) -> Result<Vec<VariantId>, CatalogError> {
+    let rows = sqlx::query_scalar!(
+        "SELECT id FROM catalog_variants WHERE product_id = $1 ORDER BY position",
+        product.as_uuid()
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    Ok(rows.into_iter().map(VariantId::from_uuid).collect())
 }
 
 /// Produk yang tampil menurut slug beserta kategori dan induknya; `None` bila slug tidak ada atau

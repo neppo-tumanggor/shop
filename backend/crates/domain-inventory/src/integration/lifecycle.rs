@@ -122,7 +122,7 @@ async fn insufficient_stock_reports_every_shortage_and_changes_nothing(pool: PgP
         .await
         .unwrap_err();
     let InventoryError::InsufficientStock(mut shortages) = err else {
-        panic!("{err:?}");
+        unreachable!("{err:?}");
     };
     shortages.sort_by_key(|s| s.variant_id);
     let mut want = vec![

@@ -1,4 +1,5 @@
 //! Uji unit dan properti fungsi murni (SPEC-012 P2, P3, P8, P9, P10, P12; TC-146, TC-149).
+#![allow(clippy::unwrap_used, clippy::expect_used)] // Kode uji (engineering-standards 2.1).
 
 use proptest::prelude::*;
 use shared_kernel::{AdminUserId, ManualClock, OrderId, VariantId};
@@ -175,7 +176,12 @@ proptest! {
         let mut reversed = items.clone();
         reversed.reverse();
         let merged = merge_items(&items);
-        prop_assert_eq!(&merged, &merge_items(&reversed));
+        // Pada sukses hasilnya tak bergantung urutan; pada galat hanya indeks baris yang boleh beda.
+        let other = merge_items(&reversed);
+        prop_assert_eq!(merged.is_ok(), other.is_ok());
+        if merged.is_ok() {
+            prop_assert_eq!(&merged, &other);
+        }
         let mut sums = std::collections::BTreeMap::new();
         for (v, n) in &rows {
             *sums.entry(vid(*v)).or_insert(0u32) += n;
@@ -442,7 +448,7 @@ fn adjust_reports_every_input_problem_with_its_path() {
     let admin = AdminUserId::new();
     let issues = |items: &[AdjustItem]| match plan_adjust(&stocks, items, admin) {
         Err(AdjustError::Invalid(i)) => i.into_iter().map(|x| (x.path, x.code)).collect::<Vec<_>>(),
-        other => panic!("{other:?}"),
+        other => unreachable!("{other:?}"),
     };
     assert_eq!(issues(&[]), [("items".to_owned(), "REQUIRED")]);
     let many: Vec<AdjustItem> = (0..101).map(|_| adjust(0, 1)).collect();
@@ -471,10 +477,10 @@ fn adjust_reports_every_input_problem_with_its_path() {
     assert_eq!(
         plan_adjust(
             &stocks,
-            &[adjust(0, -7), adjust(1, -5_000_000_i64.min(-1))],
+            &[adjust(0, -7), adjust(1, -i64::from(MAX_ON_HAND))],
             admin
         ),
-        Err(AdjustError::BelowReserved(vec![vid(0)]))
+        Err(AdjustError::BelowReserved(vec![vid(0), vid(1)]))
     );
     assert_eq!(
         plan_adjust(&stocks, &[adjust(0, -20)], admin),
@@ -513,9 +519,9 @@ fn adjust_notes_are_trimmed_and_validated() {
     for (note, code) in [("a\nb", "INVALID"), (&"a".repeat(201), "TOO_LONG")] {
         match with(Some(note)) {
             Err(AdjustError::Invalid(i)) => {
-                assert_eq!((i[0].path.as_str(), i[0].code), ("items[0].note", code))
+                assert_eq!((i[0].path.as_str(), i[0].code), ("items[0].note", code));
             }
-            other => panic!("{other:?}"),
+            other => unreachable!("{other:?}"),
         }
     }
     // Admin tercatat pada mutasi dan LowStock muncul saat melintasi batas.
