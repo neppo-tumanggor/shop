@@ -41,7 +41,7 @@ fn conflicting_sku(detail: Option<&str>) -> Vec<String> {
 }
 
 /// Memetakan kegagalan SQL ke [`CatalogError`].
-fn map_db(error: sqlx::Error) -> CatalogError {
+pub(crate) fn map_db(error: sqlx::Error) -> CatalogError {
     let mapped = error.as_database_error().and_then(|db| {
         let code = db.code()?;
         match (code.as_ref(), db.constraint()) {
@@ -691,4 +691,18 @@ pub async fn public_lookup(
         },
         ancestors,
     )))
+}
+
+#[cfg(test)]
+mod corrupt_tests {
+    use super::corrupt;
+    use crate::CatalogError;
+
+    #[test]
+    fn corrupt_rows_become_database_decode_errors() {
+        assert!(matches!(
+            corrupt("rusak"),
+            CatalogError::Db(sqlx::Error::Decode(_))
+        ));
+    }
 }

@@ -36,6 +36,8 @@ API menolak start tanpa dua variabel lingkungan berikut (nilainya tidak pernah d
 | `APP_SECRET_KEY` | Kunci 32 byte dalam base64 untuk mengenkripsi rahasia di basis data (ADR-015). Buat: `openssl rand -base64 32`. Menggantinya membuat rahasia 2FA lama tak terbaca |
 | `PUBLIC_ORIGIN` | Origin publik toko, mis. `https://toko.example` (tanpa path); dipakai untuk pemeriksaan `Origin` terhadap CSRF |
 
+Gambar produk disimpan di folder `FILE_STORE_ROOT` (opsional, bawaan `/var/lib/shop/files`; ADR-017). Folder dibuat dan harus dapat ditulis oleh pengguna layanan API dan worker (izin berkas `0640`); `/api/v1/ready` gagal bila folder tidak dapat ditulis. Sertakan folder ini dalam backup.
+
 Pemilik pertama dibuat dengan `app-cli create-owner --email <email> --name <nama>` (butuh `DATABASE_URL` dan `APP_SECRET_KEY`; kata sandi dibaca dari terminal tanpa gema, atau dari stdin bila bukan terminal, tidak pernah dari argumen).
 
 ## Konfigurasi frontend (SPEC-007)

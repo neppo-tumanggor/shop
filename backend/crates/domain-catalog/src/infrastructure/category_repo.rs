@@ -21,7 +21,7 @@ const DEPTH_MESSAGE: &str = "catalog_category_depth";
 
 /// Memetakan kegagalan SQL ke [`CatalogError`]. `deleting` menentukan arti pelanggaran kunci asing:
 /// saat `DELETE` berarti masih punya anak (atau produk), selain itu induk tidak sah.
-fn map_db(error: sqlx::Error, deleting: bool) -> CatalogError {
+pub(crate) fn map_db(error: sqlx::Error, deleting: bool) -> CatalogError {
     let mapped = error.as_database_error().and_then(|db| {
         let code = db.code()?;
         match (code.as_ref(), db.constraint()) {

@@ -40,6 +40,13 @@ struct World {
 }
 
 fn world(pool: PgPool) -> World {
+    world_with(
+        pool,
+        Arc::new(file_store::MemoryFileStore::new(Arc::new(SystemClock))),
+    )
+}
+
+fn world_with(pool: PgPool, files: Arc<dyn file_store::FileStore>) -> World {
     let secrets = SecretBox::from_key(&KEY);
     let access = AdminAccess::new(
         pool.clone(),
@@ -49,12 +56,7 @@ fn world(pool: PgPool) -> World {
         AccessSettings::default(),
     );
     let admin = AdminRuntime::new(access.clone(), ORIGIN);
-    let state = AppState::new(
-        pool.clone(),
-        Arc::new(SystemClock),
-        admin,
-        Arc::new(file_store::MemoryFileStore::new(Arc::new(SystemClock))),
-    );
+    let state = AppState::new(pool.clone(), Arc::new(SystemClock), admin, files);
     World {
         app: build_router(&state),
         access,
@@ -404,6 +406,12 @@ async fn tc133_tc136_tc138_product_journey_over_http(pool: PgPool) {
     .await;
     assert_eq!(cleared["description"], Value::Null);
 
+    // Detail admin: produk lengkap.
+    let (status, _, one) = call(Method::GET, format!("/admin/products/{product_id}"), None).await;
+    assert_eq!(status, StatusCode::OK, "{one}");
+    assert_eq!(one["id"], json!(product_id));
+    assert_eq!(one["images"][0]["id"], json!(image_id));
+
     // Daftar admin dan pencarian.
     let (status, _, list) = call(Method::GET, "/admin/products?q=katun".into(), None).await;
     assert_eq!(status, StatusCode::OK, "{list}");
@@ -550,6 +558,40 @@ async fn tc136_upload_rejections_map_to_documented_errors(pool: PgPool) {
             "UNSUPPORTED_MEDIA_TYPE".to_owned()
         )
     );
+    // Tanpa bagian `file` sama sekali; bagian lain dilewati; badan multipart rusak.
+    let empty = format!("--{BOUNDARY}--\r\n").into_bytes();
+    let (status, _, body) = post(Some(ct.clone()), empty).await;
+    assert_eq!(
+        (status, code_of(&body)),
+        (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "VALIDATION_FAILED".to_owned()
+        )
+    );
+    let mut mixed = multipart("catatan", b"abc");
+    mixed.truncate(mixed.len() - format!("--{BOUNDARY}--\r\n").len());
+    mixed.extend_from_slice(&multipart("file", &png(12, 12)));
+    let (status, _, _) = post(Some(ct.clone()), mixed).await;
+    assert_eq!(status, StatusCode::CREATED);
+    let (status, _, body) = post(Some(ct.clone()), b"bukan multipart".to_vec()).await;
+    assert_eq!(
+        (status, code_of(&body)),
+        (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "VALIDATION_FAILED".to_owned()
+        )
+    );
+    // Badan terpotong sebelum penutup multipart: pembacaan bagian gagal sebagai kolom `file`.
+    let mut cut = multipart("file", &png(12, 12));
+    cut.truncate(cut.len() - 40);
+    let (status, _, body) = post(Some(ct.clone()), cut).await;
+    assert_eq!(
+        (status, code_of(&body)),
+        (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "VALIDATION_FAILED".to_owned()
+        )
+    );
     let big = vec![0_u8; 5 * 1024 * 1024 + 4096];
     let (status, _, body) = post(Some(ct), multipart("file", &big)).await;
     assert_eq!(
@@ -615,4 +657,27 @@ async fn tc141_staff_reads_but_cannot_write_and_anonymous_is_rejected(pool: PgPo
         let (status, _, _) = w.send(method, path, None, None, None, None).await;
         assert_eq!(status, StatusCode::UNAUTHORIZED, "{path}");
     }
+}
+
+#[sqlx::test(migrations = "../../migrations")]
+async fn ready_fails_when_the_file_folder_is_not_writable(pool: PgPool) {
+    let dir = tempfile::tempdir().unwrap();
+    let ok = world_with(
+        pool.clone(),
+        Arc::new(file_store::LocalFileStore::new(dir.path())),
+    );
+    let (status, _, _) = ok
+        .send_raw(Method::GET, "/ready", None, None, vec![], &[])
+        .await;
+    // `ready` ada di luar `/api/v1` dokumen; jalurnya `/api/v1/ready` (send_raw menambah awalan).
+    assert_eq!(status, StatusCode::OK);
+
+    // Akar berupa berkas biasa: tidak dapat dipakai sebagai folder.
+    let file = dir.path().join("bukan-folder");
+    std::fs::write(&file, b"x").unwrap();
+    let broken = world_with(pool, Arc::new(file_store::LocalFileStore::new(&file)));
+    let (status, _, _) = broken
+        .send_raw(Method::GET, "/ready", None, None, vec![], &[])
+        .await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
 }

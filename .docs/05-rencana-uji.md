@@ -4,7 +4,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.13 | 2026-12-21 | Neppo | Draf |
+| 0.14 | 2026-12-21 | Neppo | Draf |
 
 ## 1. Tujuan dan ruang lingkup pengujian
 
@@ -266,6 +266,26 @@ Prioritas pengujian ditentukan berdasarkan risiko (risk-based testing).
 | TC-123 | SPEC-010 | Event `KategoriDiubah` dalam transaksi yang sama | Sesuai Correctness Properties di design SPEC-010 | Integrasi |
 | TC-124 | SPEC-010 | OpenAPI, Doc_Lint, dan uji arsitektur untuk kategori | Sesuai Correctness Properties di design SPEC-010 | CI |
 | TC-125 | SPEC-010 | Cakupan ≥ 90 % dan mutasi `domain/` ≥ 80 % `domain-catalog` | Sesuai Correctness Properties di design SPEC-010 | CI |
+| TC-126 | SPEC-011 | P1, P2: slug dan SKU otomatis, `validate_variants`, label | Sesuai Correctness Properties di design SPEC-011 | Unit (PBT) |
+| TC-127 | SPEC-011 | P3, P4, P5: harga ringkasan, invarian agregat, setara model referensi | Sesuai Correctness Properties di design SPEC-011 | Unit (PBT) |
+| TC-128 | SPEC-011 | P6: PATCH tanpa perubahan tanpa event; isi `changes` dan `variants` | Sesuai Correctness Properties di design SPEC-011 | Unit (PBT) |
+| TC-129 | SPEC-011 | P7, P8: visibilitas publik, kartu dan detail tanpa kolom internal, kursor | Sesuai Correctness Properties di design SPEC-011 | Unit (PBT) |
+| TC-130 | SPEC-011 | P9, P10: pemrosesan gambar (metadata hilang, ukuran, orientasi, tipe dari isi) | Sesuai Correctness Properties di design SPEC-011 | Unit (PBT + contoh) |
+| TC-131 | SPEC-011 | Korpus berkas nakal: polyglot, SVG, GIF, `.jpg` palsu, bom dekompresi, terpotong, 0 byte, > 5 MB | Sesuai Correctness Properties di design SPEC-011 | Integrasi |
+| TC-132 | SPEC-011 | P15: `FileStore` lokal dan memori (jalur aman, atomik, idempoten) | Sesuai Correctness Properties di design SPEC-011 | Unit (PBT) + integrasi |
+| TC-133 | SPEC-011 | CRUD admin produk dengan PostgreSQL dan HTTP: buat, ubah, ganti varian, pindah kategori, hapus; `Location`; PATCH `null` vs tak ada | Sesuai Correctness Properties di design SPEC-011 | Integrasi |
+| TC-134 | SPEC-011 | Aturan varian melalui API dan konflik slug/SKU; kesalahan kolom bersarang dengan jalur benar | Sesuai Correctness Properties di design SPEC-011 | Integrasi |
+| TC-135 | SPEC-011 | Gambar terlampir: lampir, urut ulang, lepas, milik produk lain, > 10; P11 | Sesuai Correctness Properties di design SPEC-011 | Integrasi |
+| TC-136 | SPEC-011 | P12: `gc` (Staged_Image > 24 jam, berkas yatim, terlindungi, idempoten) dengan `ManualClock`; penolakan unggahan | Sesuai Correctness Properties di design SPEC-011 | Integrasi |
+| TC-137 | SPEC-011 | Penyajian gambar: header cache, `ETag`/304, 404 seragam, Staged_Image tak terlayani publik, tanpa cookie | Sesuai Correctness Properties di design SPEC-011 | Integrasi |
+| TC-138 | SPEC-011 | API publik produk: kategori, urutan, paginasi kursor, detail, 404 seragam, kategori nonaktif | Sesuai Correctness Properties di design SPEC-011 | Integrasi |
+| TC-139 | SPEC-011 | P13: pembuatan serentak slug/SKU sama; tanpa 500 | Sesuai Correctness Properties di design SPEC-011 | Integrasi |
+| TC-140 | SPEC-011 | P14: pelanggaran langsung ke tabel ditolak basis data; hapus kategori yang punya produk | Sesuai Correctness Properties di design SPEC-011 | Integrasi + CI |
+| TC-141 | SPEC-011 | Otorisasi per peran semua rute `/admin/products` dan `/admin/uploads`, CSRF, tanpa Session; P16 pemetaan error | Sesuai Correctness Properties di design SPEC-011 | Integrasi |
+| TC-142 | SPEC-011 | Event `ProdukDiubah`: satu per operasi, harga tercatat, atomik dengan perubahan | Sesuai Correctness Properties di design SPEC-011 | Integrasi |
+| TC-143 | SPEC-011 | OpenAPI, Doc_Lint (termasuk berkas dan multipart), uji arsitektur; `gate-openapi` | Sesuai Correctness Properties di design SPEC-011 | CI |
+| TC-144 | SPEC-011 | Cakupan ≥ 90 % (`domain-catalog`, `file-store`), mutasi `domain/` ≥ 80 %, dokumentasi item `pub` | Sesuai Correctness Properties di design SPEC-011 | CI |
+| TC-145 | SPEC-011 | RAM puncak saat memproses gambar 12 MP (laporan di PR SPEC-011 wave 5) | Sesuai Correctness Properties di design SPEC-011 | Kinerja |
 | TC-025 | Q-18, Q-20 | Pindai OWASP ZAP dan SSL Labs di staging | 0 temuan sedang ke atas, SSL Labs A+ | Keamanan |
 
 ## 7. Pengelolaan cacat (defect)
@@ -300,3 +320,4 @@ Setiap rilis memiliki laporan uji berisi: jumlah kasus uji lulus/gagal, cakupan 
 | 0.11 | 2026-12-20 | Tambah TC-078 sampai TC-093 (SPEC-006) | Neppo, Claude |
 | 0.12 | 2026-12-21 | Tambah TC-094 sampai TC-111 (SPEC-007) | Neppo, Claude |
 | 0.13 | 2026-12-21 | Tambah TC-112 sampai TC-125 (SPEC-010) | Neppo, Claude |
+| 0.14 | 2026-12-21 | Tambah TC-126 sampai TC-145 (SPEC-011) | Neppo, Claude |

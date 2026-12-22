@@ -71,6 +71,7 @@ Pasang hook sekali per klon (wajib sebelum commit): `pnpm --dir frontend install
 | `DATABASE_URL` | PostgreSQL 18 untuk uji dan worker, mis. `postgres://shop:shop@localhost:5432/shop_test`; pengguna harus boleh membuat database (`#[sqlx::test]`) |
 | `APP_SECRET_KEY` | Kunci 32 byte base64 (`openssl rand -base64 32`), ADR-015; API menolak start tanpanya |
 | `PUBLIC_ORIGIN` | Origin publik toko tanpa path, mis. `https://toko.example`; untuk pemeriksaan CSRF |
+| `FILE_STORE_ROOT` | Opsional: folder berkas unggahan (gambar produk), bawaan `/var/lib/shop/files`; harus dapat ditulis (`/api/v1/ready` memeriksanya) dan ikut backup (ADR-017) |
 
 Nilai rahasia tidak boleh dicetak ke log, pesan error, atau commit. Pemilik pertama: `app-cli create-owner --email <email> --name <nama>`.
 

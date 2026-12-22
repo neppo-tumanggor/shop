@@ -251,3 +251,125 @@ async fn tc140_product_constraints(pool: PgPool) {
         .unwrap();
     assert_eq!((variants, images), (0, 1));
 }
+
+#[sqlx::test(migrations = "../../migrations")]
+async fn map_db_translates_constraint_violations_to_catalog_errors(pool: PgPool) {
+    use crate::infrastructure::product_repo::map_db;
+
+    let e = env(pool.clone());
+    let category = e.add("Baju", None).await.category.id.as_uuid();
+    let first = insert_product(&pool, category, "kaos", (Some(1000), Some(1000)))
+        .await
+        .unwrap();
+    insert_variant(&pool, first, "KAOS-1", "", 1000, 100)
+        .await
+        .unwrap();
+
+    // Slug ganda.
+    let dup_slug = insert_product(&pool, category, "kaos", (None, None))
+        .await
+        .unwrap_err();
+    assert!(matches!(map_db(dup_slug), CatalogError::ProductSlugTaken));
+
+    // SKU ganda memuat SKU yang bentrok; kombinasi opsi ganda dalam satu produk.
+    let second = insert_product(&pool, category, "celana", (None, None))
+        .await
+        .unwrap();
+    let dup_sku = insert_variant(&pool, second, "KAOS-1", "x", 1000, 100)
+        .await
+        .unwrap_err();
+    assert!(matches!(map_db(dup_sku), CatalogError::SkuTaken(s) if s == ["KAOS-1"]));
+    let dup_options = insert_variant(&pool, first, "KAOS-2", "", 1000, 100)
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(map_db(dup_options), CatalogError::ProductInvalid(p) if p[0].path == "variants")
+    );
+
+    // Kategori tidak ada: pelanggaran kunci asing menjadi kesalahan kolom `category_id`.
+    let missing = insert_product(&pool, Uuid::now_v7(), "baru", (None, None))
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(map_db(missing), CatalogError::ProductInvalid(p) if p[0].path == "category_id")
+    );
+
+    // Pelanggaran lain tetap menjadi kesalahan database.
+    let check = insert_product(&pool, category, "murah", (Some(0), Some(0)))
+        .await
+        .unwrap_err();
+    assert!(matches!(map_db(check), CatalogError::Db(_)));
+    assert!(matches!(
+        map_db(sqlx::Error::PoolClosed),
+        CatalogError::Db(_)
+    ));
+}
+
+#[sqlx::test(migrations = "../../migrations")]
+async fn category_map_db_translates_constraint_violations(pool: PgPool) {
+    use crate::infrastructure::category_repo::map_db;
+
+    async fn insert(
+        pool: &PgPool,
+        id: Uuid,
+        parent: Option<Uuid>,
+        name: &str,
+        slug: &str,
+    ) -> Result<(), sqlx::Error> {
+        sqlx::query(
+            "INSERT INTO catalog_categories (id, parent_id, name, slug, position, created_at, updated_at)
+             VALUES ($1, $2, $3, $4, 0, $5::timestamptz, $5::timestamptz)",
+        )
+        .bind(id)
+        .bind(parent)
+        .bind(name)
+        .bind(slug)
+        .bind(NOW)
+        .execute(pool)
+        .await
+        .map(|_| ())
+    }
+
+    let root = Uuid::now_v7();
+    let child = Uuid::now_v7();
+    insert(&pool, root, None, "Baju", "baju").await.unwrap();
+    insert(&pool, child, Some(root), "Kaos", "kaos")
+        .await
+        .unwrap();
+
+    let dup_slug = insert(&pool, Uuid::now_v7(), None, "Lain", "baju")
+        .await
+        .unwrap_err();
+    assert!(matches!(map_db(dup_slug, false), CatalogError::SlugTaken));
+    let dup_name = insert(&pool, Uuid::now_v7(), None, "BAJU", "lain")
+        .await
+        .unwrap_err();
+    assert!(matches!(map_db(dup_name, false), CatalogError::NameTaken));
+    let bad_parent = insert(&pool, Uuid::now_v7(), Some(Uuid::now_v7()), "X", "x")
+        .await
+        .unwrap_err();
+    assert!(matches!(
+        map_db(bad_parent, false),
+        CatalogError::ParentInvalid
+    ));
+    let too_deep = insert(&pool, Uuid::now_v7(), Some(child), "Dalam", "dalam")
+        .await
+        .unwrap_err();
+    assert!(matches!(
+        map_db(too_deep, false),
+        CatalogError::ParentInvalid
+    ));
+    let delete_parent = sqlx::query("DELETE FROM catalog_categories WHERE id = $1")
+        .bind(root)
+        .execute(&pool)
+        .await
+        .unwrap_err();
+    assert!(matches!(
+        map_db(delete_parent, true),
+        CatalogError::NotEmpty
+    ));
+    assert!(matches!(
+        map_db(sqlx::Error::PoolClosed, false),
+        CatalogError::Db(_)
+    ));
+}
