@@ -4,8 +4,9 @@
 use std::sync::Arc;
 
 use shared_kernel::{AdminUserId, Clock, ProductId, VariantId};
-use sqlx::{PgConnection, PgPool};
+use sqlx::PgPool;
 
+use crate::application::lifecycle::VariantLifecycle;
 use crate::domain::listing::{
     AdminProductFilter, ListCursor, ProductPage, PublicListQuery, PublicPage, PublicProduct,
     SortKey, decode_cursor, public_product,
@@ -32,19 +33,13 @@ const PUBLIC_MAX_LIMIT: u16 = 60;
 pub struct Products {
     pool: PgPool,
     clock: Arc<dyn Clock>,
+    lifecycle: Arc<dyn VariantLifecycle>,
 }
 
 impl std::fmt::Debug for Products {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str("Products(..)")
     }
-}
-
-/// Titik panggil stok untuk varian baru (Requirement 9.8). Tidak melakukan apa pun sampai SPEC-012
-/// mengisinya; dipanggil di dalam transaksi penulisan.
-#[allow(clippy::unused_async)] // SPEC-012 mengisi dengan kueri.
-async fn init_stock(_conn: &mut PgConnection, _variant: VariantId) -> Result<(), CatalogError> {
-    Ok(())
 }
 
 fn skus_of(variants: &[VariantInput]) -> Vec<String> {
@@ -57,10 +52,14 @@ fn skus_of(variants: &[VariantInput]) -> Vec<String> {
 }
 
 impl Products {
-    /// Merakit dari pool dan jam.
+    /// Merakit dari pool, jam, dan hook siklus hidup varian (stok, SPEC-012).
     #[must_use]
-    pub fn new(pool: PgPool, clock: Arc<dyn Clock>) -> Self {
-        Self { pool, clock }
+    pub fn new(pool: PgPool, clock: Arc<dyn Clock>, lifecycle: Arc<dyn VariantLifecycle>) -> Self {
+        Self {
+            pool,
+            clock,
+            lifecycle,
+        }
     }
 
     /// Menulis rencana dalam transaksi yang sudah memegang kunci, lalu event, lalu commit.
@@ -72,8 +71,15 @@ impl Products {
     ) -> Result<(), CatalogError> {
         if let Some(event) = &plan.event {
             repo::apply(&mut tx, plan).await?;
-            for variant in &plan.variants_created {
-                init_stock(&mut tx, *variant).await?;
+            if !plan.variants_created.is_empty() {
+                self.lifecycle
+                    .variants_created(&mut tx, &plan.variants_created)
+                    .await?;
+            }
+            if !plan.variants_delete.is_empty() {
+                self.lifecycle
+                    .variants_removing(&mut tx, &plan.variants_delete)
+                    .await?;
             }
             let new = event.to_new_event(self.clock.as_ref(), actor)?;
             outbox::write_event(&mut tx, new).await?;

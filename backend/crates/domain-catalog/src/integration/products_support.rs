@@ -24,7 +24,12 @@ pub(super) fn penv(pool: PgPool) -> PEnv {
     let clock = ManualClock::at(t0());
     let files = Arc::new(MemoryFileStore::new(Arc::new(clock.clone())));
     PEnv {
-        catalog: Catalog::new(pool.clone(), Arc::new(clock.clone()), files.clone()),
+        catalog: Catalog::new(
+            pool.clone(),
+            Arc::new(clock.clone()),
+            files.clone(),
+            Arc::new(crate::NoopVariantLifecycle),
+        ),
         clock,
         files,
         pool,

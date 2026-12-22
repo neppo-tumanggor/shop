@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO inventory_movements\n            (id, variant_id, kind, delta_on_hand, delta_reserved, on_hand_after, reserved_after,\n             order_id, admin_id, note, created_at)\n         SELECT u.id, u.variant_id, u.kind, u.d_on_hand, u.d_reserved, u.on_hand_after,\n                u.reserved_after, u.order_id, u.admin_id, u.note, $11\n         FROM UNNEST($1::uuid[], $2::uuid[], $3::text[], $4::int[], $5::int[], $6::int[],\n                     $7::int[], $8::uuid[], $9::uuid[], $10::text[])\n              AS u(id, variant_id, kind, d_on_hand, d_reserved, on_hand_after, reserved_after,\n                   order_id, admin_id, note)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "UuidArray",
+        "TextArray",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "UuidArray",
+        "UuidArray",
+        "TextArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "46daf7278faf37b42b7d5db4a8bf094c7238b1e9178c25d38765923263225174"
+}

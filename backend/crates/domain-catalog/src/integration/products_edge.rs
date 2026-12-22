@@ -236,7 +236,7 @@ async fn catalog_and_category_use_cases_have_debug_output() {
     let pool = sqlx::PgPool::connect_lazy("postgres://x:x@localhost/x").unwrap();
     let clock = Arc::new(shared_kernel::ManualClock::at(super::support::t0()));
     let files = Arc::new(file_store::MemoryFileStore::new(clock.clone()));
-    let catalog = crate::Catalog::new(pool, clock, files);
+    let catalog = crate::Catalog::new(pool, clock, files, Arc::new(crate::NoopVariantLifecycle));
     assert!(format!("{catalog:?}").contains("Catalog"));
     assert!(format!("{:?}", catalog.categories).contains("Categories"));
 }

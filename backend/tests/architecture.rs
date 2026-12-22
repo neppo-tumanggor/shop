@@ -402,7 +402,8 @@ fn check_sql_prefixes(
         for statement in &file.statements {
             for (table, usage) in extract_tables(statement) {
                 let owned = rule.prefixes.iter().any(|prefix| table.starts_with(prefix));
-                if owned || (rule.read_any && usage == TableUse::Read) {
+                // `FROM UNNEST(...)` adalah fungsi himpunan (penulisan massal), bukan tabel.
+                if owned || table == "unnest" || (rule.read_any && usage == TableUse::Read) {
                     continue;
                 }
                 violations.push(Violation(format!(
@@ -789,7 +790,15 @@ fn real_sql_uses_owner_prefixes() {
     let (migrations, mut violations) = real_migrations();
     files.extend(migrations);
     violations.extend(check_sql_prefixes(&files, &map));
+    violations.retain(|v| !is_allowed_cross_read(&v.0));
     assert_no_violations(&violations);
+}
+
+/// Pengecualian tercatat (SPEC-012 design Data Models): migrasi inventori membaca
+/// `catalog_variants` satu kali untuk menyalin id varian ke stok awal (tanpa kunci asing).
+fn is_allowed_cross_read(message: &str) -> bool {
+    message.starts_with("20261222080000_inventory_create_tables.sql:")
+        && message.contains("`catalog_variants`")
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -847,6 +856,25 @@ fn real_admin_domain_layer_is_pure() {
         "domain-admin-access",
         &crate_sources("domain-admin-access"),
     ));
+}
+
+/// SPEC-012 Requirement 1.3: aturan stok murni.
+#[test]
+fn real_inventory_domain_layer_is_pure() {
+    assert_no_violations(&check_pure_domain(
+        "domain-inventory",
+        &crate_sources("domain-inventory"),
+    ));
+}
+
+/// SPEC-012 Requirement 15.6: `domain-catalog` tidak boleh bergantung pada `domain-inventory`.
+#[test]
+fn real_catalog_does_not_depend_on_inventory() {
+    let graph = real_graph();
+    let deps = graph
+        .get("domain-catalog")
+        .expect("domain-catalog ada di graf");
+    assert!(!deps.contains("domain-inventory"));
 }
 
 /// SPEC-010 Requirement 1.2: aturan hierarki, slug, dan urutan murni.

@@ -2,6 +2,7 @@
 
 mod categories;
 mod images;
+mod lifecycle;
 mod products;
 
 use std::sync::Arc;
@@ -12,6 +13,7 @@ use sqlx::PgPool;
 
 pub use categories::Categories;
 pub use images::{GcReport, ImageMeta, Images, StagedUpload};
+pub use lifecycle::{NoopVariantLifecycle, VariantLifecycle, VariantLifecycleError};
 pub use products::Products;
 
 /// Pintu masuk konteks Katalog. SPEC-011 menambahkan use case produk di struct yang sama.
@@ -34,10 +36,15 @@ impl std::fmt::Debug for Catalog {
 impl Catalog {
     /// Merakit use case dari pool, jam, dan penyimpanan berkas.
     #[must_use]
-    pub fn new(pool: PgPool, clock: Arc<dyn Clock>, files: Arc<dyn FileStore>) -> Self {
+    pub fn new(
+        pool: PgPool,
+        clock: Arc<dyn Clock>,
+        files: Arc<dyn FileStore>,
+        lifecycle: Arc<dyn VariantLifecycle>,
+    ) -> Self {
         Self {
             categories: Categories::new(pool.clone(), Arc::clone(&clock)),
-            products: Products::new(pool.clone(), Arc::clone(&clock)),
+            products: Products::new(pool.clone(), Arc::clone(&clock), lifecycle),
             images: Images::new(pool, clock, files),
         }
     }

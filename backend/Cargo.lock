@@ -66,6 +66,7 @@ dependencies = [
  "data-encoding",
  "domain-admin-access",
  "domain-catalog",
+ "domain-inventory",
  "file-store",
  "hmac",
  "http-body-util",
@@ -577,6 +578,21 @@ version = "0.0.0"
 [[package]]
 name = "domain-inventory"
 version = "0.0.0"
+dependencies = [
+ "async-trait",
+ "domain-catalog",
+ "file-store",
+ "outbox",
+ "proptest",
+ "serde",
+ "serde_json",
+ "shared-kernel",
+ "sqlx",
+ "thiserror",
+ "time",
+ "tokio",
+ "uuid",
+]
 
 [[package]]
 name = "domain-payment"

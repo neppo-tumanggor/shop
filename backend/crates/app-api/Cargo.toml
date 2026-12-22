@@ -11,6 +11,7 @@ publish.workspace = true
 axum = { workspace = true, features = ["json", "query", "tokio", "http1", "matched-path", "original-uri", "multipart"] }
 domain-admin-access = { workspace = true }
 domain-catalog = { workspace = true }
+domain-inventory = { workspace = true }
 file-store = { workspace = true }
 http-body-util = { workspace = true }
 outbox = { workspace = true }

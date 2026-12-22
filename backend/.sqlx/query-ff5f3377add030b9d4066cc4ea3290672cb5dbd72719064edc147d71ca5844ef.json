@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"n!\" FROM inventory_stock s\n             WHERE s.on_hand <> COALESCE((SELECT sum(delta_on_hand) FROM inventory_movements m WHERE m.variant_id = s.variant_id), 0)\n                OR s.reserved <> COALESCE((SELECT sum(delta_reserved) FROM inventory_movements m WHERE m.variant_id = s.variant_id), 0)\n                OR s.reserved <> COALESCE((SELECT sum(quantity) FROM inventory_reservations r WHERE r.variant_id = s.variant_id AND r.status = 'reserved'), 0)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "ff5f3377add030b9d4066cc4ea3290672cb5dbd72719064edc147d71ca5844ef"
+}

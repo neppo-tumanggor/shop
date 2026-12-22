@@ -96,6 +96,19 @@ pub const MESSAGES: &[(&str, &str)] = &[
         "Alamat (slug) itu sudah dipakai produk lain.",
     ),
     ("SKU_TAKEN", "SKU itu sudah dipakai varian produk lain."),
+    // Inventori (SPEC-012).
+    (
+        "VARIANT_IN_USE",
+        "Varian masih ditahan pesanan yang belum dibayar. Nonaktifkan saja, atau tunggu pesanan dibayar atau dibatalkan.",
+    ),
+    (
+        "STOCK_BELOW_RESERVED",
+        "Penyesuaian membuat stok lebih kecil dari jumlah yang sedang ditahan pesanan.",
+    ),
+    (
+        "INSUFFICIENT_STOCK",
+        "Stok tidak mencukupi untuk satu atau lebih barang.",
+    ),
     (
         "IMAGE_INVALID",
         "Berkas bukan gambar yang sah. Gunakan JPEG, PNG, atau WebP dengan sisi paling panjang 4.000 piksel.",
