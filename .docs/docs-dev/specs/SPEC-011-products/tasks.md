@@ -8,21 +8,22 @@
 
 ## Wave 1 — Fondasi: `file-store`, kerangka, dan migrasi
 
-- [ ] 1. Crate `file-store` (ADR-017)
-  - [ ] 1.1 Buat crate (`Cargo.toml` dari `[workspace.dependencies]`, bergantung hanya pada `shared-kernel`), trait `FileStore`, `FileKey` (validasi jalur aman), `FileStoreError`
+- [x] 1. Crate `file-store` (ADR-017)
+  - [x] 1.1 Buat crate (`Cargo.toml` dari `[workspace.dependencies]`, bergantung hanya pada `shared-kernel`), trait `FileStore`, `FileKey` (validasi jalur aman), `FileStoreError`
     - _Requirements: 1.2_
-  - [ ] 1.2 `LocalFileStore` (tulis atomik tmp + rename, izin `0640`, tanpa mengikuti tautan simbolik) dan `MemoryFileStore`; uji P15 (TC-132)
+  - [x] 1.2 `LocalFileStore` (tulis atomik tmp + rename, izin `0640`, tanpa mengikuti tautan simbolik) dan `MemoryFileStore`; uji P15 (TC-132)
     - _Requirements: 1.2, 6.6_
-  - [ ] 1.3 Daftarkan crate di uji arsitektur (hanya `shared-kernel`) dan tambahkan ADR-017 ke `../../../04-arsitektur.md`
+  - [x] 1.3 Daftarkan crate di uji arsitektur (hanya `shared-kernel`) dan tambahkan ADR-017 ke `../../../04-arsitektur.md`
     - _Requirements: 1.1, 1.2, 15.6_
 
-- [ ] 2. Kerangka `domain-catalog` untuk produk
-  - [ ] 2.1 Tambahkan dependensi (`file-store`, `image` dengan fitur terbatas `jpeg`/`png`/`webp`, `kamadak-exif`, `bytes`, `base64`; dev: `proptest`) dari `[workspace.dependencies]`; versi dikonfirmasi saat implementasi dan lolos `cargo deny`
+- [x] 2. Kerangka `domain-catalog` untuk produk
+  - [x] 2.1 Tambahkan dependensi (`file-store`, `image` dengan fitur terbatas `jpeg`/`png`/`webp`, `kamadak-exif`, `bytes`, `base64`; dev: `proptest`) dari `[workspace.dependencies]`; versi dikonfirmasi saat implementasi dan lolos `cargo deny`
+    - Catatan: wave 1 hanya mendeklarasikan `image` dan `kamadak-exif` di `[workspace.dependencies]`; tiap crate memakainya (`workspace = true`) pada wave yang pertama memakainya, karena `unused_crate_dependencies` melarang dependensi menganggur.
     - _Requirements: 1.1_
-  - [ ] 2.2 Buat berkas `domain/{product,variant,product_slug,image,product_plan,listing}.rs`, `application/{products,images}.rs`, `infrastructure/{product_repo,image_repo}.rs`; perbarui re-export dan izin dependensi di uji arsitektur
+  - [x] 2.2 Buat berkas `domain/{product,variant,product_slug,image,product_plan,listing}.rs`, `application/{products,images}.rs`, `infrastructure/{product_repo,image_repo}.rs`; perbarui re-export dan izin dependensi di uji arsitektur
     - _Requirements: 1.1, 1.3, 15.6_
 
-- [ ] 3. Migrasi `<stempel>_catalog_create_products.sql`: tiga tabel, batasan, indeks unik dan parsial, kunci asing `category_id ON DELETE RESTRICT`; lolos `gate-migrations`; perluas TC-118 (hapus kategori yang punya produk → 409 `CATEGORY_NOT_EMPTY`) (TC-140)
+- [x] 3. Migrasi `<stempel>_catalog_create_products.sql`: tiga tabel, batasan, indeks unik dan parsial, kunci asing `category_id ON DELETE RESTRICT`; lolos `gate-migrations`; perluas TC-118 (hapus kategori yang punya produk → 409 `CATEGORY_NOT_EMPTY`) (TC-140)
   - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5_
 
 ## Wave 2 — Domain murni (paralel)

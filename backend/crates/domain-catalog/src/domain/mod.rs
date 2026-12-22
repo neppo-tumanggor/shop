@@ -2,8 +2,14 @@
 
 pub mod category;
 pub mod events;
+pub mod image;
+pub mod listing;
+pub mod product;
+pub mod product_plan;
+pub mod product_slug;
 pub mod slug;
 pub mod tree;
+pub mod variant;
 
 #[cfg(test)]
 mod model_tests;

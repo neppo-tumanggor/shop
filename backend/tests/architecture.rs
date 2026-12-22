@@ -77,6 +77,7 @@ const ALL_CRATES: &[&str] = &[
     "notification",
     "reporting",
     "secret-box",
+    "file-store",
     "app-api",
     "app-worker",
     "app-cli",
@@ -110,11 +111,14 @@ fn allowed_graph() -> Graph {
         "supervisor",
         "outbox",
         "secret-box",
+        "file-store",
     ]);
     allow("app-api", &api);
     // SPEC-006: CLI `create-owner` memakai use case akses admin dan crate rahasia (ADR-015).
     allow("app-cli", &["domain-admin-access", "secret-box"]);
     allow("domain-admin-access", &["secret-box"]);
+    // SPEC-011 (ADR-017): Katalog menyimpan gambar lewat `file-store`; API dan pekerja merakitnya.
+    allow("domain-catalog", &["file-store"]);
     allow(
         "app-worker",
         &[
@@ -126,6 +130,7 @@ fn allowed_graph() -> Graph {
             "domain-admin-access",
             "supervisor",
             "outbox",
+            "file-store",
         ],
     );
     allow(

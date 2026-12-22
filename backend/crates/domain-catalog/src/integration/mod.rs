@@ -9,4 +9,5 @@ mod database;
 mod events;
 mod public;
 mod rules;
+mod schema_products;
 mod support;

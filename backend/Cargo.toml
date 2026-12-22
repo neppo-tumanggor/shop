@@ -36,14 +36,19 @@ publish = false
 
 [workspace.dependencies]
 aes-gcm = "0.11"
+async-trait = "0.1"
 argon2 = "0.6"
 axum = "0.8"
 base64 = "0.22"
+bytes = "1"
 data-encoding = "2"
 getrandom = "0.4"
 hmac = "0.13"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }  # gambar produk (SPEC-011); tanpa gif/avif/tiff
+kamadak-exif = "0.6"  # hanya membaca orientasi EXIF (SPEC-011)
 http-body-util = "0.1"
 domain-admin-access = { path = "crates/domain-admin-access", version = "0.0.0" }
+file-store = { path = "crates/file-store", version = "0.0.0" }
 domain-catalog = { path = "crates/domain-catalog", version = "0.0.0" }
 outbox = { path = "crates/outbox", version = "0.0.0" }
 proptest = "1"
@@ -65,6 +70,7 @@ sqlx = { version = "0.9", default-features = false, features = [
     "migrate",
 ] }
 subtle = "2"
+tempfile = "3"
 thiserror = "2"
 time = { version = "0.3", default-features = false, features = ["std", "macros"] }
 rpassword = "7.5"  # baca kata sandi dari TTY tanpa gema (CLI create-owner)
