@@ -24,13 +24,51 @@ impl From<&CatalogError> for ApiError {
                     .collect();
                 Self::from_domain(error).with_fields(fields)
             }
-            CatalogError::Db(_) | CatalogError::Outbox(_) => {
+            CatalogError::ProductInvalid(paths) => Self::from_domain(error).with_fields(
+                paths
+                    .iter()
+                    .map(|p| FieldErrorBody {
+                        field: p.path.clone(),
+                        code: p.code.to_owned(),
+                    })
+                    .collect(),
+            ),
+            CatalogError::ImageInvalid(reason) => {
+                Self::from_domain(error).with_fields(vec![FieldErrorBody {
+                    field: "file".to_owned(),
+                    code: image_reason(*reason).to_owned(),
+                }])
+            }
+            CatalogError::SkuTaken(skus) => Self::from_domain(error).with_fields(
+                skus.iter()
+                    .map(|_| FieldErrorBody {
+                        field: "variants".to_owned(),
+                        code: "SKU_TAKEN".to_owned(),
+                    })
+                    .take(1)
+                    .collect(),
+            ),
+            CatalogError::ImageTooLarge => Self::generic("PAYLOAD_TOO_LARGE"),
+            CatalogError::ImageBusy => Self::generic("SERVICE_OVERLOADED").with_retry_after(5),
+            CatalogError::Db(_)
+            | CatalogError::Outbox(_)
+            | CatalogError::Files(_)
+            | CatalogError::Task(_) => {
                 // Detail hanya di log; badan respons selalu INTERNAL_ERROR tanpa rincian.
                 tracing::error!(error = %error, source = ?std::error::Error::source(error), "kesalahan internal katalog");
                 Self::generic("INTERNAL_ERROR")
             }
             _ => Self::from_domain(error),
         }
+    }
+}
+
+/// Alasan gambar ditolak sebagai kode kolom (tanpa detail pustaka gambar).
+fn image_reason(reason: domain_catalog::ImageError) -> &'static str {
+    match reason {
+        domain_catalog::ImageError::Unsupported => "UNSUPPORTED_TYPE",
+        domain_catalog::ImageError::Corrupt => "CORRUPT",
+        domain_catalog::ImageError::TooLarge => "DIMENSIONS_TOO_LARGE",
     }
 }
 
@@ -49,6 +87,20 @@ mod tests {
             (CatalogError::NotEmpty, 409, "CATEGORY_NOT_EMPTY"),
             (CatalogError::LimitReached, 409, "CATEGORY_LIMIT_REACHED"),
             (CatalogError::NotFound, 404, "NOT_FOUND"),
+            (CatalogError::ProductSlugTaken, 409, "PRODUCT_SLUG_TAKEN"),
+            (CatalogError::SkuTaken(vec!["A".into()]), 409, "SKU_TAKEN"),
+            (
+                CatalogError::ImageInvalid(domain_catalog::ImageError::Corrupt),
+                422,
+                "IMAGE_INVALID",
+            ),
+            (CatalogError::ImageTooLarge, 413, "PAYLOAD_TOO_LARGE"),
+            (CatalogError::ImageBusy, 503, "SERVICE_OVERLOADED"),
+            (
+                CatalogError::Files(file_store::FileStoreError::NotFound),
+                500,
+                "INTERNAL_ERROR",
+            ),
             (
                 CatalogError::Db(sqlx::Error::PoolClosed),
                 500,
@@ -99,6 +151,9 @@ mod tests {
             "CATEGORY_PARENT_INVALID",
             "CATEGORY_NOT_EMPTY",
             "CATEGORY_LIMIT_REACHED",
+            "PRODUCT_SLUG_TAKEN",
+            "SKU_TAKEN",
+            "IMAGE_INVALID",
         ] {
             assert!(
                 super::super::catalog::message_for_code(code).is_some(),

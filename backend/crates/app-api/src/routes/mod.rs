@@ -28,11 +28,15 @@
 
 pub mod admin_auth;
 pub mod admin_categories;
+pub mod admin_products;
 pub mod admin_route;
+pub mod admin_uploads;
 pub mod admin_users;
+pub mod catalog_products_public;
 pub mod catalog_public;
 pub mod health;
 pub mod internal;
+pub mod media;
 
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -46,7 +50,9 @@ use utoipa::OpenApi;
 pub fn api_router() -> OpenApiRouter<AppState> {
     let router = OpenApiRouter::with_openapi(ApiDoc::openapi()).routes(routes!(health::get_health));
     let router = admin_users::router(admin_auth::router(router));
-    catalog_public::router(admin_categories::router(router))
+    let router = catalog_public::router(admin_categories::router(router));
+    let router = admin_uploads::router(admin_products::router(router));
+    media::router(catalog_products_public::router(router))
 }
 
 /// Semua rute proses: rute terdokumentasi di bawah `/api/v1` ditambah rute internal.

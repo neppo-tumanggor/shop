@@ -8,6 +8,7 @@ use std::future::Future;
 use std::sync::Arc;
 use std::time::Duration;
 
+use file_store::FileStore;
 use shared_kernel::{DomainError, SystemClock};
 use sqlx::PgPool;
 use supervisor::{ShutdownReport, Supervisor, SupervisorError};
@@ -55,10 +56,11 @@ pub async fn run_until(
     stop: impl Future<Output = ()>,
     grace: Duration,
     pool: &PgPool,
+    files: Arc<dyn FileStore>,
 ) -> Result<ShutdownReport, WorkerError> {
     let sup = Supervisor::new(Arc::new(SystemClock));
     // Bila pendaftaran gagal, `sup` dijatuhkan dan semua Job yang sempat lahir dihentikan.
-    jobs::register_all(&sup.handle(), pool)?;
+    jobs::register_all(&sup.handle(), pool, files)?;
     tracing::info!(event = "worker_started", "worker siap");
     stop.await;
     tracing::info!(event = "worker_stopping", "shutdown diminta");
@@ -72,7 +74,13 @@ mod tests {
 
     #[sqlx::test(migrations = "../../migrations")]
     async fn run_until_shuts_down_cleanly_when_stop_completes(pool: PgPool) {
-        let report = run_until(std::future::ready(()), SHUTDOWN_GRACE, &pool).await;
+        let report = run_until(
+            std::future::ready(()),
+            SHUTDOWN_GRACE,
+            &pool,
+            Arc::new(file_store::MemoryFileStore::new(Arc::new(SystemClock))),
+        )
+        .await;
         assert!(report.unwrap().is_clean());
     }
 

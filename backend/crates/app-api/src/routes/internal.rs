@@ -26,14 +26,22 @@ pub fn internal_router() -> Router<AppState> {
         .route("/internal/stats", get(stats))
 }
 
-/// Siap menerima lalu lintas: tidak sedang berhenti dan `SELECT 1` selesai dalam 1 detik.
+/// Siap menerima lalu lintas: tidak sedang berhenti, `SELECT 1` selesai dalam 1 detik, dan
+/// folder berkas dapat ditulis.
 async fn ready(State(state): State<AppState>) -> Response {
     if state.lifecycle.is_shutting_down() {
         return ApiError::generic("NOT_READY").into_response();
     }
     let check = sqlx::query("SELECT 1").execute(&state.pool);
     match tokio::time::timeout(READY_DB_TIMEOUT, check).await {
-        Ok(Ok(_)) => Json(json!({"status": "ready"})).into_response(),
+        Ok(Ok(_)) => match state.catalog.images.check_storage().await {
+            Ok(()) => Json(json!({"status": "ready"})).into_response(),
+            Err(error) => {
+                // Folder berkas tidak dapat ditulis: unggahan akan gagal (SPEC-011 Requirement 11).
+                tracing::warn!(error = %error, "folder berkas tidak dapat ditulis untuk ready");
+                ApiError::generic("NOT_READY").into_response()
+            }
+        },
         Ok(Err(error)) => {
             // Detail hanya di log; badan tidak membocorkan koneksi.
             tracing::warn!(error = %error, "pemeriksaan database untuk ready gagal");

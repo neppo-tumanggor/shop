@@ -77,22 +77,24 @@
 
 ## Wave 4 — HTTP dan pekerja
 
-- [ ] 13. Kesalahan dan katalog pesan: `CatalogError` baru → `DomainError`, kode `PRODUCT_SLUG_TAKEN`, `SKU_TAKEN`, `IMAGE_INVALID` di `errors/catalog.rs`; `FILE_STORE_ROOT` di konfigurasi dan perakitan `AppState` (`products`, `images`, `FileStore`); `/api/v1/ready` memeriksa folder berkas dapat ditulis
+- [x] 13. Kesalahan dan katalog pesan: `CatalogError` baru → `DomainError`, kode `PRODUCT_SLUG_TAKEN`, `SKU_TAKEN`, `IMAGE_INVALID` di `errors/catalog.rs`; `FILE_STORE_ROOT` di konfigurasi dan perakitan `AppState` (`products`, `images`, `FileStore`); `/api/v1/ready` memeriksa folder berkas dapat ditulis
   - _Requirements: 3.3, 4.6, 6.2, 11_
+  - Catatan: antrean gambar penuh dijawab 503 `SERVICE_OVERLOADED` (kode SPEC-005 yang ada), bukan `SERVICE_UNAVAILABLE` seperti tertulis di design; selaraskan di tugas 23.
 
-- [ ] 14. Rute admin `routes/admin_products.rs` dengan `admin_route` (`GET` daftar, `GET {id}`, `POST`, `PATCH`, `DELETE`), pola `null` vs tidak ada, `Location` pada 201 (TC-133, TC-141)
+- [x] 14. Rute admin `routes/admin_products.rs` dengan `admin_route` (`GET` daftar, `GET {id}`, `POST`, `PATCH`, `DELETE`), pola `null` vs tidak ada, `Location` pada 201 (TC-133, TC-141)
   - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6_
 
-- [ ] 15. Rute unggahan `routes/admin_uploads.rs` (multipart, batas badan sendiri, pembacaan aliran berhenti di 5 MB, `GET` Staged_Image) dan rute `routes/media.rs` (`GET /media/images/{id}`, cache imutabel, `ETag`/304, tanpa cookie)
+- [x] 15. Rute unggahan `routes/admin_uploads.rs` (multipart, batas badan sendiri, pembacaan aliran berhenti di 5 MB, `GET` Staged_Image) dan rute `routes/media.rs` (`GET /media/images/{id}`, cache imutabel, `ETag`/304, tanpa cookie)
   - _Requirements: 6.7, 6.8, 6.9, 8, 11.1, 11.7_
 
-- [ ] 16. Rute publik `routes/catalog_products_public.rs`: `GET /products` dan `GET /products/{slug}` (404 seragam, slug tak sah 404, kursor tak sah 422) (TC-138)
+- [x] 16. Rute publik `routes/catalog_products_public.rs`: `GET /products` dan `GET /products/{slug}` (404 seragam, slug tak sah 404, kursor tak sah 422) (TC-138)
   - _Requirements: 12_
 
-- [ ] 17. Pekerjaan `image_gc` di `app-worker` (tiap 1 jam, di bawah supervisor, gagal-aman, idempoten) (TC-136)
+- [x] 17. Pekerjaan `image_gc` di `app-worker` (tiap 1 jam, di bawah supervisor, gagal-aman, idempoten) (TC-136)
   - _Requirements: 7.6, 7.7_
+  - Catatan: `app-worker` kini boleh bergantung pada `domain-catalog` (uji arsitektur dan `context-map.md` 5.1 diperbarui).
 
-- [ ] 18. Regenerasi `backend/openapi.json` dan klien TypeScript (`pnpm generate:api`); pastikan Doc_Lint (termasuk multipart) dan `gate-openapi` hijau (TC-143)
+- [x] 18. Regenerasi `backend/openapi.json` dan klien TypeScript (`pnpm generate:api`); pastikan Doc_Lint (termasuk multipart) dan `gate-openapi` hijau (TC-143)
   - _Requirements: 11.7, 15.4_
 
 ## Wave 5 — Pengujian terpadu dan penutupan
