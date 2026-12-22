@@ -32,11 +32,33 @@ pub use domain::category::{
     normalize_description, normalize_name,
 };
 pub use domain::events::{Action, CategoryEvent, FieldChange};
+pub use domain::image::{
+    ImageError, ImageInfo, ImageRef, ImageType, ProcessedImage, ProductImage, StagedImage,
+    inspect_image, plan_images, process_image,
+};
+pub use domain::listing::{
+    CategoryRef, ListCursor, PublicProduct, PublicProductCard, SortKey, decode_cursor,
+    encode_cursor, is_visible, public_card, public_product,
+};
+pub use domain::product::{
+    NewProduct, PathError, Product, ProductError, ProductPatch, normalize_product_description,
+    normalize_product_name,
+};
+pub use domain::product_events::ProductEvent;
+pub use domain::product_plan::{
+    PlanKind, ProductPlan, ProductState, plan_create_product, plan_delete_product,
+    plan_update_product,
+};
+pub use domain::product_slug::product_slug;
 pub use domain::slug::{slugify, unique_slug, validate_slug};
 pub use domain::tree::{
     AdminCategory, CategoryTree, Plan, PublicCategory, PublicCategoryDetail, PublicNode, TreeError,
     admin_list, admin_view, check_parent, plan_create, plan_delete, plan_reorder, plan_update,
     public_by_slug, public_tree,
+};
+pub use domain::variant::{
+    Options, Variant, VariantInput, generate_sku, normalize_sku, price_range, validate_variants,
+    variant_label,
 };
 pub use error::CatalogError;
 

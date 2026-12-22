@@ -16,7 +16,7 @@ pub use clock::{Clock, ManualClock, SystemClock, Timestamp, to_jakarta};
 pub use error::{DomainError, ErrorKind, FieldError, ValidationError};
 pub use ids::{
     AddressId, AdminUserId, AuditEntryId, CartId, CategoryId, CouponId, CustomerId, EventId,
-    IdError, OrderId, PaymentId, ProductId, ShipmentId, ShippingRateId, VariantId,
+    IdError, ImageId, OrderId, PaymentId, ProductId, ShipmentId, ShippingRateId, VariantId,
 };
 pub use money::{BasisPoints, MoneyError, Rupiah};
 pub use pagination::{Cursor, Page, PageRequest, PaginationError};
