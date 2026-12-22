@@ -259,3 +259,22 @@ async fn movements_page_newest_first_with_a_stable_cursor(pool: PgPool) {
         Err(InventoryError::Validation(_))
     ));
 }
+
+#[sqlx::test(migrations = "../../migrations")]
+async fn bad_cursors_and_debug_output_are_handled(pool: PgPool) {
+    let e = env(pool);
+    let v = e.variant_with(1).await;
+    assert_eq!(format!("{:?}", e.inv), "Inventory(..)");
+    // Kursor sah secara bentuk tetapi kunci urutnya bukan angka.
+    let text = shared_kernel::Cursor::new("bukan-angka", uuid::Uuid::nil()).encode();
+    for bad in ["###", text.as_str()] {
+        match e.inv.list(StockFilter::default(), None, Some(bad)).await {
+            Err(InventoryError::Validation(i)) => assert_eq!(i[0].path, "cursor"),
+            other => unreachable!("{other:?}"),
+        }
+        match e.inv.movements(v, None, Some(bad)).await {
+            Err(InventoryError::Validation(i)) => assert_eq!(i[0].path, "cursor"),
+            other => unreachable!("{other:?}"),
+        }
+    }
+}

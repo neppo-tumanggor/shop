@@ -46,7 +46,7 @@ Singkatan pola: **CS** Customer–Supplier, **ACL** Anticorruption Layer, **OHS*
 |---|----------|-----------|------|------------------|---------------------------|
 | R1 | Katalog | Penjualan | CS | Sinkron (panggilan fungsi) | Baca saja, di dalam transaksi checkout |
 | R2 | Inventori | Penjualan | CS | Sinkron | **Ya** (reservasi, pengurangan, pelepasan) |
-| R3 | Katalog | Inventori | CS | Sinkron | Tidak (validasi varian saat membuat stok) |
+| R3 | Inventori | Katalog | CS (antarmuka milik Katalog) | Sinkron | **Ya** (`VariantLifecycle`: stok awal dan penjaga hapus varian; SPEC-012) |
 | R4 | Katalog | Keranjang | CS | Sinkron | Tidak |
 | R5 | Keranjang | Penjualan | CS | Sinkron | Ya (keranjang dikosongkan setelah pesanan dibuat) |
 | R6 | Pengiriman | Penjualan | CS | Sinkron | Ya (hitung ongkir saat checkout) |
@@ -78,20 +78,26 @@ fn get_variants_for_checkout(ids: &[VariantId]) -> Result<Vec<VariantSnapshot>>;
 
 ### R2 Inventori → Penjualan
 ```rust
-fn reserve(tx, items: &[(VariantId, Qty)], order_id) -> Result<(), InsufficientStock>;
-fn commit_reservation(tx, order_id) -> Result<()>;   // saat pembayaran dikonfirmasi
-fn release_reservation(tx, order_id) -> Result<()>;  // saat pesanan dibatalkan
-fn restock(tx, order_id) -> Result<()>;              // batal setelah dibayar
+fn reserve(tx, order_id: OrderId, items: &[ReserveItem]) -> Result<(), InventoryError>;  // InsufficientStock | ReservationMismatch | ReservationState
+fn commit_reservation(tx, order_id: OrderId) -> Result<(), InventoryError>;   // saat pembayaran dikonfirmasi
+fn release_reservation(tx, order_id: OrderId) -> Result<(), InventoryError>;  // saat pesanan dibatalkan
+fn restock(tx, order_id: OrderId) -> Result<(), InventoryError>;              // batal setelah dibayar
+fn available(ids: &[VariantId]) -> Result<HashMap<VariantId, u32>, InventoryError>;  // baca saja
 ```
 - Dipanggil dengan transaksi (`tx`) milik use case Penjualan, dengan kunci baris (`SELECT ... FOR UPDATE`) urut berdasarkan `VariantId` untuk mencegah deadlock.
 - `InsufficientStock` membawa daftar varian dan sisa stok tersedia.
-- Operasi idempoten per `order_id` (panggilan kedua tidak mengubah apa pun).
+- Operasi idempoten per `order_id` (panggilan kedua dengan isi sama tidak mengubah apa pun; isi berbeda → `ReservationMismatch`, status tidak cocok → `ReservationState`, tanpa reservasi → `NoReservation`).
+- `InventoryError` mengimplementasikan `DomainError`; pemanggil memetakan ke HTTP lewat `app-api`.
 
-### R3 Katalog → Inventori
+### R3 Inventori → Katalog (`VariantLifecycle`)
 ```rust
-fn variant_exists(id: VariantId) -> Result<bool>;
+#[async_trait]
+trait VariantLifecycle {                       // dimiliki domain-catalog, diimplementasi domain-inventory
+    async fn variants_created(&self, tx, ids: &[VariantId]) -> Result<(), VariantLifecycleError>;   // stok awal 0 + mutasi `initial`
+    async fn variants_removing(&self, tx, ids: &[VariantId]) -> Result<(), VariantLifecycleError>;  // tolak bila ada reservasi `reserved` (InUse)
+}
 ```
-Saat varian baru dibuat, Katalog memanggil `Inventori::init_stock(variant_id, qty)` di transaksi yang sama (perintah, bukan event).
+Katalog memanggilnya di dalam transaksi tulis produk (perintah, bukan event), sehingga kegagalan membatalkan seluruh tulis produk. Antarmuka dimiliki Katalog agar tidak ada siklus dependensi (`domain-inventory → domain-catalog`; Katalog tidak mengenal Inventori). `AppState` merakit `Arc<dyn VariantLifecycle>`. Penjaga memetakan ke 409 `VARIANT_IN_USE`.
 
 ### R4 Katalog → Keranjang
 ```rust
@@ -209,6 +215,7 @@ Semua event punya amplop yang sama:
 | `PesananSelesai` | 1 | order_id, completed_by (admin/system) | Penjualan | Audit |
 | `PesananDibatalkan` | 1 | order_id, reason (timeout/admin/customer), cancelled_by | Penjualan | Notifikasi, Audit |
 | `StokMenipis` | 1 | variant_id, available, threshold | Inventori | Notifikasi |
+| `StokDiubah` | 1 | variant_id, kind, delta_on_hand, delta_reserved, on_hand, reserved (tanpa `note`) | Inventori | Audit, Pelaporan |
 | `ProdukDiubah` | 1 | product_id, action (created/updated/deleted), changes (kolom produk: [sebelum, sesudah]), variants (added/removed/changed dengan sku dan perubahan price, weight_gram, active, sku, options), images ([sebelum, sesudah] daftar id) | Katalog | Audit |
 | `KategoriDiubah` | 1 | category_id, action (created/updated/moved/reordered/deleted), changes (kolom: [sebelum, sesudah]); `reordered`: parent_id dan order | Katalog | Audit |
 | `PelangganMemintaHapusData` | 1 | customer_id | Pelanggan | Audit |
@@ -286,3 +293,4 @@ notification, domain-audit ──► outbox (membaca event)
 | 0.4 | 2026-12-20 | R12: definisi tabel outbox diganti rujukan ke SPEC-004 (selaras implementasi) | Claude |
 | 0.5 | 2026-12-20 | SPEC-006: katalog event admin, graf `secret-box` dan `app-worker → domain-admin-access` (ADR-015) | Neppo, Claude |
 | 0.6 | 2026-12-21 | SPEC-011: `ProdukDiubah` lengkap, crate `file-store`, `app-worker → domain-catalog` (job `image_gc`) | Claude |
+| 0.7 | 2026-12-22 | SPEC-012: R3 menjadi antarmuka `VariantLifecycle`; R2 mencantumkan `OrderId`, tipe galat, idempoten; event `StokDiubah` dan aturan `StokMenipis` (hanya saat melintasi batas) | Claude |

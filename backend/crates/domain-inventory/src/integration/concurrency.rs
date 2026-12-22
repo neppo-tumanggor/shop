@@ -196,3 +196,38 @@ async fn tc151_reserve_races_variant_removal(pool: PgPool) {
         }
     }
 }
+
+/// TC-161: pengukuran ringan, 50 transaksi serentak yang masing-masing menahan 10 baris.
+/// Batas di sini sengaja longgar (anti-regresi besar); angka p95 dicetak untuk dilaporkan di PR.
+#[sqlx::test(migrations = "../../migrations")]
+async fn tc161_fifty_concurrent_reserves_of_ten_rows_stay_fast(pool: PgPool) {
+    let e = env(pool);
+    let ids = e.variants(10).await;
+    for id in &ids {
+        e.adjust(*id, 1_000).await;
+    }
+    let mut tasks = JoinSet::new();
+    for _ in 0..50 {
+        let (pool, inv) = shared(&e);
+        let items: Vec<_> = ids.iter().map(|id| row(*id, 1)).collect();
+        tasks.spawn(async move {
+            let started = std::time::Instant::now();
+            let mut tx = pool.begin().await.unwrap();
+            inv.reserve(&mut tx, OrderId::new(), &items).await.unwrap();
+            tx.commit().await.unwrap();
+            started.elapsed()
+        });
+    }
+    let mut times = Vec::new();
+    while let Some(done) = tasks.join_next().await {
+        times.push(done.unwrap());
+    }
+    times.sort_unstable();
+    let p95 = times[times.len() * 95 / 100 - 1];
+    println!("TC-161 p95 = {} ms", p95.as_millis());
+    assert!(
+        p95 < std::time::Duration::from_secs(2),
+        "p95 terlalu lambat: {p95:?}"
+    );
+    e.assert_conserved().await;
+}
