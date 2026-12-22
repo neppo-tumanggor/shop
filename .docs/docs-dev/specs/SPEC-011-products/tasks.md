@@ -99,20 +99,23 @@
 
 ## Wave 5 — Pengujian terpadu dan penutupan
 
-- [ ] 19. Uji integrasi API: otorisasi per peran untuk semua rute (sapuan TC-085 mencakup rute baru), CSRF, kesalahan kolom bersarang, pemetaan error P16 (TC-141)
+- [x] 19. Uji integrasi API: otorisasi per peran untuk semua rute (sapuan TC-085 mencakup rute baru), CSRF, kesalahan kolom bersarang, pemetaan error P16 (TC-141)
   - _Requirements: 11.2, 11.4, 11.5, 15.5_
+  - Catatan: sapuan TC-085 (`admin_http.rs`) memuat tujuh rute baru; uji HTTP di `products_http.rs`.
 
-- [ ] 20. Dokumentasi `///` lengkap termasuk `# Errors`; perbarui komentar modul `domain-catalog` (pola agregat dan gambar)
+- [x] 20. Dokumentasi `///` lengkap termasuk `# Errors`; perbarui komentar modul `domain-catalog` (pola agregat dan gambar)
   - _Requirements: 1.5_
 
-- [ ] 21. Ukur kualitas: cakupan ≥ 90 % (`domain-catalog`, `file-store`), skor mutasi `domain/` ≥ 80 % dengan `cargo-mutants` (TC-144); simpan baseline cakupan di `tools/coverage-baseline/`
+- [x] 21. Ukur kualitas: cakupan ≥ 90 % (`domain-catalog`, `file-store`), skor mutasi `domain/` ≥ 80 % dengan `cargo-mutants` (TC-144); simpan baseline cakupan di `tools/coverage-baseline/`
   - _Requirements: 15.3_
-  - [ ]* 21.1 Jalankan `cargo-mutants` lokal sebelum PR
+  - Hasil (lokal, 2026-12-21): cakupan baris workspace 98,24 % (baseline 98,2 % tetap), `domain-catalog` 98,4 %, `file-store` 98,5 %. Mutasi `domain/` (8 berkas SPEC-011, 347 mutan): 277 tertangkap + 5 timeout, 31 lolos, 34 tak layak → skor 90,1 %; uji tambahan untuk mutan yang lolos ditambahkan sesudahnya. Uji properti menemukan satu bug nyata (SKU lama yang dipertahankan bisa kembar dengan SKU eksplisit varian lain pada PATCH) dan sudah diperbaiki di `resolve_variants`.
+  - [x]* 21.1 Jalankan `cargo-mutants` lokal sebelum PR
 
-- [ ] 22. Ukur RAM puncak API saat memproses gambar 12 MP dan saat dua unggahan bersamaan (hanya satu diproses); laporkan angka di PR dan sesuaikan batas piksel bila perlu lewat keputusan Neppo (TC-145)
+- [x] 22. Ukur RAM puncak API saat memproses gambar 12 MP dan saat dua unggahan bersamaan (hanya satu diproses); laporkan angka di PR dan sesuaikan batas piksel bila perlu lewat keputusan Neppo (TC-145)
   - _Requirements: 6.7, 15.7_
+  - Hasil (lokal, build rilis, 4 vCPU): JPEG 4.000×3.000 (12 MP, 5,3 MB) diproses dalam ±0,5 detik dengan RSS puncak ±150 MB (termasuk pendekodean 36 MB piksel dan hasil 2.000×1.500); karena satu pemrosesan sekaligus (semafor), puncak total tidak bertambah saat dua unggahan bersamaan, yang kedua menunggu giliran (maks 10 detik, lalu 503). Batas piksel tidak perlu diubah.
 
-- [ ] 23. Selaraskan dokumen: `../../context-map.md` 4 (`ProdukDiubah` menjadi lengkap) dan 5 (`file-store`); `../../module-map.md` 2.2 (modul, tabel `catalog_products/variants/images`, rute, `file-store`), 2.3 (aksi massal dipindah ke SPEC-014, `GET /search` ke SPEC-013); `../../05-rencana-uji.md` (TC-126–TC-145); `CLAUDE.md` dan README (`FILE_STORE_ROOT`); catatan di indeks untuk SPEC-012 (hook `init_stock`, penjaga hapus varian), SPEC-013 (`revalidate` 60 detik per slug, `images.remotePatterns`/loader untuk `/api/v1/media/images/*`, kolom stok), SPEC-014 (aksi massal, saran nonaktifkan), SPEC-024 (pakai `file-store`), SPEC-040 (folder `FILE_STORE_ROOT` dan Caddy untuk media, izin, backup); buktikan semua kriteria penerimaan, perbarui status spec, penuhi Definition of Done (`../../engineering-standards.md` 12)
+- [x] 23. Selaraskan dokumen: `../../context-map.md` 4 (`ProdukDiubah` menjadi lengkap) dan 5 (`file-store`); `../../module-map.md` 2.2 (modul, tabel `catalog_products/variants/images`, rute, `file-store`), 2.3 (aksi massal dipindah ke SPEC-014, `GET /search` ke SPEC-013); `../../05-rencana-uji.md` (TC-126–TC-145); `CLAUDE.md` dan README (`FILE_STORE_ROOT`); catatan di indeks untuk SPEC-012 (hook `init_stock`, penjaga hapus varian), SPEC-013 (`revalidate` 60 detik per slug, `images.remotePatterns`/loader untuk `/api/v1/media/images/*`, kolom stok), SPEC-014 (aksi massal, saran nonaktifkan), SPEC-024 (pakai `file-store`), SPEC-040 (folder `FILE_STORE_ROOT` dan Caddy untuk media, izin, backup); buktikan semua kriteria penerimaan, perbarui status spec, penuhi Definition of Done (`../../engineering-standards.md` 12)
   - _Requirements: semua_
 
 ## Riwayat perubahan

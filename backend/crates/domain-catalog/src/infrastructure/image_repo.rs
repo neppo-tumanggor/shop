@@ -134,3 +134,17 @@ pub async fn referenced_keys(
 pub fn id_of(uuid: Uuid) -> ImageId {
     ImageId::from_uuid(uuid)
 }
+
+#[cfg(test)]
+mod corrupt_tests {
+    use super::corrupt;
+    use crate::CatalogError;
+
+    #[test]
+    fn corrupt_rows_become_database_decode_errors() {
+        assert!(matches!(
+            corrupt("rusak"),
+            CatalogError::Db(sqlx::Error::Decode(_))
+        ));
+    }
+}

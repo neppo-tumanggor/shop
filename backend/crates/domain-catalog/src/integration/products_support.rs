@@ -118,3 +118,53 @@ impl PEnv {
 pub(super) fn image_ref(id: ImageId) -> ImageRef {
     ImageRef { id, alt: None }
 }
+
+/// `FileStore` yang membungkus penyimpanan memori dan dapat dibuat gagal membaca atau menghapus.
+pub(super) struct FlakyStore {
+    pub inner: Arc<MemoryFileStore>,
+    pub fail_get: bool,
+    pub fail_delete: bool,
+}
+
+fn io_failure() -> file_store::FileStoreError {
+    file_store::FileStoreError::Io(std::io::Error::other("gagal sengaja"))
+}
+
+#[async_trait::async_trait]
+impl file_store::FileStore for FlakyStore {
+    async fn put(
+        &self,
+        key: &file_store::FileKey,
+        bytes: bytes::Bytes,
+    ) -> Result<(), file_store::FileStoreError> {
+        self.inner.put(key, bytes).await
+    }
+
+    async fn get(
+        &self,
+        key: &file_store::FileKey,
+    ) -> Result<bytes::Bytes, file_store::FileStoreError> {
+        if self.fail_get {
+            return Err(io_failure());
+        }
+        self.inner.get(key).await
+    }
+
+    async fn delete(&self, key: &file_store::FileKey) -> Result<(), file_store::FileStoreError> {
+        if self.fail_delete {
+            return Err(io_failure());
+        }
+        self.inner.delete(key).await
+    }
+
+    async fn list(
+        &self,
+        prefix: &str,
+    ) -> Result<Vec<file_store::FileMeta>, file_store::FileStoreError> {
+        self.inner.list(prefix).await
+    }
+
+    async fn check_writable(&self) -> Result<(), file_store::FileStoreError> {
+        self.inner.check_writable().await
+    }
+}

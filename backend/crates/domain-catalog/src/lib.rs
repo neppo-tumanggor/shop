@@ -8,6 +8,19 @@
 //!   event outbox di dalamnya;
 //! - `infrastructure`: `SQLx` dan pemetaan pelanggaran batasan.
 //!
+//! SPEC-011 menambahkan **produk, varian, dan gambar** dengan pola yang sama:
+//!
+//! - agregat produk ditulis **utuh**: `variants` dan `images` pada `PATCH` adalah daftar
+//!   lengkap, dan `plan_create_product`/`plan_update_product`/`plan_delete_product` (murni)
+//!   menghasilkan [`ProductPlan`] berisi baris yang ditulis dan event `ProdukDiubah`;
+//! - satu kunci penasihat (`catalog_products`) menserialkan semua penulisan produk, sehingga slug
+//!   dan SKU unik tanpa deadlock, sementara pembacaan tidak terhalang;
+//! - gambar: `Images::upload` memproses (dekode, orientasi, perkecil, sandi ulang tanpa metadata)
+//!   di `spawn_blocking` dengan satu proses sekaligus, menyimpan berkas lewat `file-store`, lalu
+//!   mencatat `Staged_Image`; `Images::gc` merekonsiliasi berkas dan baris tiap jam;
+//! - kegagalan database dan berkas tidak pernah bocor ke pengguna: [`CatalogError`] memetakan
+//!   semuanya ke `INTERNAL_ERROR`, sedangkan `app-api` memetakan 413 dan 503 secara khusus.
+//!
 //! # Contoh: menambah agregat baru (pola yang dipakai SPEC-011)
 //!
 //! 1. Buat tabel `catalog_<agregat>` di migrasi `<stempel>_catalog_<deskripsi>.sql`, dengan

@@ -447,3 +447,36 @@ proptest! {
         prop_assert!(attached.iter().all(|v| v.len() <= MAX_IMAGES));
     }
 }
+
+#[test]
+fn constants_and_content_types_are_exact() {
+    assert_eq!(super::image::MAX_UPLOAD_BYTES, 5_242_880);
+    for kind in [ImageType::Jpeg, ImageType::Png, ImageType::Webp] {
+        assert_eq!(
+            ImageType::from_content_type(kind.content_type()),
+            Some(kind)
+        );
+    }
+    assert_eq!(ImageType::from_content_type("image/gif"), None);
+}
+
+#[test]
+fn input_dimension_limits_are_inclusive_and_checked_per_side() {
+    // Tepat di batas: 4.000 sisi dan 12 juta piksel diterima.
+    assert!(inspect_image(&png_header_only(4000, 3000)).is_ok());
+    assert!(inspect_image(&png_header_only(3000, 4000)).is_ok());
+    // Satu sisi melewati batas walau jumlah piksel kecil.
+    assert_eq!(
+        inspect_image(&png_header_only(4001, 10)),
+        Err(ImageError::TooLarge)
+    );
+    assert_eq!(
+        inspect_image(&png_header_only(10, 4001)),
+        Err(ImageError::TooLarge)
+    );
+    // Piksel melewati 12 juta walau tiap sisi di bawah batas.
+    assert_eq!(
+        inspect_image(&png_header_only(4000, 3001)),
+        Err(ImageError::TooLarge)
+    );
+}

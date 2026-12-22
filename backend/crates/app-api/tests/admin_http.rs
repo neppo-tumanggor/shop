@@ -248,6 +248,41 @@ fn protected_routes() -> Vec<(Method, &'static str, Option<Permission>)> {
             "/admin/categories/00000000-0000-7000-8000-000000000001",
             Some(Permission::ProductsWrite),
         ),
+        (
+            Method::GET,
+            "/admin/products",
+            Some(Permission::ProductsRead),
+        ),
+        (
+            Method::GET,
+            "/admin/products/00000000-0000-7000-8000-000000000001",
+            Some(Permission::ProductsRead),
+        ),
+        (
+            Method::POST,
+            "/admin/products",
+            Some(Permission::ProductsWrite),
+        ),
+        (
+            Method::PATCH,
+            "/admin/products/00000000-0000-7000-8000-000000000001",
+            Some(Permission::ProductsWrite),
+        ),
+        (
+            Method::DELETE,
+            "/admin/products/00000000-0000-7000-8000-000000000001",
+            Some(Permission::ProductsWrite),
+        ),
+        (
+            Method::POST,
+            "/admin/uploads/images",
+            Some(Permission::ProductsWrite),
+        ),
+        (
+            Method::GET,
+            "/admin/uploads/images/00000000-0000-7000-8000-000000000001",
+            Some(Permission::ProductsRead),
+        ),
         // `/admin/me` memutar CSRF_Token, jadi harus paling akhir.
         (Method::GET, "/admin/me", None),
     ]

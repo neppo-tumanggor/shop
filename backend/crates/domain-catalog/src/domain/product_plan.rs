@@ -126,6 +126,19 @@ fn resolve_variants(
             },
         )
         .collect();
+    // SKU yang dipertahankan dari varian lama dapat bentrok dengan SKU eksplisit varian lain
+    // dalam permintaan yang sama; validasi masukan hanya melihat SKU eksplisit.
+    let mut seen: HashSet<&str> = HashSet::new();
+    let repeated: Vec<PathError> = fixed
+        .iter()
+        .enumerate()
+        .filter_map(|(index, sku)| sku.as_deref().map(|sku| (index, sku)))
+        .filter(|(_, sku)| !seen.insert(sku))
+        .map(|(index, _)| PathError::new(format!("variants[{index}].sku"), "DUPLICATE"))
+        .collect();
+    if !repeated.is_empty() {
+        return Err(ProductError::Invalid(repeated));
+    }
     let mut conflicts: Vec<String> = fixed
         .iter()
         .flatten()
