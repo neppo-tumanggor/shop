@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-25 | Neppo | Ditinjau |
+| 0.2 | 2026-12-25 | Neppo | Disetujui |
 
 ## Overview
 
@@ -231,7 +231,7 @@ Angka awal dari prototipe halaman detail dengan satu gambar besar:
 | LCP slow 4G / 4G | 1,7 dtk / 0,7 dtk |
 | JavaScript awal beranda **saat ini** (belum ada fitur) | 148,6 KB gzip; kerangka React dan Next.js saja ≈ 129 KB |
 
-Artinya batas Q-06 (< 120 KB) sudah terlampaui oleh kerangka itu sendiri sebelum fitur apa pun ditulis; lihat Keputusan terbuka 6.
+Artinya batas Q-06 (< 120 KB) sudah terlampaui oleh kerangka itu sendiri sebelum fitur apa pun ditulis; karena itu batasnya dinaikkan menjadi 170 KB (keputusan 6).
 
 ## Data Models
 
@@ -304,17 +304,20 @@ Variabel lingkungan baru: `REVALIDATE_SECRET` (web dan worker, minimal 32 karakt
 
 ## Keputusan terbuka
 
-1. **Cara mencari.** Usulan: setiap kata harus muncul di nama produk atau kategorinya, langsung di PostgreSQL tanpa ekstensi (4–6 ms pada 10.000 produk). Belum ada toleransi salah ketik. Alternatif: tambah `pg_trgm` agar "kemja" menemukan "kemeja", dengan kerja dan penyetelan tambahan.
-2. **Pindah halaman daftar.** Usulan: tautan "Halaman berikutnya" (alamat bisa dibagikan, tombol Kembali tepat ke posisi semula, tanpa JavaScript). Alternatif: tombol "Muat lagi" yang menambah produk di halaman yang sama.
-3. **Kesegaran harga dan stok.** Usulan: cache 60 detik **ditambah** pengosongan otomatis saat produk, kategori, atau stok berubah. Alternatif: hanya 60 detik; lebih sederhana, tetapi pengunjung pertama setelah toko sepi bisa melihat harga lama.
-4. **Tombol yang belum berfungsi.** Usulan: "Beli sekarang", "+ Keranjang", serta menu Keranjang dan Akun disembunyikan sampai spec-nya jadi. Alternatif: tampil tetapi nonaktif dengan keterangan "Segera hadir".
-5. **Isi beranda.** Usulan: kategori dan 10 produk terbaru; banner dan produk unggulan menyusul di SPEC-033 karena butuh pengaturan toko.
-6. **Batas JavaScript (Q-06).** Usulan: ubah dari 120 KB menjadi **170 KB** gzip. Beranda kosong saat ini sudah 148,6 KB, dan kerangka Next.js saja ≈ 129 KB, jadi 120 KB tidak bisa dicapai tanpa mengganti kerangka. Skor Performance prototipe tetap 99.
-7. **Cara mengukur LCP < 1,2 detik (Q-03).** Usulan: gerbang memakai profil 4G (9 Mbps, RTT 70 ms; prototipe 0,7 detik), sedangkan profil bawaan Lighthouse "slow 4G" (prototipe 1,7 detik) hanya dilaporkan. Skor ≥ 95 tetap diukur pada profil bawaan.
-8. **CSP halaman toko.** Usulan: CSP statis yang mengizinkan skrip sebaris, agar halaman tetap bisa di-cache; admin tetap ketat. Alternatif: nonce di semua halaman toko, lebih ketat tetapi setiap kunjungan harus dirender ulang.
+Tidak ada. Kedelapan keputusan disetujui Neppo sesuai usulan pada 2026-12-25:
+
+1. **Cara mencari:** setiap kata harus muncul di nama produk atau kategorinya, langsung di PostgreSQL tanpa ekstensi; tanpa toleransi salah ketik.
+2. **Pindah halaman daftar:** tautan "Halaman berikutnya" dengan keadaan di alamat.
+3. **Kesegaran harga dan stok:** cache 60 detik ditambah pengosongan otomatis saat produk, kategori, atau stok berubah.
+4. **Tombol yang belum berfungsi:** tombol beli serta menu Keranjang dan Akun disembunyikan sampai spec-nya jadi.
+5. **Isi beranda:** kategori dan 10 produk terbaru; banner dan produk unggulan di SPEC-033.
+6. **Batas JavaScript (Q-06):** 120 KB menjadi 170 KB gzip per halaman toko, karena kerangka Next.js dan React saja sekitar 129 KB.
+7. **Cara mengukur LCP < 1,2 detik (Q-03):** profil 4G (9 Mbps, RTT 70 ms); profil "slow 4G" hanya dilaporkan, sedangkan skor ≥ 95 diukur pada profil bawaan.
+8. **CSP halaman toko:** statis dengan skrip sebaris diizinkan; admin tetap memakai nonce.
 
 ## Riwayat perubahan
 
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-25 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-25 | Disetujui Neppo | Neppo |

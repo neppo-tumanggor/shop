@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-25 | Neppo | Ditinjau |
+| 0.2 | 2026-12-25 | Neppo | Disetujui |
 
 > `- [ ]` belum, `- [x]` selesai. `*` setelah kotak = sub-tugas opsional (tidak menahan induk). Tugas dalam satu **wave** tidak saling bergantung; wave dikerjakan berurutan. Rujukan `3.2` = Requirement 3, kriteria 2. Jangan mulai sebelum spec **Disetujui** (semua keputusan terbuka di `design.md` terjawab). Setiap PR berbasis `main`: Wave 1 (backend) satu PR, Wave 2–4 (frontend dan worker) satu PR, Wave 5 (gerbang kinerja) satu PR; PR berikutnya dibuka setelah yang sebelumnya masuk `main`.
 
@@ -86,3 +86,4 @@
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-25 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-25 | Disetujui Neppo | Neppo |
