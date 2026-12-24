@@ -4,7 +4,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.15 | 2026-12-22 | Neppo | Draf |
+| 0.16 | 2026-12-25 | Neppo | Draf |
 
 ## 1. Tujuan dan ruang lingkup pengujian
 
@@ -302,6 +302,27 @@ Prioritas pengujian ditentukan berdasarkan risiko (risk-based testing).
 | TC-159 | SPEC-012 | OpenAPI, Doc_Lint, uji arsitektur (graf crate, awalan `inventory_`); `gate-openapi` | Sesuai Correctness Properties di design SPEC-012 | CI |
 | TC-160 | SPEC-012 | Cakupan ≥ 95 % (`domain/` 100 %), mutasi `domain/` ≥ 90 %, dokumentasi item `pub` | Sesuai Correctness Properties di design SPEC-012 | CI |
 | TC-161 | SPEC-012 | `reserve` 10 baris dengan 50 transaksi serentak (laporan p95 di PR) | Sesuai Correctness Properties di design SPEC-012 | Kinerja |
+| TC-162 | SPEC-013 | P4, P3: `SearchQuery`, `PriceRange`, skor dan kursor relevansi | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | Unit (PBT) |
+| TC-163 | SPEC-013 | P1: pencarian dan filter harga dibanding model rujukan; kategori diganti nama langsung berlaku | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | Integrasi (PBT) |
+| TC-164 | SPEC-013 | P2: paginasi untuk semua urutan dan filter | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | Integrasi (PBT) |
+| TC-165 | SPEC-013 | Rute `/search`, `/search/suggestions`, `/sitemap`, `/products` berfilter: bentuk, 422 per kolom, tanpa cookie dan data internal | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | Integrasi |
+| TC-166 | SPEC-013 | OpenAPI, Doc_Lint, klien TypeScript, uji arsitektur, `gate-migrations` | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | CI |
+| TC-167 | SPEC-013 | Kueri pencarian terburuk pada 10.000 produk, > 10 eksekusi per koneksi | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | Kinerja |
+| TC-168 | SPEC-013 | Kata kunci tidak muncul di log API | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | Integrasi |
+| TC-169 | SPEC-013 | P5, P8: List_Params dan kebijakan cache | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | Unit (PBT) |
+| TC-170 | SPEC-013 | P6: pemilihan varian, label stok | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | Unit (PBT) |
+| TC-171 | SPEC-013 | P7: data terstruktur, metadata, `noindex`, sitemap, robots | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | Unit (PBT) |
+| TC-172 | SPEC-013 | Komponen: kartu, grid, galeri, Variant_Picker, kolom cari (balapan jawaban, papan ketik), keadaan kosong; axe | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | Komponen |
+| TC-173 | SPEC-013 | P9: `/internal/revalidate`; `CacheRefresher` untuk setiap jawaban di C8 | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | Unit + integrasi |
+| TC-174 | SPEC-013 | E2E kesegaran: ubah harga, stok, dan slug lewat API admin → halaman berubah ≤ 5 detik, termasuk halaman yang sebelumnya 404 | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | E2E |
+| TC-175 | SPEC-013 | E2E ketahanan: API dimatikan → halaman tersimpan tetap tampil, halaman baru menampilkan **Coba lagi**, pulih setelah API hidup; build tanpa API; banyak slug acak tidak menambah berkas di disk | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | E2E |
+| TC-176 | SPEC-013 | E2E gambar lewat `next/image` di mode produksi; sumber lain 400; HTML tanpa alamat internal | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | E2E |
+| TC-177 | SPEC-013 | E2E tanpa JavaScript: menjelajah, filter, cari, halaman berikutnya, detail | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | E2E |
+| TC-178 | SPEC-013 | E2E 6 lebar layar, axe, tanpa gulir horizontal, alur papan ketik | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | E2E |
+| TC-179 | SPEC-013 | Header keamanan dan CSP toko; admin tetap bernonce; tidak ada pelanggaran CSP di konsol | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | E2E |
+| TC-180 | SPEC-013 | `gate-lighthouse-bundle`: skor, CLS, LCP, ukuran JavaScript | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | CI |
+| TC-181 | SPEC-013 | `gate-k6`: 50 permintaan/detik selama 30 detik | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | CI |
+| TC-182 | SPEC-013 | Cakupan dan skor mutasi `domain/search.rs` ≥ 90 % | Sesuai Correctness Properties dan Testing Strategy di design SPEC-013 | CI |
 | TC-025 | Q-18, Q-20 | Pindai OWASP ZAP dan SSL Labs di staging | 0 temuan sedang ke atas, SSL Labs A+ | Keamanan |
 
 ## 7. Pengelolaan cacat (defect)
@@ -338,3 +359,4 @@ Setiap rilis memiliki laporan uji berisi: jumlah kasus uji lulus/gagal, cakupan 
 | 0.13 | 2026-12-21 | Tambah TC-112 sampai TC-125 (SPEC-010) | Neppo, Claude |
 | 0.14 | 2026-12-21 | Tambah TC-126 sampai TC-145 (SPEC-011) | Neppo, Claude |
 | 0.15 | 2026-12-22 | Tambah TC-146 sampai TC-161 (SPEC-012) | Neppo, Claude |
+| 0.16 | 2026-12-25 | Tambah TC-162 sampai TC-182 (SPEC-013) | Neppo, Claude |
