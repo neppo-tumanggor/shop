@@ -8,21 +8,21 @@
 
 ## Wave 1 — Backend: pencarian dan filter harga
 
-- [ ] 1. Migrasi `<stempel>_catalog_add_search_columns.sql` (kolom turunan `name_search`), lolos `gate-migrations`
+- [x] 1. Migrasi `<stempel>_catalog_add_search_columns.sql` (kolom turunan `name_search`), lolos `gate-migrations`
   - _Requirements: 5.3_
-- [ ] 2. Domain murni
-  - [ ] 2.1 `domain/search.rs`: `SearchQuery`, `PriceRange`, `prefix_pattern`, `relevance`; `SortKey::Relevance` dan nilai kursornya
+- [x] 2. Domain murni
+  - [x] 2.1 `domain/search.rs`: `SearchQuery`, `PriceRange`, `prefix_pattern`, `relevance`; `SortKey::Relevance` dan nilai kursornya
     - _Requirements: 4.2, 5.2, 5.4_
-  - [ ] 2.2 Uji PBT P3, P4 (TC-162)
+  - [x] 2.2 Uji PBT P3, P4 (TC-162)
     - _Requirements: 5.2, 5.4_
-- [ ] 3. Repositori dan use case
-  - [ ] 3.1 Filter harga di `public_list`; `search`, `suggest`, `sitemap` di `search_repo.rs` dengan `.persistent(false)`; `cargo sqlx prepare`
+- [x] 3. Repositori dan use case
+  - [x] 3.1 Filter harga di `public_list`; `search`, `suggest`, `sitemap` di `search_repo.rs` dengan `.persistent(false)`; `cargo sqlx prepare`
     - _Requirements: 4.1, 4.3, 5.1, 5.3, 5.4, 6.1, 11.5_
-  - [ ] 3.2 Uji PBT dengan PostgreSQL P1, P2 (TC-163, TC-164)
+  - [x] 3.2 Uji PBT dengan PostgreSQL P1, P2 (TC-163, TC-164)
     - _Requirements: 4.1, 4.3, 5.1, 5.3, 5.4_
-- [ ] 4. Rute `catalog_search.rs` dan parameter baru `GET /products`; OpenAPI dengan contoh; regenerasi `backend/openapi.json` dan klien TypeScript; uji bentuk, 422, dan log (TC-165, TC-166, TC-168)
+- [x] 4. Rute `catalog_search.rs` dan parameter baru `GET /products`; OpenAPI dengan contoh; regenerasi `backend/openapi.json` dan klien TypeScript; uji bentuk, 422, dan log (TC-165, TC-166, TC-168)
   - _Requirements: 4.2, 5.1, 5.2, 5.7, 6.1, 11.5, 12.3_
-- [ ] 5. `tools/perf/seed.sql` (10.000 produk) dan pengukuran kueri terburuk (TC-167); `EXPLAIN ANALYZE` dilampirkan di PR
+- [x] 5. `tools/perf/seed.sql` (10.000 produk) dan pengukuran kueri terburuk (TC-167); `EXPLAIN ANALYZE` dilampirkan di PR
   - _Requirements: 14.5_
 
 ## Wave 2 — Fondasi frontend (paralel)

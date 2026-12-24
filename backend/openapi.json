@@ -3980,6 +3980,30 @@
                 "null"
               ]
             }
+          },
+          {
+            "name": "price_min",
+            "in": "path",
+            "description": "Harga terendah (rupiah bulat ≥ 0, inklusif): hanya produk yang punya sedikitnya satu varian\naktif dengan harga dalam rentang.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "price_max",
+            "in": "path",
+            "description": "Harga tertinggi (rupiah bulat ≥ 0, inklusif).",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         ],
         "responses": {
@@ -4148,6 +4172,369 @@
           },
           "404": {
             "description": "Tidak ada atau tidak tampil (NOT_FOUND); sama untuk slug tidak sah"
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "public"
+      }
+    },
+    "/search": {
+      "get": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Mencari produk yang tampil di toko",
+        "operationId": "searchProducts",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "path",
+            "description": "Kata kunci, 2 sampai 80 karakter dan paling banyak 8 kata; setiap kata harus muncul di nama\nproduk, kategori, atau kategori induknya.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "category",
+            "in": "path",
+            "description": "Slug kategori; kategori utama mencakup subkategori aktifnya.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "price_min",
+            "in": "path",
+            "description": "Harga terendah (rupiah bulat ≥ 0, inklusif).",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "price_max",
+            "in": "path",
+            "description": "Harga tertinggi (rupiah bulat ≥ 0, inklusif).",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "path",
+            "description": "`relevance` (bawaan), `newest`, `price_asc`, atau `price_desc`.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "path",
+            "description": "Jumlah per halaman (bawaan 24, maksimal 60).",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "path",
+            "description": "Kursor dari `next_cursor`; hanya berlaku untuk `sort` yang sama.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Satu halaman kartu produk yang cocok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProductListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "category": {
+                        "name": "Kaos",
+                        "slug": "kaos"
+                      },
+                      "id": "0193a1b2-0000-7000-8000-0000000000d1",
+                      "image": {
+                        "alt": null,
+                        "height": 600,
+                        "url": "/api/v1/media/images/0193a1b2-0000-7000-8000-0000000000f1",
+                        "width": 800
+                      },
+                      "in_stock": true,
+                      "name": "Kaos Polos",
+                      "price_max": 60000,
+                      "price_min": 50000,
+                      "slug": "kaos-polos"
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "public"
+      }
+    },
+    "/search/suggestions": {
+      "get": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Saran produk dan kategori saat mengetik",
+        "operationId": "suggestSearch",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "path",
+            "description": "Kata kunci dengan aturan yang sama seperti pencarian.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paling banyak 6 produk dan 3 kategori",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionsResponse"
+                },
+                "example": {
+                  "categories": [
+                    {
+                      "name": "Kaos",
+                      "slug": "kaos"
+                    }
+                  ],
+                  "products": [
+                    {
+                      "name": "Kaos Polos",
+                      "slug": "kaos-polos"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Data tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sibuk atau belum siap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "public"
+      }
+    },
+    "/sitemap": {
+      "get": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Slug kategori dan produk yang tampil, untuk sitemap",
+        "operationId": "getSitemap",
+        "responses": {
+          "200": {
+            "description": "Slug kategori aktif dan produk yang tampil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapResponse"
+                },
+                "example": {
+                  "categories": [
+                    "kaos"
+                  ],
+                  "products": [
+                    "kaos-polos"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak dapat dibaca (JSON rusak).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           },
           "422": {
             "description": "Data tidak valid.",
@@ -5597,6 +5984,30 @@
           }
         }
       },
+      "SitemapResponse": {
+        "type": "object",
+        "description": "Slug yang tampil untuk sitemap.",
+        "required": [
+          "categories",
+          "products"
+        ],
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Slug kategori aktif."
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Slug produk yang tampil, terbaru lebih dulu (paling banyak 45.000)."
+          }
+        }
+      },
       "StagedImageResponse": {
         "type": "object",
         "description": "Hasil unggahan: `Staged_Image` yang dapat dilampirkan ke produk.",
@@ -5753,6 +6164,48 @@
           "variant_id": {
             "type": "string",
             "description": "Id varian."
+          }
+        }
+      },
+      "SuggestionView": {
+        "type": "object",
+        "description": "Satu saran.",
+        "required": [
+          "name",
+          "slug"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nama."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Slug."
+          }
+        }
+      },
+      "SuggestionsResponse": {
+        "type": "object",
+        "description": "Saran saat mengetik.",
+        "required": [
+          "products",
+          "categories"
+        ],
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestionView"
+            },
+            "description": "Paling banyak 3 kategori aktif."
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestionView"
+            },
+            "description": "Paling banyak 6 produk."
           }
         }
       },

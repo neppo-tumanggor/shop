@@ -8,6 +8,7 @@ pub mod product;
 pub mod product_events;
 pub mod product_plan;
 pub mod product_slug;
+pub mod search;
 pub mod slug;
 pub mod tree;
 pub mod variant;

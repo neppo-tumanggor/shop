@@ -9,6 +9,7 @@ use time::Duration;
 use tokio::sync::Semaphore;
 
 use super::products_support::{image_ref, penv, png, product_input, variant};
+use crate::domain::listing::PublicFilter;
 use crate::{CatalogError, Images, ProductError, ProductPatch};
 
 #[sqlx::test(migrations = "../../migrations")]
@@ -92,7 +93,7 @@ async fn update_rejects_an_invalid_slug_and_limits_are_checked(pool: PgPool) {
     assert!(
         e.catalog
             .products
-            .public_list(None, Some("newest"), None, None)
+            .public_list(PublicFilter::default(), Some("newest"), None, None)
             .await
             .is_ok()
     );
@@ -100,7 +101,7 @@ async fn update_rejects_an_invalid_slug_and_limits_are_checked(pool: PgPool) {
         assert!(matches!(
             e.catalog
                 .products
-                .public_list(None, None, limit, None)
+                .public_list(PublicFilter::default(), None, limit, None)
                 .await,
             Err(CatalogError::ProductInvalid(_))
         ));
@@ -108,7 +109,7 @@ async fn update_rejects_an_invalid_slug_and_limits_are_checked(pool: PgPool) {
     assert!(matches!(
         e.catalog
             .products
-            .public_list(None, Some("acak"), None, None)
+            .public_list(PublicFilter::default(), Some("acak"), None, None)
             .await,
         Err(CatalogError::ProductInvalid(_))
     ));
@@ -153,7 +154,7 @@ async fn public_listing_covers_price_desc_categories_and_ancestors(pool: PgPool)
         .catalog
         .products
         .public_list(
-            Some("pakaian".to_owned()),
+            PublicFilter::category("pakaian"),
             Some("price_desc"),
             Some(1),
             None,
@@ -167,7 +168,7 @@ async fn public_listing_covers_price_desc_categories_and_ancestors(pool: PgPool)
         .catalog
         .products
         .public_list(
-            Some("pakaian".to_owned()),
+            PublicFilter::category("pakaian"),
             Some("price_desc"),
             Some(5),
             Some(&cursor),

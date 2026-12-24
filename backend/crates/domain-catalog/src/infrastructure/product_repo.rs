@@ -28,7 +28,7 @@ const RESTRICT_VIOLATION: &str = "23001";
 /// Penambah posisi sementara saat menyusun ulang gambar agar indeks unik tidak bentrok.
 const POSITION_SHIFT: i32 = 1000;
 
-fn corrupt(message: &str) -> CatalogError {
+pub(crate) fn corrupt(message: &str) -> CatalogError {
     CatalogError::Db(sqlx::Error::Decode(message.into()))
 }
 
@@ -503,15 +503,15 @@ pub async fn admin_list(
 }
 
 /// Baris kartu publik sebelum gambar utama dipasang.
-struct CardRow {
-    id: Uuid,
-    name: String,
-    slug: String,
-    price_min: i64,
-    price_max: i64,
-    created_at: Timestamp,
-    category_name: String,
-    category_slug: String,
+pub(crate) struct CardRow {
+    pub(crate) id: Uuid,
+    pub(crate) name: String,
+    pub(crate) slug: String,
+    pub(crate) price_min: i64,
+    pub(crate) price_max: i64,
+    pub(crate) created_at: Timestamp,
+    pub(crate) category_name: String,
+    pub(crate) category_slug: String,
 }
 
 /// Baris kartu untuk satu halaman (satu lebih banyak dari batas, penanda halaman berikutnya).
@@ -525,8 +525,11 @@ async fn public_rows(
         .after
         .map_or((None, None), |c| (Some(c.value), Some(c.id.as_uuid())));
     let after_ts = after_value.and_then(from_micros);
+    let price_min = query.price.min.map(Rupiah::value);
+    let price_max = query.price.max.map(Rupiah::value);
     let rows: Vec<CardRow> = match query.sort {
-        SortKey::Newest => sqlx::query_as!(
+        // Relevansi hanya untuk pencarian (`search_repo`); use case menolaknya sebelum sampai sini.
+        SortKey::Newest | SortKey::Relevance => sqlx::query_as!(
             CardRow,
             "SELECT p.id, p.name, p.slug, p.price_min AS \"price_min!\", p.price_max AS \"price_max!\",
                     p.created_at, c.name AS category_name, c.slug AS category_slug
@@ -535,12 +538,18 @@ async fn public_rows(
              LEFT JOIN catalog_categories parent ON parent.id = c.parent_id
              WHERE p.active AND p.price_min IS NOT NULL AND c.active AND (parent.id IS NULL OR parent.active)
                AND ($1::text IS NULL OR c.slug = $1 OR parent.slug = $1)
+               AND (($5::bigint IS NULL AND $6::bigint IS NULL) OR EXISTS (
+                    SELECT 1 FROM catalog_variants v WHERE v.product_id = p.id AND v.active
+                      AND v.price >= coalesce($5::bigint, 0)
+                      AND v.price <= coalesce($6::bigint, 9223372036854775807)))
                AND ($2::timestamptz IS NULL OR (p.created_at, p.id) < ($2, $3))
              ORDER BY p.created_at DESC, p.id DESC LIMIT $4",
             category,
             after_ts,
             after_id,
-            limit
+            limit,
+            price_min,
+            price_max
         )
         .fetch_all(&mut *conn)
         .await?,
@@ -553,12 +562,18 @@ async fn public_rows(
              LEFT JOIN catalog_categories parent ON parent.id = c.parent_id
              WHERE p.active AND p.price_min IS NOT NULL AND c.active AND (parent.id IS NULL OR parent.active)
                AND ($1::text IS NULL OR c.slug = $1 OR parent.slug = $1)
+               AND (($5::bigint IS NULL AND $6::bigint IS NULL) OR EXISTS (
+                    SELECT 1 FROM catalog_variants v WHERE v.product_id = p.id AND v.active
+                      AND v.price >= coalesce($5::bigint, 0)
+                      AND v.price <= coalesce($6::bigint, 9223372036854775807)))
                AND ($2::bigint IS NULL OR (p.price_min, p.id) > ($2, $3))
              ORDER BY p.price_min ASC, p.id ASC LIMIT $4",
             category,
             after_value,
             after_id,
-            limit
+            limit,
+            price_min,
+            price_max
         )
         .fetch_all(&mut *conn)
         .await?,
@@ -571,12 +586,18 @@ async fn public_rows(
              LEFT JOIN catalog_categories parent ON parent.id = c.parent_id
              WHERE p.active AND p.price_min IS NOT NULL AND c.active AND (parent.id IS NULL OR parent.active)
                AND ($1::text IS NULL OR c.slug = $1 OR parent.slug = $1)
+               AND (($5::bigint IS NULL AND $6::bigint IS NULL) OR EXISTS (
+                    SELECT 1 FROM catalog_variants v WHERE v.product_id = p.id AND v.active
+                      AND v.price >= coalesce($5::bigint, 0)
+                      AND v.price <= coalesce($6::bigint, 9223372036854775807)))
                AND ($2::bigint IS NULL OR (p.price_min, p.id) < ($2, $3))
              ORDER BY p.price_min DESC, p.id DESC LIMIT $4",
             category,
             after_value,
             after_id,
-            limit
+            limit,
+            price_min,
+            price_max
         )
         .fetch_all(&mut *conn)
         .await?,
@@ -598,6 +619,35 @@ pub async fn public_list(
     let rows = public_rows(&mut *conn, query).await?;
     let has_more = rows.len() > usize::from(query.limit);
     let rows: Vec<CardRow> = rows.into_iter().take(usize::from(query.limit)).collect();
+    let next_cursor = if has_more {
+        rows.last().map(|last| {
+            encode_cursor(&ListCursor {
+                sort: query.sort,
+                value: sort_value(
+                    query.sort,
+                    Rupiah::new(last.price_min).unwrap_or(Rupiah::ZERO),
+                    last.created_at,
+                ),
+                id: ProductId::from_uuid(last.id),
+            })
+        })
+    } else {
+        None
+    };
+    build_page(conn, rows, next_cursor).await
+}
+
+/// Melengkapi baris kartu dengan gambar utama dan id varian aktif (dua kueri untuk seluruh
+/// halaman), lalu menyusun halaman. Dipakai daftar dan pencarian.
+///
+/// # Errors
+///
+/// Kesalahan database atau baris yang rusak.
+pub(crate) async fn build_page(
+    conn: &mut PgConnection,
+    rows: Vec<CardRow>,
+    next_cursor: Option<String>,
+) -> Result<PublicPage, CatalogError> {
     let ids: Vec<Uuid> = rows.iter().map(|r| r.id).collect();
     let images = sqlx::query!(
         "SELECT product_id AS \"product_id!\", id, alt, width, height
@@ -632,21 +682,6 @@ pub async fn public_list(
             .or_default()
             .push(VariantId::from_uuid(r.id));
     }
-    let next_cursor = if has_more {
-        rows.last().map(|last| {
-            encode_cursor(&ListCursor {
-                sort: query.sort,
-                value: sort_value(
-                    query.sort,
-                    Rupiah::new(last.price_min).unwrap_or(Rupiah::ZERO),
-                    last.created_at,
-                ),
-                id: ProductId::from_uuid(last.id),
-            })
-        })
-    } else {
-        None
-    };
     let mut items = Vec::with_capacity(rows.len());
     for r in rows {
         items.push(PublicProductCard {

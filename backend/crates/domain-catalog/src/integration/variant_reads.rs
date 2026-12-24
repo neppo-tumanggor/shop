@@ -5,6 +5,7 @@ use shared_kernel::{ProductId, VariantId};
 use sqlx::PgPool;
 
 use super::products_support::{penv, product_input, variant};
+use crate::domain::listing::PublicFilter;
 use crate::{Options, ProductPatch, VariantInput};
 
 fn with(price: i64, size: &str, active: bool) -> VariantInput {
@@ -29,7 +30,7 @@ async fn cards_carry_active_variant_ids_but_do_not_serialize_them(pool: PgPool) 
     let page = e
         .catalog
         .products
-        .public_list(None, None, None, None)
+        .public_list(PublicFilter::default(), None, None, None)
         .await
         .unwrap();
     assert_eq!(page.items.len(), 1);
