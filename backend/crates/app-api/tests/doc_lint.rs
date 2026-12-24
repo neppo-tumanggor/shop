@@ -147,6 +147,8 @@ fn doc_lint_p8_the_document_has_health_and_admin_and_internal_routes_are_absent(
             || p.starts_with("/admin/")
             || p.starts_with("/categories")
             || p.starts_with("/products")
+            || p.starts_with("/search")
+            || p == "/sitemap"
             || p.starts_with("/media/")
     }));
     for required in [

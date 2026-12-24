@@ -7,6 +7,7 @@ use serde::Serialize;
 use shared_kernel::{Cursor, FieldError, ProductId, Rupiah, Timestamp, ValidationError, VariantId};
 
 use super::product::Product;
+use super::search::PriceRange;
 use super::variant::{OptionPair, Options};
 
 /// Awalan URL gambar yang stabil (SPEC-011 Requirement 8.5).
@@ -231,6 +232,8 @@ pub enum SortKey {
     PriceAsc,
     /// Harga tertinggi lebih dulu.
     PriceDesc,
+    /// Paling relevan lebih dulu; hanya untuk pencarian (SPEC-013 Requirement 5.4).
+    Relevance,
 }
 
 impl SortKey {
@@ -241,6 +244,7 @@ impl SortKey {
             "newest" => Some(Self::Newest),
             "price_asc" => Some(Self::PriceAsc),
             "price_desc" => Some(Self::PriceDesc),
+            "relevance" => Some(Self::Relevance),
             _ => None,
         }
     }
@@ -250,6 +254,7 @@ impl SortKey {
             Self::Newest => "n",
             Self::PriceAsc => "a",
             Self::PriceDesc => "d",
+            Self::Relevance => "r",
         }
     }
 }
@@ -259,7 +264,8 @@ impl SortKey {
 pub struct ListCursor {
     /// Urutan pemilik kursor.
     pub sort: SortKey,
-    /// Nilai kunci urut: mikrodetik `created_at` (terbaru) atau `price_min` (harga).
+    /// Nilai kunci urut: mikrodetik `created_at` (terbaru), `price_min` (harga), atau
+    /// `skor × 2^56 + mikrodetik` (relevansi, lihat `search::relevance_value`).
     pub value: i64,
     /// Id produk terakhir.
     pub id: ProductId,
@@ -269,10 +275,11 @@ pub struct ListCursor {
 #[must_use]
 pub fn sort_value(sort: SortKey, price_min: Rupiah, created_at: Timestamp) -> i64 {
     match sort {
-        SortKey::Newest => {
+        SortKey::PriceAsc | SortKey::PriceDesc => price_min.value(),
+        // Relevansi: skornya hanya diketahui lapisan pencarian; di sini hanya bagian waktunya.
+        SortKey::Newest | SortKey::Relevance => {
             i64::try_from(created_at.unix_timestamp_nanos() / 1000).unwrap_or(i64::MAX)
         }
-        SortKey::PriceAsc | SortKey::PriceDesc => price_min.value(),
     }
 }
 
@@ -282,7 +289,9 @@ pub fn sort_value(sort: SortKey, price_min: Rupiah, created_at: Timestamp) -> i6
 pub fn is_after(cursor: &ListCursor, value: i64, id: ProductId) -> bool {
     match cursor.sort {
         SortKey::PriceAsc => (value, id) > (cursor.value, cursor.id),
-        SortKey::Newest | SortKey::PriceDesc => (value, id) < (cursor.value, cursor.id),
+        SortKey::Newest | SortKey::PriceDesc | SortKey::Relevance => {
+            (value, id) < (cursor.value, cursor.id)
+        }
     }
 }
 
@@ -389,6 +398,28 @@ pub struct PublicPage {
     pub next_cursor: Option<String>,
 }
 
+/// Penyaring daftar dan pencarian publik, dalam bentuk mentah dari alamat (divalidasi use case).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PublicFilter {
+    /// Slug kategori; kategori utama mencakup subkategori aktifnya.
+    pub category: Option<String>,
+    /// Harga terendah (inklusif) yang harus dimiliki sedikitnya satu varian aktif.
+    pub price_min: Option<i64>,
+    /// Harga tertinggi (inklusif).
+    pub price_max: Option<i64>,
+}
+
+impl PublicFilter {
+    /// Hanya menyaring kategori.
+    #[must_use]
+    pub fn category(slug: &str) -> Self {
+        Self {
+            category: Some(slug.to_owned()),
+            ..Self::default()
+        }
+    }
+}
+
 /// Parameter daftar publik (Requirement 12.1).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PublicListQuery {
@@ -400,6 +431,8 @@ pub struct PublicListQuery {
     pub limit: u16,
     /// Kursor sesudah halaman sebelumnya.
     pub after: Option<ListCursor>,
+    /// Filter harga: sedikitnya satu varian aktif dalam rentang (SPEC-013 Requirement 4).
+    pub price: PriceRange,
 }
 
 /// Menyiapkan pola `ILIKE` "mengandung": karakter khusus `\`, `%`, dan `_` di-escape

@@ -5,10 +5,10 @@ use std::collections::HashMap;
 use axum::Json;
 use axum::extract::State;
 use domain_catalog::domain::listing::{PublicImage, PublicVariant};
-use domain_catalog::{CategoryRef, PublicPage, PublicProduct, PublicProductCard};
+use domain_catalog::{CategoryRef, PublicFilter, PublicPage, PublicProduct, PublicProductCard};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use shared_kernel::{Rupiah, VariantId};
+use shared_kernel::{FieldError, Rupiah, ValidationError, VariantId};
 use utoipa::ToSchema;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -110,7 +110,7 @@ pub struct PublicProductListResponse {
 }
 
 impl PublicProductListResponse {
-    fn new(page: &PublicPage, available: &HashMap<VariantId, u32>) -> Self {
+    pub(crate) fn new(page: &PublicPage, available: &HashMap<VariantId, u32>) -> Self {
         Self {
             items: page
                 .items
@@ -233,11 +233,73 @@ pub struct ListPublicProductsQuery {
     pub limit: Option<u16>,
     /// Kursor dari `next_cursor`; hanya berlaku untuk `sort` yang sama.
     pub cursor: Option<String>,
+    /// Harga terendah (rupiah bulat ≥ 0, inklusif): hanya produk yang punya sedikitnya satu varian
+    /// aktif dengan harga dalam rentang.
+    pub price_min: Option<String>,
+    /// Harga tertinggi (rupiah bulat ≥ 0, inklusif).
+    pub price_max: Option<String>,
 }
 
-impl Validate for ListPublicProductsQuery {}
+impl Validate for ListPublicProductsQuery {
+    fn validate(&self) -> Result<(), ValidationError> {
+        parse_price("price_min", self.price_min.as_deref())?;
+        parse_price("price_max", self.price_max.as_deref())?;
+        Ok(())
+    }
+}
 
-fn example_card() -> serde_json::Value {
+/// Membaca harga dari alamat: bilangan bulat tanpa tanda plus; selain itu `INVALID` pada kolomnya.
+/// Negatif dan `price_min > price_max` diperiksa domain (`OUT_OF_RANGE`/`INVALID`).
+pub(crate) fn parse_price(
+    field: &'static str,
+    raw: Option<&str>,
+) -> Result<Option<i64>, ValidationError> {
+    let Some(text) = raw else { return Ok(None) };
+    let digits = text.strip_prefix('-').unwrap_or(text);
+    let ok = !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit());
+    text.parse::<i64>()
+        .ok()
+        .filter(|_| ok)
+        .map(Some)
+        .ok_or_else(|| {
+            ValidationError::new(
+                "VALIDATION_FAILED",
+                vec![FieldError {
+                    field,
+                    code: "INVALID",
+                }],
+            )
+        })
+}
+
+/// Saring harga dan kategori dari parameter alamat (sudah lolos `validate`).
+pub(crate) fn filter_of(
+    category: Option<String>,
+    price_min: Option<&str>,
+    price_max: Option<&str>,
+) -> Result<PublicFilter, ValidationError> {
+    Ok(PublicFilter {
+        category,
+        price_min: parse_price("price_min", price_min)?,
+        price_max: parse_price("price_max", price_max)?,
+    })
+}
+
+/// Menyusun respons daftar: satu panggilan ketersediaan untuk seluruh halaman (tanpa N+1).
+pub(crate) async fn list_response(
+    state: &AppState,
+    page: &PublicPage,
+) -> Result<PublicProductListResponse, ApiError> {
+    let ids: Vec<VariantId> = page
+        .items
+        .iter()
+        .flat_map(|c| c.active_variant_ids.iter().copied())
+        .collect();
+    let available = state.inventory.available(&ids).await?;
+    Ok(PublicProductListResponse::new(page, &available))
+}
+
+pub(crate) fn example_card() -> serde_json::Value {
     json!({"id": "0193a1b2-0000-7000-8000-0000000000d1", "name": "Kaos Polos", "slug": "kaos-polos",
         "price_min": 50000, "price_max": 60000,
         "image": {"url": "/api/v1/media/images/0193a1b2-0000-7000-8000-0000000000f1", "alt": null,
@@ -258,24 +320,22 @@ pub(crate) async fn list_products(
     State(state): State<AppState>,
     ApiQuery(query): ApiQuery<ListPublicProductsQuery>,
 ) -> Result<Json<PublicProductListResponse>, ApiError> {
+    let filter = filter_of(
+        query.category,
+        query.price_min.as_deref(),
+        query.price_max.as_deref(),
+    )?;
     let page = state
         .catalog
         .products
         .public_list(
-            query.category,
+            filter,
             query.sort.as_deref(),
             query.limit,
             query.cursor.as_deref(),
         )
         .await?;
-    // Satu panggilan ketersediaan untuk seluruh halaman (tanpa N+1).
-    let ids: Vec<VariantId> = page
-        .items
-        .iter()
-        .flat_map(|c| c.active_variant_ids.iter().copied())
-        .collect();
-    let available = state.inventory.available(&ids).await?;
-    Ok(Json(PublicProductListResponse::new(&page, &available)))
+    Ok(Json(list_response(&state, &page).await?))
 }
 
 /// `GET /products/{slug}`.

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT p.id, p.name, p.slug, p.price_min AS \"price_min!\", p.price_max AS \"price_max!\",\n                    p.created_at, c.name AS category_name, c.slug AS category_slug\n             FROM catalog_products p\n             JOIN catalog_categories c ON c.id = p.category_id\n             LEFT JOIN catalog_categories parent ON parent.id = c.parent_id\n             WHERE p.active AND p.price_min IS NOT NULL AND c.active AND (parent.id IS NULL OR parent.active)\n               AND ($1::text IS NULL OR c.slug = $1 OR parent.slug = $1)\n               AND ($2::timestamptz IS NULL OR (p.created_at, p.id) < ($2, $3))\n             ORDER BY p.created_at DESC, p.id DESC LIMIT $4",
+  "query": "SELECT p.id, p.name, p.slug, p.price_min AS \"price_min!\", p.price_max AS \"price_max!\",\n                    p.created_at, c.name AS category_name, c.slug AS category_slug\n             FROM catalog_products p\n             JOIN catalog_categories c ON c.id = p.category_id\n             LEFT JOIN catalog_categories parent ON parent.id = c.parent_id\n             WHERE p.active AND p.price_min IS NOT NULL AND c.active AND (parent.id IS NULL OR parent.active)\n               AND ($1::text IS NULL OR c.slug = $1 OR parent.slug = $1)\n               AND (($5::bigint IS NULL AND $6::bigint IS NULL) OR EXISTS (\n                    SELECT 1 FROM catalog_variants v WHERE v.product_id = p.id AND v.active\n                      AND v.price >= coalesce($5::bigint, 0)\n                      AND v.price <= coalesce($6::bigint, 9223372036854775807)))\n               AND ($2::bigint IS NULL OR (p.price_min, p.id) < ($2, $3))\n             ORDER BY p.price_min DESC, p.id DESC LIMIT $4",
   "describe": {
     "columns": [
       {
@@ -95,8 +95,10 @@
     "parameters": {
       "Left": [
         "Text",
-        "Timestamptz",
+        "Int8",
         "Uuid",
+        "Int8",
+        "Int8",
         "Int8"
       ]
     },
@@ -111,5 +113,5 @@
       false
     ]
   },
-  "hash": "7f85a101dd2bc79c0b9e9c8737e46fe86ae76754cdb8d62c63375dbd67188c48"
+  "hash": "aac3c907679e680fb2ec670180d0c055fb5b077ecb6630f40bcac2beb1dc45f0"
 }

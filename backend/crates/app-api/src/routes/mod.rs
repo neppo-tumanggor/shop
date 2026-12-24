@@ -35,6 +35,7 @@ pub mod admin_uploads;
 pub mod admin_users;
 pub mod catalog_products_public;
 pub mod catalog_public;
+pub mod catalog_search;
 pub mod health;
 pub mod internal;
 pub mod media;
@@ -53,7 +54,9 @@ pub fn api_router() -> OpenApiRouter<AppState> {
     let router = admin_users::router(admin_auth::router(router));
     let router = catalog_public::router(admin_categories::router(router));
     let router = admin_inventory::router(admin_uploads::router(admin_products::router(router)));
-    media::router(catalog_products_public::router(router))
+    media::router(catalog_search::router(catalog_products_public::router(
+        router,
+    )))
 }
 
 /// Semua rute proses: rute terdokumentasi di bawah `/api/v1` ditambah rute internal.

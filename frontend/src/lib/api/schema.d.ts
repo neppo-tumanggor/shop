@@ -472,6 +472,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/search": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Mencari produk yang tampil di toko */
+    get: operations["searchProducts"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/search/suggestions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Saran produk dan kategori saat mengetik */
+    get: operations["suggestSearch"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/sitemap": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Slug kategori dan produk yang tampil, untuk sitemap */
+    get: operations["getSitemap"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1039,6 +1090,13 @@ export interface components {
       /** @description Admin yang masuk. */
       principal: components["schemas"]["PrincipalView"];
     };
+    /** @description Slug yang tampil untuk sitemap. */
+    SitemapResponse: {
+      /** @description Slug kategori aktif. */
+      categories: string[];
+      /** @description Slug produk yang tampil, terbaru lebih dulu (paling banyak 45.000). */
+      products: string[];
+    };
     /** @description Hasil unggahan: `Staged_Image` yang dapat dilampirkan ke produk. */
     StagedImageResponse: {
       /**
@@ -1110,6 +1168,20 @@ export interface components {
       variant_active?: boolean | null;
       /** @description Id varian. */
       variant_id: string;
+    };
+    /** @description Satu saran. */
+    SuggestionView: {
+      /** @description Nama. */
+      name: string;
+      /** @description Slug. */
+      slug: string;
+    };
+    /** @description Saran saat mengetik. */
+    SuggestionsResponse: {
+      /** @description Paling banyak 3 kategori aktif. */
+      categories: components["schemas"]["SuggestionView"][];
+      /** @description Paling banyak 6 produk. */
+      products: components["schemas"]["SuggestionView"][];
     };
     /** @description Gambar utama pada ringkasan. */
     SummaryImageView: {
@@ -4742,6 +4814,13 @@ export interface operations {
         limit: number | null;
         /** @description Kursor dari `next_cursor`; hanya berlaku untuk `sort` yang sama. */
         cursor: string | null;
+        /**
+         * @description Harga terendah (rupiah bulat ≥ 0, inklusif): hanya produk yang punya sedikitnya satu varian
+         *     aktif dengan harga dalam rentang.
+         */
+        price_min: string | null;
+        /** @description Harga tertinggi (rupiah bulat ≥ 0, inklusif). */
+        price_max: string | null;
       };
       cookie?: never;
     };
@@ -4903,6 +4982,273 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  searchProducts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /**
+         * @description Kata kunci, 2 sampai 80 karakter dan paling banyak 8 kata; setiap kata harus muncul di nama
+         *     produk, kategori, atau kategori induknya.
+         */
+        q: string | null;
+        /** @description Slug kategori; kategori utama mencakup subkategori aktifnya. */
+        category: string | null;
+        /** @description Harga terendah (rupiah bulat ≥ 0, inklusif). */
+        price_min: string | null;
+        /** @description Harga tertinggi (rupiah bulat ≥ 0, inklusif). */
+        price_max: string | null;
+        /** @description `relevance` (bawaan), `newest`, `price_asc`, atau `price_desc`. */
+        sort: string | null;
+        /** @description Jumlah per halaman (bawaan 24, maksimal 60). */
+        limit: number | null;
+        /** @description Kursor dari `next_cursor`; hanya berlaku untuk `sort` yang sama. */
+        cursor: string | null;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Satu halaman kartu produk yang cocok */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "items": [
+           *         {
+           *           "category": {
+           *             "name": "Kaos",
+           *             "slug": "kaos"
+           *           },
+           *           "id": "0193a1b2-0000-7000-8000-0000000000d1",
+           *           "image": {
+           *             "alt": null,
+           *             "height": 600,
+           *             "url": "/api/v1/media/images/0193a1b2-0000-7000-8000-0000000000f1",
+           *             "width": 800
+           *           },
+           *           "in_stock": true,
+           *           "name": "Kaos Polos",
+           *           "price_max": 60000,
+           *           "price_min": 50000,
+           *           "slug": "kaos-polos"
+           *         }
+           *       ],
+           *       "next_cursor": null
+           *     }
+           */
+          "application/json": components["schemas"]["PublicProductListResponse"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  suggestSearch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Kata kunci dengan aturan yang sama seperti pencarian. */
+        q: string | null;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Paling banyak 6 produk dan 3 kategori */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "categories": [
+           *         {
+           *           "name": "Kaos",
+           *           "slug": "kaos"
+           *         }
+           *       ],
+           *       "products": [
+           *         {
+           *           "name": "Kaos Polos",
+           *           "slug": "kaos-polos"
+           *         }
+           *       ]
+           *     }
+           */
+          "application/json": components["schemas"]["SuggestionsResponse"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Data tidak valid. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Terlalu banyak permintaan. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Kesalahan internal server. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Layanan sibuk atau belum siap. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  getSitemap: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Slug kategori aktif dan produk yang tampil */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "categories": [
+           *         "kaos"
+           *       ],
+           *       "products": [
+           *         "kaos-polos"
+           *       ]
+           *     }
+           */
+          "application/json": components["schemas"]["SitemapResponse"];
+        };
+      };
+      /** @description Permintaan tidak dapat dibaca (JSON rusak). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
       };
       /** @description Data tidak valid. */
       422: {

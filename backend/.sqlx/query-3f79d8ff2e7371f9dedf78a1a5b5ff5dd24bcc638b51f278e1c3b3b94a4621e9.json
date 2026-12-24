@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.slug FROM catalog_products p\n         JOIN catalog_categories c ON c.id = p.category_id\n         LEFT JOIN catalog_categories pa ON pa.id = c.parent_id\n         WHERE p.active AND p.price_min IS NOT NULL AND c.active AND (pa.id IS NULL OR pa.active)\n         ORDER BY p.created_at DESC, p.id DESC LIMIT $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "slug",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "catalog_products",
+            "name": "slug"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "3f79d8ff2e7371f9dedf78a1a5b5ff5dd24bcc638b51f278e1c3b3b94a4621e9"
+}

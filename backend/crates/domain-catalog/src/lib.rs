@@ -53,9 +53,9 @@ pub use domain::image::{
     inspect_image, plan_images, process_image,
 };
 pub use domain::listing::{
-    AdminProductFilter, AdminProductSummary, CategoryRef, ListCursor, ProductPage, PublicPage,
-    PublicProduct, PublicProductCard, SortKey, SummaryImage, VariantBrief, decode_cursor,
-    encode_cursor, is_visible, public_card, public_product,
+    AdminProductFilter, AdminProductSummary, CategoryRef, ListCursor, ProductPage, PublicFilter,
+    PublicPage, PublicProduct, PublicProductCard, SortKey, SummaryImage, VariantBrief,
+    decode_cursor, encode_cursor, is_visible, public_card, public_product,
 };
 pub use domain::product::{
     NewProduct, PathError, Product, ProductError, ProductPatch, normalize_product_description,
@@ -67,6 +67,10 @@ pub use domain::product_plan::{
     plan_update_product,
 };
 pub use domain::product_slug::product_slug;
+pub use domain::search::{
+    PriceRange, SearchQuery, normalize_text, prefix_pattern, relevance, relevance_value,
+    split_relevance_value,
+};
 pub use domain::slug::{slugify, unique_slug, validate_slug};
 pub use domain::tree::{
     AdminCategory, CategoryTree, Plan, PublicCategory, PublicCategoryDetail, PublicNode, TreeError,
@@ -78,6 +82,7 @@ pub use domain::variant::{
     variant_label,
 };
 pub use error::CatalogError;
+pub use infrastructure::search_repo::{SitemapSlugs, Suggestion, Suggestions};
 
 #[cfg(test)]
 mod integration;

@@ -8,18 +8,20 @@ use sqlx::PgPool;
 
 use crate::application::lifecycle::VariantLifecycle;
 use crate::domain::listing::{
-    AdminProductFilter, ListCursor, ProductPage, PublicListQuery, PublicPage, PublicProduct,
-    SortKey, VariantBrief, decode_cursor, public_product,
+    AdminProductFilter, ListCursor, ProductPage, PublicFilter, PublicListQuery, PublicPage,
+    PublicProduct, SortKey, VariantBrief, decode_cursor, public_product,
 };
 use crate::domain::product::{NewProduct, Product, ProductError, ProductPatch};
 use crate::domain::product_plan::{
     ProductPlan, ProductState, plan_create_product, plan_delete_product, plan_update_product,
 };
 use crate::domain::product_slug::FALLBACK_PRODUCT_SLUG;
+use crate::domain::search::{PriceRange, SearchQuery};
 use crate::domain::slug::{slugify_with_fallback, validate_slug};
 use crate::domain::variant::VariantInput;
 use crate::error::CatalogError;
 use crate::infrastructure::product_repo::{self as repo, StateQuery};
+use crate::infrastructure::search_repo::{self, SearchParams, SitemapSlugs, Suggestions};
 
 /// Batas bawaan dan maksimum daftar admin.
 const ADMIN_DEFAULT_LIMIT: u16 = 25;
@@ -233,35 +235,96 @@ impl Products {
         repo::variant_ids_of_product(&mut conn, product_id).await
     }
 
-    /// Daftar publik produk yang tampil (Requirement 12.1).
+    /// Daftar publik produk yang tampil (Requirement 12.1), dengan filter harga (SPEC-013 R4).
     ///
     /// # Errors
     ///
-    /// [`CatalogError::ProductInvalid`] (kolom `cursor`, `limit`, `sort`); kesalahan database.
+    /// [`CatalogError::ProductInvalid`] (kolom `cursor`, `limit`, `sort`); [`CatalogError::Invalid`]
+    /// (kolom `price_min` atau `price_max`); kesalahan database.
     pub async fn public_list(
         &self,
-        category: Option<String>,
+        filter: PublicFilter,
         sort: Option<&str>,
         limit: Option<u16>,
         cursor: Option<&str>,
     ) -> Result<PublicPage, CatalogError> {
         let sort = match sort {
             None => SortKey::default(),
-            Some(text) => SortKey::parse(text).ok_or_else(|| field_error("sort", "INVALID"))?,
+            // Relevansi hanya ada pada pencarian.
+            Some(text) => SortKey::parse(text)
+                .filter(|s| *s != SortKey::Relevance)
+                .ok_or_else(|| field_error("sort", "INVALID"))?,
         };
-        let limit = limit.unwrap_or(PUBLIC_DEFAULT_LIMIT);
-        if limit == 0 || limit > PUBLIC_MAX_LIMIT {
-            return Err(field_error("limit", "OUT_OF_RANGE"));
-        }
+        let limit = public_limit(limit)?;
         let after = parse_cursor(cursor, sort)?;
+        let price = PriceRange::new(filter.price_min, filter.price_max)?;
         let query = PublicListQuery {
-            category,
+            category: filter.category,
             sort,
             limit,
             after,
+            price,
         };
         let mut conn = self.pool.acquire().await?;
         repo::public_list(&mut conn, &query).await
+    }
+
+    /// Pencarian publik (SPEC-013 Requirement 5): urutan bawaan `relevance`.
+    ///
+    /// # Errors
+    ///
+    /// [`CatalogError::Invalid`] (kolom `q`, `price_min`, `price_max`); [`CatalogError::ProductInvalid`]
+    /// (kolom `cursor`, `limit`, `sort`); kesalahan database.
+    pub async fn search(
+        &self,
+        q: &str,
+        filter: PublicFilter,
+        sort: Option<&str>,
+        limit: Option<u16>,
+        cursor: Option<&str>,
+    ) -> Result<PublicPage, CatalogError> {
+        let query = SearchQuery::parse(q)?;
+        let sort = match sort {
+            None => SortKey::Relevance,
+            Some(text) => SortKey::parse(text).ok_or_else(|| field_error("sort", "INVALID"))?,
+        };
+        let limit = public_limit(limit)?;
+        let after = parse_cursor(cursor, sort)?;
+        let price = PriceRange::new(filter.price_min, filter.price_max)?;
+        let mut conn = self.pool.acquire().await?;
+        search_repo::search(
+            &mut conn,
+            &SearchParams {
+                query: &query,
+                category: filter.category.as_deref(),
+                price,
+                sort,
+                limit,
+                after,
+            },
+        )
+        .await
+    }
+
+    /// Saran saat mengetik: paling banyak 6 produk dan 3 kategori (SPEC-013 Requirement 6.1).
+    ///
+    /// # Errors
+    ///
+    /// [`CatalogError::Invalid`] (kolom `q`); kesalahan database.
+    pub async fn suggest(&self, q: &str) -> Result<Suggestions, CatalogError> {
+        let query = SearchQuery::parse(q)?;
+        let mut conn = self.pool.acquire().await?;
+        search_repo::suggest(&mut conn, &query).await
+    }
+
+    /// Slug kategori dan produk yang tampil untuk sitemap (SPEC-013 Requirement 11.5).
+    ///
+    /// # Errors
+    ///
+    /// Kesalahan database.
+    pub async fn sitemap(&self) -> Result<SitemapSlugs, CatalogError> {
+        let mut conn = self.pool.acquire().await?;
+        search_repo::sitemap(&mut conn).await
     }
 
     /// Detail publik menurut slug. Slug tidak sah, tidak ada, atau tidak tampil semuanya
@@ -280,6 +343,14 @@ impl Products {
             .ok_or(CatalogError::NotFound)?;
         public_product(&product, category, ancestors).ok_or(CatalogError::NotFound)
     }
+}
+
+fn public_limit(limit: Option<u16>) -> Result<u16, CatalogError> {
+    let limit = limit.unwrap_or(PUBLIC_DEFAULT_LIMIT);
+    if limit == 0 || limit > PUBLIC_MAX_LIMIT {
+        return Err(field_error("limit", "OUT_OF_RANGE"));
+    }
+    Ok(limit)
 }
 
 fn field_error(path: &str, code: &'static str) -> CatalogError {

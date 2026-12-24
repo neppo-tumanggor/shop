@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.slug FROM catalog_categories c\n         LEFT JOIN catalog_categories pa ON pa.id = c.parent_id\n         WHERE c.active AND (pa.id IS NULL OR pa.active)\n         ORDER BY c.parent_id NULLS FIRST, c.position, c.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "slug",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "catalog_categories",
+            "name": "slug"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "018e7ff0f2e1369bbf54a8933463a580f4e49466d4a4b980d932ef191897a54c"
+}

@@ -6,6 +6,7 @@ use sqlx::PgPool;
 use time::Duration;
 
 use super::products_support::{image_ref, penv, png, product_input, variant};
+use crate::domain::listing::PublicFilter;
 use crate::{AdminProductFilter, CatalogError, ImageType, Options, ProductPatch, VariantInput};
 use shared_kernel::{ProductId, Rupiah};
 
@@ -253,7 +254,7 @@ async fn tc138_public_listing_visibility_sort_and_paging(pool: PgPool) {
     let all = e
         .catalog
         .products
-        .public_list(None, None, None, None)
+        .public_list(PublicFilter::default(), None, None, None)
         .await
         .unwrap();
     assert_eq!(all.items.len(), 3);
@@ -262,7 +263,7 @@ async fn tc138_public_listing_visibility_sort_and_paging(pool: PgPool) {
     let asc = e
         .catalog
         .products
-        .public_list(None, Some("price_asc"), Some(2), None)
+        .public_list(PublicFilter::default(), Some("price_asc"), Some(2), None)
         .await
         .unwrap();
     assert_eq!(
@@ -273,7 +274,12 @@ async fn tc138_public_listing_visibility_sort_and_paging(pool: PgPool) {
     let rest = e
         .catalog
         .products
-        .public_list(None, Some("price_asc"), Some(2), Some(&cursor))
+        .public_list(
+            PublicFilter::default(),
+            Some("price_asc"),
+            Some(2),
+            Some(&cursor),
+        )
         .await
         .unwrap();
     assert_eq!(
@@ -286,7 +292,12 @@ async fn tc138_public_listing_visibility_sort_and_paging(pool: PgPool) {
     assert!(matches!(
         e.catalog
             .products
-            .public_list(None, Some("price_desc"), Some(2), Some(&cursor))
+            .public_list(
+                PublicFilter::default(),
+                Some("price_desc"),
+                Some(2),
+                Some(&cursor)
+            )
             .await,
         Err(CatalogError::ProductInvalid(_))
     ));
@@ -316,7 +327,7 @@ async fn tc138_public_listing_visibility_sort_and_paging(pool: PgPool) {
     let none = e
         .catalog
         .products
-        .public_list(None, None, None, None)
+        .public_list(PublicFilter::default(), None, None, None)
         .await
         .unwrap();
     assert!(none.items.is_empty());
