@@ -5,7 +5,7 @@ Gunakan **bahasa Indonesia** untuk dokumen, komentar, pesan commit (deskripsi), 
 
 ## Aturan kerja
 
-- Semua pengerjaan spec (kode maupun dokumen) dilakukan **di cloud lewat repositori GitHub ini**, dengan model **Sonnet 5.5**, bukan di laptop.
+- Semua pengerjaan spec (kode maupun dokumen) dilakukan **di cloud lewat repositori GitHub ini**, bukan di laptop. Model: **Opus** untuk dokumen spec, **Sonnet 5.5** untuk kode.
 - Alur per spec:
   1. Tulis dokumen spec (`requirements.md` → `design.md` → `tasks.md`) dalam satu PR.
   2. Neppo menyetujui semua *keputusan terbuka* (bagian itu harus kosong sebelum Disetujui).

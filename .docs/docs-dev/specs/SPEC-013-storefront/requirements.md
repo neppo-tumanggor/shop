@@ -2,7 +2,7 @@
 
 | Versi | Tanggal | Penulis | Status |
 |-------|---------|---------|--------|
-| 0.1 | 2026-12-25 | Neppo | Ditinjau |
+| 0.2 | 2026-12-25 | Neppo | Disetujui |
 
 ## Introduction
 
@@ -197,3 +197,4 @@ Rujukan: FR-001 sampai FR-004 · US-01, US-02 · Q-02 sampai Q-06, Q-13, Q-14 ·
 | Versi | Tanggal | Perubahan | Oleh |
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-25 | Dibuat | Neppo, Claude |
+| 0.2 | 2026-12-25 | Disetujui Neppo | Neppo |
