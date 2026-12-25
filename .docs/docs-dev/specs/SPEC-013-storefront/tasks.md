@@ -27,47 +27,47 @@
 
 ## Wave 2 — Fondasi frontend (paralel)
 
-- [ ] 6. Fungsi murni `features/catalog`
-  - [ ] 6.1 `list-params.ts` dan `listRevalidate` dengan uji P5, P8 (TC-169)
+- [x] 6. Fungsi murni `features/catalog`
+  - [x] 6.1 `list-params.ts` dan `listRevalidate` dengan uji P5, P8 (TC-169)
     - _Requirements: 3.2, 3.4, 3.6, 10.1, 11.3_
-  - [ ] 6.2 `variant-selection.ts`, `stock-label.ts` dengan uji P6 (TC-170)
+  - [x] 6.2 `variant-selection.ts`, `stock-label.ts` dengan uji P6 (TC-170)
     - _Requirements: 7.4, 8.1, 8.3, 8.4_
-  - [ ] 6.3 `structured-data.ts` dengan uji P7 (TC-171)
+  - [x] 6.3 `structured-data.ts` dengan uji P7 (TC-171)
     - _Requirements: 11.2, 12.2_
-- [ ] 7. `data.ts`: pemanggil API bertag `catalog`, 404 menjadi `null`, kursor ditolak, kegagalan lain melempar
+- [x] 7. `data.ts`: pemanggil API bertag `catalog`, 404 menjadi `null`, kursor ditolak, kegagalan lain melempar
   - _Requirements: 2.2, 3.5, 10.1, 10.5_
-- [ ] 8. `next.config.ts`: gambar, `rewrites` media di semua lingkungan, batas cache memori, `staleTimes`, header keamanan toko
+- [x] 8. `next.config.ts`: gambar, `rewrites` media di semua lingkungan, batas cache memori, `staleTimes`, header keamanan toko
   - _Requirements: 9.1, 9.3, 9.4, 10.6, 12.1_
-- [ ] 9. Penyegaran cache
-  - [ ] 9.1 `app/internal/revalidate/route.ts` dan `REVALIDATE_SECRET` di `lib/env.ts` dengan uji P9
+- [x] 9. Penyegaran cache
+  - [x] 9.1 `app/internal/revalidate/route.ts` dan `REVALIDATE_SECRET` di `lib/env.ts` dengan uji P9
     - _Requirements: 10.3_
-  - [ ] 9.2 `CacheRefresher` di `app-worker` beserta konfigurasinya; uji setiap jawaban pada tabel C8 (TC-173)
+  - [x] 9.2 `CacheRefresher` di `app-worker` beserta konfigurasinya; uji setiap jawaban pada tabel C8 (TC-173)
     - _Requirements: 10.2, 10.4_
 
 ## Wave 3 — Komponen dan halaman
 
-- [ ] 10. Shell: `STORE_NAV` dengan `available`, menu kategori laptop, laci tablet, kolom pencarian di header
+- [x] 10. Shell: `STORE_NAV` dengan `available`, menu kategori laptop, laci tablet, kolom pencarian di header
   - _Requirements: 1.4, 1.5_
-- [ ] 11. Listing: `product-card`, `product-grid`, `filter-form`, `listing`, `breadcrumb`, keadaan kosong
+- [x] 11. Listing: `product-card`, `product-grid`, `filter-form`, `listing`, `breadcrumb`, keadaan kosong
   - _Requirements: 2.3, 2.4, 2.5, 2.6, 3.1, 3.3, 3.5, 3.7, 9.2_
-- [ ] 12. Detail: `gallery`, `variant-picker`, `product-view`, bilah lengket, `lib/store/selected-variant.tsx`
+- [x] 12. Detail: `gallery`, `variant-picker`, `product-view`, bilah lengket, `lib/store/selected-variant.tsx`
   - _Requirements: 7.1, 7.2, 7.4, 7.5, 7.6, 8, 9.2_
-- [ ] 13. `search-box.tsx`: formulir GET dan combobox saran
+- [x] 13. `search-box.tsx`: formulir GET dan combobox saran
   - _Requirements: 5.5, 6.2, 6.3, 6.4_
-- [ ] 14. Uji komponen dan axe untuk tugas 10–13 (TC-172)
+- [x] 14. Uji komponen dan axe untuk tugas 10–13 (TC-172)
   - _Requirements: 1, 2, 6, 7, 8, 13.3_
-- [ ] 15. Halaman `/`, `/kategori`, `/c/[slug]`, `/p/[slug]`, `/cari`, serta `loading`, `error`, `not-found`; `pnpm build` tanpa API
+- [x] 15. Halaman `/`, `/kategori`, `/c/[slug]`, `/p/[slug]`, `/cari`, serta `error`, `not-found`; `pnpm build` tanpa API (tanpa `loading.tsx`: streaming menaruh isi di balik skrip sehingga tanpa JavaScript halaman kosong, bertentangan dengan R3.3 dan R8.6)
   - _Requirements: 1.1, 1.2, 1.3, 2.1, 2.2, 5.5, 5.6, 7.3, 10.5, 10.7, 13.3_
-- [ ] 16. Metadata, Open Graph, `sitemap.ts`, `robots.ts`
+- [x] 16. Metadata, Open Graph, `sitemap.ts`, `robots.ts`
   - _Requirements: 11.1, 11.3, 11.4_
 
 ## Wave 4 — E2E
 
-- [ ] 17. Penyiapan data lewat API admin di `e2e/`; `gate-e2e` menjalankan `app-worker` dengan `REVALIDATE_SECRET`
+- [x] 17. Penyiapan data lewat API admin di `e2e/`; `gate-e2e` menjalankan `app-worker` dengan `REVALIDATE_SECRET`
   - _Requirements: 10.2_
-- [ ] 18. TC-001, TC-002, tanpa JavaScript (TC-177), 6 lebar layar, axe, dan papan ketik (TC-178)
+- [x] 18. TC-001, TC-002, tanpa JavaScript (TC-177), 6 lebar layar, axe, dan papan ketik (TC-178)
   - _Requirements: 2, 3, 5, 7, 8, 13_
-- [ ] 19. Kesegaran (TC-174), ketahanan (TC-175), gambar (TC-176), header keamanan (TC-179)
+- [x] 19. Kesegaran (TC-174), ketahanan (TC-175), gambar (TC-176), header keamanan (TC-179). Catatan TC-175: E2E memeriksa 404 untuk slug acak dan penolakan rute internal; perilaku saat API mati (melempar, tidak menyimpan galat) diuji di `data.test.ts` (dan layout tetap tampil, `store-pages.test.tsx`) karena `gate-e2e` tidak mematikan API di tengah rangkaian
   - _Requirements: 9, 10, 12_
 
 ## Wave 5 — Gerbang kinerja dan penutupan

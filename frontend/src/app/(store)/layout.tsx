@@ -1,37 +1,37 @@
-import { Search, ShoppingCart } from "lucide-react";
-import Link from "next/link";
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { SkipLink } from "@/components/skip-link";
-import { MobileBottomBar } from "@/features/store-shell";
-import { messages } from "@/lib/messages";
+import { SearchBox } from "@/features/catalog/search-box";
+import { getCategoryTree } from "@/features/catalog/data";
+import { MobileBottomBar, StoreHeader, type MenuCategory } from "@/features/store-shell";
+import { siteOrigin } from "@/lib/site";
 
-// Nama toko sementara sampai SPEC-033 membaca pengaturan toko.
-const STORE_NAME_PLACEHOLDER = messages.store.name;
+export function generateMetadata(): Metadata {
+  return { metadataBase: new URL(siteOrigin()) };
+}
 
-const iconLink =
-  "inline-flex size-11 items-center justify-center rounded-field text-text hover:bg-surface";
+/** Kategori untuk menu; bila API gagal, menu kosong agar halaman tetap tampil (R10.5). */
+async function menuCategories(): Promise<MenuCategory[]> {
+  try {
+    const tree = await getCategoryTree();
+    return tree.items.map((c) => ({
+      name: c.name,
+      slug: c.slug,
+      children: c.children.map((child) => ({ name: child.name, slug: child.slug })),
+    }));
+  } catch {
+    return [];
+  }
+}
 
 /** Shell toko (Server Component): header, area isi, dan bilah bawah di ponsel. */
-export default function StoreLayout({ children }: { children: ReactNode }) {
+export default async function StoreLayout({ children }: { children: ReactNode }) {
+  const categories = await menuCategories();
   return (
     <>
       <SkipLink />
-      <header className="border-b border-border bg-bg">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4">
-          <Link href="/" className="inline-flex min-h-11 items-center text-xl font-bold">
-            {STORE_NAME_PLACEHOLDER}
-          </Link>
-          <nav aria-label={messages.store.nav.main} className="flex items-center gap-1">
-            <Link href="/cari" aria-label={messages.store.nav.search} className={iconLink}>
-              <Search aria-hidden="true" className="size-5" />
-            </Link>
-            <Link href="/keranjang" aria-label={messages.store.nav.cart} className={iconLink}>
-              <ShoppingCart aria-hidden="true" className="size-5" />
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <StoreHeader categories={categories} search={<SearchBox idPrefix="header" />} />
       <div className="mx-auto min-h-[60vh] max-w-7xl px-4 pb-24 sm:pb-8">{children}</div>
       <MobileBottomBar />
     </>

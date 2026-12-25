@@ -9,12 +9,14 @@ Aplikasi toko dan panel admin. Aturan kerja ada di [`CLAUDE.md`](CLAUDE.md); sta
 pnpm install --frozen-lockfile
 # API harus jalan di 127.0.0.1:8080 (lihat README di akar repositori)
 export PUBLIC_ORIGIN=http://localhost:3000   # origin publik; http hanya untuk localhost
+export REVALIDATE_SECRET="$(openssl rand -hex 32)"   # rahasia pengosongan cache, sama dengan worker
 pnpm dev                                     # /api/v1/* diteruskan ke API lewat rewrites
 ```
 
 | Variabel (server Next.js) | Isi                                                                                                                      |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `PUBLIC_ORIGIN`           | Wajib. Origin publik tanpa path; `https` kecuali loopback                                                                |
+| `REVALIDATE_SECRET`       | Wajib. Rahasia bersama dengan `app-worker` (minimal 32 karakter) untuk `POST /internal/revalidate`; tidak pernah dicetak |
 | `API_INTERNAL_URL`        | Alamat API dari server Next.js; bawaan `http://127.0.0.1:8080`, harus loopback kecuali `API_ALLOW_PUBLIC_URL=1`          |
 | `API_ALLOW_PUBLIC_URL`    | `1` mengizinkan `API_INTERNAL_URL` non-loopback (hindari)                                                                |
 | `API_DEV_REWRITE`         | `1` mengaktifkan rewrites `/api/v1/*` pada build produksi (hanya untuk E2E; di produksi Caddy yang meneruskan, SPEC-040) |

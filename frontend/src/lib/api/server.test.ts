@@ -9,6 +9,7 @@ afterEach(() => {
 function setup() {
   vi.stubEnv("API_INTERNAL_URL", "http://127.0.0.1:8080");
   vi.stubEnv("PUBLIC_ORIGIN", "https://toko.example");
+  vi.stubEnv("REVALIDATE_SECRET", "uji-".repeat(8));
 }
 
 describe("apiGet", () => {

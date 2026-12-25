@@ -8,11 +8,13 @@ use std::future::Future;
 use std::sync::Arc;
 use std::time::Duration;
 
+use consumers::cache_refresher::CacheRefresher;
 use file_store::FileStore;
 use shared_kernel::{DomainError, SystemClock};
 use sqlx::PgPool;
 use supervisor::{ShutdownReport, Supervisor, SupervisorError};
 
+pub mod consumers;
 pub mod db;
 pub mod jobs;
 pub mod scheduler;
@@ -29,6 +31,9 @@ pub enum WorkerError {
     /// Dispatcher outbox tidak bisa dibuat (mis. nama Consumer ganda).
     #[error(transparent)]
     Outbox(#[from] outbox::OutboxError),
+    /// Konfigurasi `Cache_Refresher` tidak sah (`REVALIDATE_SECRET`, `WEB_INTERNAL_URL`).
+    #[error(transparent)]
+    CacheConfig(#[from] consumers::cache_refresher::CacheConfigError),
 }
 
 impl WorkerError {
@@ -38,6 +43,7 @@ impl WorkerError {
         match self {
             Self::Supervisor(error) => error.code(),
             Self::Outbox(error) => error.code(),
+            Self::CacheConfig(_) => "CACHE_CONFIG_INVALID",
             Self::Access(error) => shared_kernel::DomainError::code(error),
         }
     }
@@ -57,10 +63,11 @@ pub async fn run_until(
     grace: Duration,
     pool: &PgPool,
     files: Arc<dyn FileStore>,
+    refresher: CacheRefresher,
 ) -> Result<ShutdownReport, WorkerError> {
     let sup = Supervisor::new(Arc::new(SystemClock));
     // Bila pendaftaran gagal, `sup` dijatuhkan dan semua Job yang sempat lahir dihentikan.
-    jobs::register_all(&sup.handle(), pool, files)?;
+    jobs::register_all(&sup.handle(), pool, files, refresher)?;
     tracing::info!(event = "worker_started", "worker siap");
     stop.await;
     tracing::info!(event = "worker_stopping", "shutdown diminta");
@@ -71,6 +78,12 @@ pub async fn run_until(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use consumers::cache_refresher::CacheRefresherConfig;
+
+    fn test_refresher() -> CacheRefresher {
+        let secret = "uji-".repeat(8);
+        CacheRefresher::new(CacheRefresherConfig::parse(Some(&secret), None).unwrap())
+    }
 
     #[sqlx::test(migrations = "../../migrations")]
     async fn run_until_shuts_down_cleanly_when_stop_completes(pool: PgPool) {
@@ -79,6 +92,7 @@ mod tests {
             SHUTDOWN_GRACE,
             &pool,
             Arc::new(file_store::MemoryFileStore::new(Arc::new(SystemClock))),
+            test_refresher(),
         )
         .await;
         assert!(report.unwrap().is_clean());
@@ -90,5 +104,7 @@ mod tests {
         assert_eq!(duplicate.code(), "JOB_NAME_DUPLICATE");
         let consumer = WorkerError::from(outbox::OutboxError::ConsumerNameDuplicate);
         assert_eq!(consumer.code(), "CONSUMER_NAME_DUPLICATE");
+        let config = WorkerError::from(consumers::cache_refresher::CacheConfigError::SecretMissing);
+        assert_eq!(config.code(), "CACHE_CONFIG_INVALID");
     }
 }

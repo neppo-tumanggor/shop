@@ -31,15 +31,19 @@ test.beforeAll(async ({ playwright, baseURL }) => {
     baseURL: baseURL ?? "http://localhost:3000",
   });
   const owner = await provisionOwner(request, "responsif");
-  // Masuk penuh lewat API untuk mendapat cookie sesi yang dipakai semua lebar.
-  const login = await request.post("/api/v1/admin/auth/login", {
-    data: { email: owner.email, password: owner.password },
-  });
-  const { mfa_token: mfaToken } = (await login.json()) as { mfa_token: string };
-  const signed = await request.post("/api/v1/admin/auth/totp", {
-    data: { mfa_token: mfaToken, code: await nextTotp(owner.secret) },
-  });
-  expect(signed.status()).toBe(200);
+  // Sesi dari `provisionOwner` dipakai lagi bila masih sah (batas masuk per IP dipakai bersama
+  // semua spesifikasi); bila tidak, masuk penuh lewat API untuk mendapat cookie sesi.
+  const me = await request.get("/api/v1/admin/me");
+  if (!me.ok()) {
+    const login = await request.post("/api/v1/admin/auth/login", {
+      data: { email: owner.email, password: owner.password },
+    });
+    const { mfa_token: mfaToken } = (await login.json()) as { mfa_token: string };
+    const signed = await request.post("/api/v1/admin/auth/totp", {
+      data: { mfa_token: mfaToken, code: await nextTotp(owner.secret) },
+    });
+    expect(signed.status()).toBe(200);
+  }
   storageState = await request.storageState();
   await request.dispose();
 });

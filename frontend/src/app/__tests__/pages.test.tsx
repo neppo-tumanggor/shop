@@ -5,50 +5,17 @@ import { resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import { nav, navigationModule } from "@/test/next-mocks";
-import { checkA11y } from "@/test/render";
+import { navigationModule } from "@/test/next-mocks";
 
 vi.mock("next/navigation", () => navigationModule());
 vi.mock("next/font/google", () => ({
   Plus_Jakarta_Sans: () => ({ variable: "font-plus-jakarta", className: "font-plus-jakarta" }),
 }));
 
-const { default: HomePage } = await import("@/app/(store)/page");
-const { default: StoreLayout } = await import("@/app/(store)/layout");
 const { default: NotFound } = await import("@/app/not-found");
 const { default: SegmentError } = await import("@/app/error");
 const { default: GlobalError } = await import("@/app/global-error");
 const { default: RootLayout, metadata, viewport } = await import("@/app/layout");
-
-describe("beranda toko (statis)", () => {
-  it("renders_with_ui_kit_and_the_indonesian_placeholder", () => {
-    const html = renderToStaticMarkup(<HomePage />);
-    expect(html).toContain("Toko sedang disiapkan");
-    expect(html).toContain("Produk segera hadir");
-  });
-
-  it("passes_axe_inside_the_store_shell", async () => {
-    nav.pathname = "/";
-    render(
-      <StoreLayout>
-        <HomePage />
-      </StoreLayout>,
-    );
-    expect(screen.getByRole("banner")).toBeInTheDocument();
-    expect(screen.getByRole("main")).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "Cari", hidden: true }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("link", { name: "Keranjang", hidden: true }).length).toBeGreaterThan(
-      0,
-    );
-    const bottom = screen.getByRole("navigation", { name: "Menu bawah", hidden: true });
-    expect(bottom.querySelectorAll("a")).toHaveLength(5);
-    expect(screen.getByRole("link", { name: "Beranda", hidden: true })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(await checkA11y()).toHaveNoViolations();
-  });
-});
 
 describe("halaman galat dan 404", () => {
   it("not_found_is_friendly_with_a_link_home", () => {

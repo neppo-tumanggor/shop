@@ -3,12 +3,19 @@
 // diaktifkan SPEC-013 (gate-lighthouse-bundle).
 //
 // Pemakaian (setelah `pnpm build`): node ../tools/report-js-size.mjs [direktori .next]
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
 const nextDir = process.argv[2] ?? ".next";
-const html = readFileSync(join(nextDir, "server/app/index.html"), "utf8");
+const indexFile = join(nextDir, "server/app/index.html");
+if (!existsSync(indexFile)) {
+  // Sejak SPEC-013 beranda dirender sesuai permintaan, jadi tidak ada HTML hasil build; ukurannya
+  // diambil dari halaman yang berjalan oleh gate-lighthouse-bundle (SPEC-013 wave 5).
+  console.log("Beranda dirender sesuai permintaan; ukuran JavaScript diukur oleh gate-lighthouse-bundle.");
+  process.exit(0);
+}
+const html = readFileSync(indexFile, "utf8");
 const scripts = [...new Set([...html.matchAll(/<script[^>]+src="(\/_next\/static\/[^"]+\.js)[^"]*"/g)].map((m) => m[1]))];
 
 let raw = 0;

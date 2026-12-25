@@ -1,7 +1,10 @@
 import "server-only";
 
 /** Konfigurasi server Next.js yang sudah tervalidasi. */
-export type ServerEnv = { apiInternalUrl: URL; publicOrigin: URL };
+export type ServerEnv = { apiInternalUrl: URL; publicOrigin: URL; revalidateSecret: string };
+
+/** Panjang minimum rahasia pengosongan cache (SPEC-013 C8). */
+export const REVALIDATE_SECRET_MIN = 32;
 
 /** Kesalahan konfigurasi; pesannya menyebut nama variabel dan alasan, tidak pernah nilainya. */
 export class ConfigError extends Error {
@@ -26,6 +29,7 @@ function parseUrl(name: string, raw: string): URL {
  *
  * - `API_INTERNAL_URL` (bawaan `http://127.0.0.1:8080`) harus loopback kecuali `API_ALLOW_PUBLIC_URL=1`.
  * - `PUBLIC_ORIGIN` harus `https:`; `http:` hanya untuk loopback (pengembangan dan uji).
+ * - `REVALIDATE_SECRET` wajib, minimal 32 karakter (bersama dengan worker; SPEC-013 C8).
  */
 export function parseServerEnv(source: Readonly<Record<string, string | undefined>>): ServerEnv {
   const rawApi = source.API_INTERNAL_URL?.trim() || "http://127.0.0.1:8080";
@@ -59,7 +63,12 @@ export function parseServerEnv(source: Readonly<Record<string, string | undefine
       "PUBLIC_ORIGIN harus berbentuk https://host[:port] tanpa jalur (http hanya untuk localhost)",
     );
   }
-  return { apiInternalUrl: api, publicOrigin: origin };
+  const secret = source.REVALIDATE_SECRET?.trim();
+  if (!secret) throw new ConfigError("REVALIDATE_SECRET belum diatur");
+  if (secret.length < REVALIDATE_SECRET_MIN) {
+    throw new ConfigError(`REVALIDATE_SECRET minimal ${String(REVALIDATE_SECRET_MIN)} karakter`);
+  }
+  return { apiInternalUrl: api, publicOrigin: origin, revalidateSecret: secret };
 }
 
 let cached: ServerEnv | undefined;

@@ -17,6 +17,10 @@ use sqlx::PgPool;
 use supervisor::{JobStatus, RestartPolicy, Supervisor, spawn_supervised};
 
 // Dependensi pustaka dan binary tidak dipakai langsung oleh uji ini.
+use bytes as _;
+use http_body_util as _;
+use hyper as _;
+use hyper_util as _;
 use serde_json as _;
 use thiserror as _;
 use tokio_util as _;

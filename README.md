@@ -35,6 +35,8 @@ API menolak start tanpa dua variabel lingkungan berikut (nilainya tidak pernah d
 |----------|-----|
 | `APP_SECRET_KEY` | Kunci 32 byte dalam base64 untuk mengenkripsi rahasia di basis data (ADR-015). Buat: `openssl rand -base64 32`. Menggantinya membuat rahasia 2FA lama tak terbaca |
 | `PUBLIC_ORIGIN` | Origin publik toko, mis. `https://toko.example` (tanpa path); dipakai untuk pemeriksaan `Origin` terhadap CSRF |
+| `REVALIDATE_SECRET` | Rahasia bersama worker dan server Next.js (minimal 32 karakter, mis. `openssl rand -hex 24`) agar perubahan produk, kategori, dan stok tampil di toko dalam hitungan detik (SPEC-013). Worker dan Next.js menolak start tanpanya |
+| `WEB_INTERNAL_URL` | Opsional, untuk worker: alamat server Next.js, bawaan `http://127.0.0.1:3000` (harus loopback `http`) |
 
 Gambar produk disimpan di folder `FILE_STORE_ROOT` (opsional, bawaan `/var/lib/shop/files`; ADR-017). Folder dibuat dan harus dapat ditulis oleh pengguna layanan API dan worker (izin berkas `0640`); `/api/v1/ready` gagal bila folder tidak dapat ditulis. Sertakan folder ini dalam backup.
 
@@ -42,7 +44,7 @@ Pemilik pertama dibuat dengan `app-cli create-owner --email <email> --name <nama
 
 ## Konfigurasi frontend (SPEC-007)
 
-Server Next.js membaca `PUBLIC_ORIGIN` (wajib, sama dengan nilai API) dan `API_INTERNAL_URL` (bawaan `http://127.0.0.1:8080`, harus loopback). Server berhenti saat start bila nilainya tidak sah. Pengembangan, perintah, struktur, dan cara menjalankan E2E (Playwright, gerbang CI `gate-e2e`) ada di [`frontend/README.md`](frontend/README.md).
+Server Next.js membaca `PUBLIC_ORIGIN` (wajib, sama dengan nilai API), `API_INTERNAL_URL` (bawaan `http://127.0.0.1:8080`, harus loopback), dan `REVALIDATE_SECRET` (wajib, sama dengan nilai worker). Server berhenti saat start bila nilainya tidak sah. Pengembangan, perintah, struktur, dan cara menjalankan E2E (Playwright, gerbang CI `gate-e2e`) ada di [`frontend/README.md`](frontend/README.md).
 
 ## Pemeriksaan lokal
 

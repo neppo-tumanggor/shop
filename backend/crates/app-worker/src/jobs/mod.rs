@@ -10,12 +10,13 @@ use sqlx::PgPool;
 use supervisor::SupervisorHandle;
 
 use crate::WorkerError;
+use crate::consumers::cache_refresher::CacheRefresher;
 
 pub mod admin_cleanup;
 pub mod image_gc;
 pub mod outbox;
 
-/// Mendaftarkan semua job ke Supervisor: `outbox_dispatch`, `outbox_cleanup` (SPEC-004), dan
+/// Mendaftarkan semua job ke Supervisor (`refresher` adalah Consumer `cache_refresher`): `outbox_dispatch`, `outbox_cleanup` (SPEC-004), dan
 /// `cleanup_admin_sessions` (SPEC-006), dan `image_gc` (SPEC-011).
 ///
 /// # Errors
@@ -26,12 +27,13 @@ pub fn register_all(
     sup: &SupervisorHandle,
     pool: &PgPool,
     files: Arc<dyn FileStore>,
+    refresher: CacheRefresher,
 ) -> Result<(), WorkerError> {
     outbox::register(
         sup,
         pool.clone(),
         Arc::new(SystemClock),
-        outbox::consumers(),
+        outbox::consumers(refresher),
     )?;
     admin_cleanup::register(sup, pool.clone(), Arc::new(SystemClock))?;
     image_gc::register(sup, pool.clone(), Arc::new(SystemClock), files)
@@ -41,8 +43,14 @@ pub fn register_all(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::consumers::cache_refresher::CacheRefresherConfig;
     use std::time::Duration;
     use supervisor::{JobStatus, Supervisor, SupervisorError};
+
+    fn refresher() -> CacheRefresher {
+        let secret = "uji-".repeat(8);
+        CacheRefresher::new(CacheRefresherConfig::parse(Some(&secret), None).unwrap())
+    }
 
     fn memory_files() -> Arc<dyn FileStore> {
         Arc::new(file_store::MemoryFileStore::new(Arc::new(SystemClock)))
@@ -57,7 +65,7 @@ mod tests {
             .with_test_writer()
             .try_init();
         let sup = Supervisor::new(Arc::new(SystemClock));
-        register_all(&sup.handle(), &pool, memory_files()).unwrap();
+        register_all(&sup.handle(), &pool, memory_files(), refresher()).unwrap();
         tokio::time::sleep(Duration::from_millis(1500)).await;
         let health = sup.health().snapshot();
         let seen: Vec<_> = health.iter().map(|job| (job.name, job.status)).collect();
@@ -70,7 +78,7 @@ mod tests {
                 ("image_gc", JobStatus::Running)
             ]
         );
-        let again = register_all(&sup.handle(), &pool, memory_files()).unwrap_err();
+        let again = register_all(&sup.handle(), &pool, memory_files(), refresher()).unwrap_err();
         assert!(matches!(
             again,
             WorkerError::Supervisor(SupervisorError::JobNameDuplicate)
@@ -87,7 +95,7 @@ mod tests {
             .await
             .unwrap();
         let sup = Supervisor::new(Arc::new(SystemClock));
-        register_all(&sup.handle(), &pool, memory_files()).unwrap();
+        register_all(&sup.handle(), &pool, memory_files(), refresher()).unwrap();
         tokio::time::sleep(Duration::from_millis(500)).await;
         let outbox_jobs = sup
             .health()
@@ -103,7 +111,11 @@ mod tests {
     }
 
     #[test]
-    fn the_consumer_list_is_empty_until_notification_and_audit_exist() {
-        assert!(outbox::consumers().is_empty());
+    fn the_consumer_list_holds_only_the_cache_refresher_until_notification_and_audit_exist() {
+        let names: Vec<_> = outbox::consumers(refresher())
+            .iter()
+            .map(|c| c.name())
+            .collect();
+        assert_eq!(names, ["cache_refresher"]);
     }
 }
