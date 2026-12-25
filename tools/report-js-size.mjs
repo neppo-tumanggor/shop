@@ -1,38 +1,60 @@
 #!/usr/bin/env node
-// Melaporkan ukuran JavaScript awal halaman beranda (SPEC-007 R12.5). Hanya laporan: batas keras
-// diaktifkan SPEC-013 (gate-lighthouse-bundle).
+// Mengukur JavaScript awal halaman toko dari HTML yang disajikan (SPEC-013 R14.3, TC-180).
+// Setiap halaman SHALL ≤ 170 KB gzip; skrip `noModule` (polyfill) tidak dihitung. Gagal (kode 1)
+// bila ada yang melebihi batas.
 //
-// Pemakaian (setelah `pnpm build`): node ../tools/report-js-size.mjs [direktori .next]
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+// Pemakaian: node tools/report-js-size.mjs <alamat-dasar> <berkas-targets.json>
+//   targets: {"beranda": "/", "kategori": "/c/x", "produk": "/p/y"} (dari frontend/perf/seed-images.spec.ts)
+import { appendFileSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
-const nextDir = process.argv[2] ?? ".next";
-const indexFile = join(nextDir, "server/app/index.html");
-if (!existsSync(indexFile)) {
-  // Sejak SPEC-013 beranda dirender sesuai permintaan, jadi tidak ada HTML hasil build; ukurannya
-  // diambil dari halaman yang berjalan oleh gate-lighthouse-bundle (SPEC-013 wave 5).
-  console.log("Beranda dirender sesuai permintaan; ukuran JavaScript diukur oleh gate-lighthouse-bundle.");
-  process.exit(0);
-}
-const html = readFileSync(indexFile, "utf8");
-const scripts = [...new Set([...html.matchAll(/<script[^>]+src="(\/_next\/static\/[^"]+\.js)[^"]*"/g)].map((m) => m[1]))];
+export const LIMIT_KB = 170;
 
-let raw = 0;
-let gz = 0;
-console.log("JavaScript awal halaman beranda (/):");
-for (const src of scripts) {
-  const file = readFileSync(join(nextDir, src.replace("/_next/", "")));
-  const gzSize = gzipSync(file).length;
-  raw += file.length;
-  gz += gzSize;
-  console.log(`  ${(gzSize / 1024).toFixed(1).padStart(7)} KB gzip  ${src}`);
+/** Alamat skrip awal dalam HTML, tanpa duplikat dan tanpa skrip `noModule`. */
+export function initialScripts(html) {
+  const found = new Set();
+  for (const match of html.matchAll(/<script\b[^>]*>/g)) {
+    const tag = match[0];
+    if (/\bnoModule\b/i.test(tag)) continue;
+    const src = /\bsrc="([^"]+)"/.exec(tag)?.[1];
+    if (src?.startsWith("/_next/static/") && /\.js(\?|$)/.test(src)) found.add(src);
+  }
+  return [...found];
 }
-console.log(`Total: ${(gz / 1024).toFixed(1)} KB gzip (${(raw / 1024).toFixed(1)} KB mentah), ${String(scripts.length)} berkas`);
-if (process.env.GITHUB_STEP_SUMMARY) {
-  const { appendFileSync } = await import("node:fs");
-  appendFileSync(
-    process.env.GITHUB_STEP_SUMMARY,
-    `### JS awal beranda\n\n${(gz / 1024).toFixed(1)} KB gzip (${String(scripts.length)} berkas). Batas keras diaktifkan SPEC-013.\n`,
-  );
+
+/** Mengukur satu halaman; mengembalikan {gzipBytes, files}. */
+export async function measurePage(base, path) {
+  const html = await (await fetch(new URL(path, base))).text();
+  const scripts = initialScripts(html);
+  let gzipBytes = 0;
+  for (const src of scripts) {
+    const body = Buffer.from(await (await fetch(new URL(src, base))).arrayBuffer());
+    gzipBytes += gzipSync(body).length;
+  }
+  return { gzipBytes, files: scripts.length };
 }
+
+async function main() {
+  const [base, targetsFile] = process.argv.slice(2);
+  if (!base || !targetsFile) {
+    console.error("Pemakaian: node tools/report-js-size.mjs <alamat-dasar> <targets.json>");
+    process.exit(2);
+  }
+  const targets = JSON.parse(readFileSync(targetsFile, "utf8"));
+  const lines = [];
+  let failed = false;
+  for (const [name, path] of Object.entries(targets)) {
+    const { gzipBytes, files } = await measurePage(base, path);
+    const kb = gzipBytes / 1024;
+    const ok = kb <= LIMIT_KB;
+    if (!ok) failed = true;
+    lines.push(`${ok ? "ok " : "GAGAL"} ${name.padEnd(9)} ${kb.toFixed(1).padStart(6)} KB gzip, ${String(files)} berkas (batas ${String(LIMIT_KB)} KB)`);
+  }
+  console.log(lines.join("\n"));
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### JavaScript awal halaman toko\n\n\`\`\`\n${lines.join("\n")}\n\`\`\`\n`);
+  }
+  if (failed) process.exit(1);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) await main();

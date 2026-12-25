@@ -49,7 +49,8 @@ frontend/src/
 │   └── search-box.tsx
 └── lib/store/selected-variant.tsx  # konteks Selected_Variant untuk SPEC-020 (R7.6)
 
-tools/perf/  seed.sql, seed-images.mjs, lighthouse.mjs, k6-catalog.js
+tools/perf/  seed.sql, lighthouse.mjs, k6-catalog.js, package.json (lighthouse, chrome-launcher dikunci)
+frontend/perf/  seed-images.spec.ts (dijalankan dengan playwright.perf.config.ts)
 ```
 
 Alamat halaman: `/`, `/kategori`, `/c/{slug}`, `/p/{slug}`, `/cari`. Ini mengikuti SAD 6.1 dan tautan yang sudah dipakai Shell SPEC-007; `module-map.md` 3.1 yang masih menulis `search/` diselaraskan.
@@ -218,7 +219,7 @@ Reservasi stok tidak menulis `StokDiubah` (SPEC-012). Selama belum ada checkout 
 
 ### C11. Gerbang kinerja — R14
 
-- **Data:** `tools/perf/seed.sql` membuat 10.000 produk (5 varian) dengan `generate_series`; `seed-images.mjs` mengunggah gambar contoh lewat API admin untuk produk di halaman yang diukur.
+- **Data:** `tools/perf/seed.sql` membuat 10.000 produk (5 varian) dengan `generate_series`; `frontend/perf/seed-images.spec.ts` mengunggah gambar contoh lewat API admin untuk produk di halaman yang diukur.
 - **Lighthouse:** `lighthouse.mjs` menjalankan 3 pengukuran per halaman setelah satu kunjungan pemanasan, mengambil median. Skor dinilai pada profil bawaan ponsel ("slow 4G"). LCP dinilai pada profil "4G": RTT 70 ms, 9 Mbps, CPU diperlambat 4×.
 - **JavaScript:** `report-js-size.mjs` diperluas ke semua halaman toko dari HTML yang disajikan, tidak menghitung skrip `noModule`, dan gagal di atas 170 KB.
 - **k6:** `k6-catalog.js` terhadap API build rilis.

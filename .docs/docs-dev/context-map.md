@@ -162,7 +162,7 @@ trait PaymentProvider {
 - Plugin v1.0: `ManualTransfer` (bukti diunggah, dikonfirmasi admin).
 
 ### R12 dan R14 Event → Notifikasi dan Audit (PL)
-Lihat katalog event di bagian 4. Pengiriman event: pola **transactional outbox**.
+Lihat katalog event di bagian 4. Pengiriman event: pola **transactional outbox**. Konsumen `Cache_Refresher` (`app-worker`, SPEC-013) menerima `ProdukDiubah`, `KategoriDiubah`, `StokDiubah`, dan `StokMenipis`, lalu memanggil `POST /internal/revalidate` pada Next.js lewat loopback (rahasia `REVALIDATE_SECRET`).
 - Tabel `outbox_events`: definisi lengkap (kolom, indeks, batasan) ada di `specs/SPEC-004-outbox/design.md` bagian Data Models dan migrasi `backend/migrations/*_outbox_create_events.sql`; di sini hanya amplop event (bagian 4) yang menjadi kontrak antar konteks.
 - Pekerja latar (`outbox_dispatch`) meminjam (Lease) event yang jatuh tempo, memanggil konsumen di luar transaksi, mencatat konsumen yang sudah berhasil (`delivered_to`), dan mencoba ulang dengan jeda `min(2 detik × 2^(n−1), 15 menit)` sampai usia event 72 jam, lalu event ditandai mati.
 - Konsumen harus **idempoten** (memakai `event.id`); pengiriman minimal sekali.
@@ -294,3 +294,4 @@ notification, domain-audit ──► outbox (membaca event)
 | 0.5 | 2026-12-20 | SPEC-006: katalog event admin, graf `secret-box` dan `app-worker → domain-admin-access` (ADR-015) | Neppo, Claude |
 | 0.6 | 2026-12-21 | SPEC-011: `ProdukDiubah` lengkap, crate `file-store`, `app-worker → domain-catalog` (job `image_gc`) | Claude |
 | 0.7 | 2026-12-22 | SPEC-012: R3 menjadi antarmuka `VariantLifecycle`; R2 mencantumkan `OrderId`, tipe galat, idempoten; event `StokDiubah` dan aturan `StokMenipis` (hanya saat melintasi batas) | Claude |
+| 0.8 | 2026-12-25 | SPEC-013: konsumen `Cache_Refresher` untuk event katalog dan stok | Claude |

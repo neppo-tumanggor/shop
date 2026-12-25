@@ -78,7 +78,7 @@ Semua di bawah `/api/v1`. Skema OpenAPI dihasilkan dari kode.
 
 | Grup | Rute utama | Use case / crate | Izin |
 |------|-----------|------------------|------|
-| Toko: katalog | `GET /products`, `GET /products/{slug}`, `GET /media/images/{id}`, `GET /categories`, `GET /categories/{slug}`, `GET /search?q=` (SPEC-013) | catalog | Publik |
+| Toko: katalog | `GET /products`, `GET /products/{slug}`, `GET /media/images/{id}`, `GET /categories`, `GET /categories/{slug}`, `GET /search?q=`, `GET /search/suggestions?q=`, `GET /sitemap` (SPEC-013); halaman toko `/`, `/kategori`, `/c/{slug}`, `/p/{slug}`, `/cari` | catalog | Publik |
 | Toko: keranjang | `GET/POST/PATCH/DELETE /cart/items` | cart | Publik (cookie keranjang) |
 | Toko: checkout | `POST /checkout/quote`, `POST /orders` | sales (`PlaceOrder`) | Publik + CSRF |
 | Toko: pesanan | `GET /orders/{token}`, `POST /orders/{token}/payment-proofs` | sales, payment | Token pesanan (tautan email) |
@@ -241,3 +241,4 @@ Aturan:
 | 0.4 | 2026-12-21 | SPEC-007: struktur frontend aktual (`proxy.ts`, `lib/security`, `lib/session`, `lib/theme`, fitur `admin-auth` dan `admin-shell`) | Neppo, Claude |
 | 0.5 | 2026-12-21 | SPEC-011: modul produk/gambar, crate `file-store`, rute produk dan media, job `image_gc`; aksi massal ke SPEC-014 dan `GET /search` ke SPEC-013 | Claude |
 | 0.6 | 2026-12-22 | SPEC-012: modul `domain-inventory`, rute `/admin/inventory/*`, kolom publik `available` (varian) dan `in_stock` (kartu) | Claude |
+| 0.7 | 2026-12-25 | SPEC-013: rute `/search`, `/search/suggestions`, `/sitemap` dan alamat halaman toko | Claude |

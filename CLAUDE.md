@@ -11,7 +11,7 @@ Gunakan **bahasa Indonesia** untuk dokumen, komentar, pesan commit (deskripsi), 
   2. Neppo menyetujui semua *keputusan terbuka* (bagian itu harus kosong sebelum Disetujui).
   3. Spec ditandai **Disetujui** (PR sendiri; perbarui `specification-index.md`).
   4. Kode diimplementasikan di PR terpisah, mengikuti `tasks.md`; centang tugas saat selesai.
-  5. Neppo merge setelah CI hijau (`ci-ok`). Jangan merge sendiri.
+  5. Claude merge PR (squash) otomatis setelah CI hijau (`ci-ok`), tanpa menunggu Neppo (permintaan Neppo, 2026-12-25). Keputusan terbuka pada spec tetap diajukan ke Neppo.
 - Jangan mengerjakan kode spec yang belum Disetujui. Satu PR = satu tujuan, usahakan ≤ 400 baris diubah.
 - Perubahan perilaku memperbarui `.docs` dalam PR yang sama. PR mengikuti `.github/pull_request_template.md` dan menyebut `SPEC-xxx` serta ID kebutuhan.
 - Pesan commit dan judul PR memakai Conventional Commits (`feat(sales): ...`, `fix: ...`); hook memeriksanya.
