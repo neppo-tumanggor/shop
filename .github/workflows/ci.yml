@@ -181,8 +181,6 @@ jobs:
           tools/coverage-gate.sh frontend "$percent"
       - name: Build produksi
         run: pnpm build
-      - name: Ukuran JavaScript awal beranda (dicatat; batas keras di SPEC-013)
-        run: node ../tools/report-js-size.mjs
       - name: Variabel server tidak ada di bundel klien (TC-110)
         run: node ../tools/check-client-bundle.mjs
 
@@ -392,19 +390,167 @@ jobs:
           echo "--- worker ---"; tail -n 50 /tmp/worker.log || true
           echo "--- next ---"; tail -n 50 /tmp/next.log || true
 
+  # Kinerja etalase (SPEC-013, TC-180): Lighthouse pada beranda, kategori, dan detail produk dengan
+  # katalog 10.000 produk, serta batas JavaScript awal 170 KB gzip.
   gate-lighthouse-bundle:
-    name: gate-lighthouse-bundle (dilewati; diaktifkan SPEC-013)
-    if: false
+    name: gate-lighthouse-bundle
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: shop
+          POSTGRES_PASSWORD: shop
+          POSTGRES_DB: shop_perf
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shop -d shop_perf"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://shop:shop@localhost:5432/shop_perf
+      SQLX_OFFLINE: "true"
+      PUBLIC_ORIGIN: http://localhost:3000
+      API_INTERNAL_URL: http://127.0.0.1:8080
+      API_DEV_REWRITE: "1"
+      APP_CLI_BIN: ${{ github.workspace }}/backend/target/release/app-cli
+      PERF_TARGETS: /tmp/perf-targets.json
     steps:
-      - run: echo "Dilewati sampai SPEC-013 (Lighthouse CI, next build --analyze)"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup show active-toolchain || rustup toolchain install
+        working-directory: backend
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: backend
+      - run: cargo fetch --locked || cargo fetch --locked
+        working-directory: backend
+      - name: Bangun API dan CLI (rilis)
+        working-directory: backend
+        run: cargo build --release --locked -p app-api -p app-cli
+      - name: Terapkan migrasi dan data uji 10.000 produk
+        working-directory: backend
+        run: |
+          for file in migrations/*.sql; do
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$file"
+          done
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f ../tools/perf/seed.sql
+          psql "$DATABASE_URL" -q -c "ANALYZE"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Pasang dependensi frontend dan alat ukur
+        run: |
+          (cd frontend && (pnpm install --frozen-lockfile || pnpm install --frozen-lockfile))
+          (cd tools/perf && npm ci --ignore-scripts)
+      - name: Build frontend
+        working-directory: frontend
+        run: pnpm build
+      - name: Rahasia acak dan folder berkas
+        run: |
+          key="$(openssl rand -base64 32)"
+          echo "::add-mask::${key}"
+          echo "APP_SECRET_KEY=${key}" >> "$GITHUB_ENV"
+          revalidate="$(openssl rand -hex 24)"
+          echo "::add-mask::${revalidate}"
+          echo "REVALIDATE_SECRET=${revalidate}" >> "$GITHUB_ENV"
+          mkdir -p "${RUNNER_TEMP}/files"
+          echo "FILE_STORE_ROOT=${RUNNER_TEMP}/files" >> "$GITHUB_ENV"
+      - name: Jalankan API dan Next.js
+        run: |
+          backend/target/release/app-api > /tmp/api.log 2>&1 &
+          (cd frontend && pnpm start > /tmp/next.log 2>&1 &)
+          curl --fail --silent --retry 60 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/api/v1/health
+          curl --fail --silent --retry 60 --retry-connrefused --retry-delay 1 --output /dev/null http://localhost:3000/
+      - name: Siapkan produk bergambar untuk halaman yang diukur
+        working-directory: frontend
+        run: pnpm exec playwright test -c playwright.perf.config.ts
+      - name: JavaScript awal halaman toko (batas 170 KB gzip)
+        run: node tools/report-js-size.mjs http://localhost:3000 "$PERF_TARGETS"
+      - name: Lighthouse (median 3 pengukuran, skor 95, CLS 0,05, LCP 1,2 detik pada 4G)
+        working-directory: tools/perf
+        run: node lighthouse.mjs http://localhost:3000 "$PERF_TARGETS"
+      - name: Log server saat gagal
+        if: failure()
+        run: |
+          echo "--- api ---"; tail -n 50 /tmp/api.log || true
+          echo "--- next ---"; tail -n 50 /tmp/next.log || true
 
+  # Beban API publik (SPEC-013, TC-181): 50 permintaan/detik selama 30 detik, p95 < 20 ms.
   gate-k6:
-    name: gate-k6 (dilewati; diaktifkan SPEC-013)
-    if: false
+    name: gate-k6
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: shop
+          POSTGRES_PASSWORD: shop
+          POSTGRES_DB: shop_perf
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shop -d shop_perf"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://shop:shop@localhost:5432/shop_perf
+      SQLX_OFFLINE: "true"
+      PUBLIC_ORIGIN: http://localhost:3000
+      # Versi dan checksum k6 dikunci; ubah keduanya bersama (checksum dari k6-<versi>-checksums.txt rilis resmi).
+      K6_VERSION: v1.8.0
+      K6_SHA256: a16c98a1b02a5f96cf834d0d03ceeaa974ab25874531f2a494a76bc975dc78a7
     steps:
-      - run: echo "Dilewati sampai SPEC-013 (k6 ringkas)"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup show active-toolchain || rustup toolchain install
+        working-directory: backend
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: backend
+      - run: cargo fetch --locked || cargo fetch --locked
+        working-directory: backend
+      - name: Bangun API (rilis)
+        working-directory: backend
+        run: cargo build --release --locked -p app-api
+      - name: Terapkan migrasi dan data uji 10.000 produk
+        working-directory: backend
+        run: |
+          for file in migrations/*.sql; do
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$file"
+          done
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f ../tools/perf/seed.sql
+          psql "$DATABASE_URL" -q -c "ANALYZE"
+      - name: Pasang k6 (checksum dikunci)
+        run: |
+          curl --fail --silent --show-error --location --output /tmp/k6.tar.gz \
+            "https://github.com/grafana/k6/releases/download/${K6_VERSION}/k6-${K6_VERSION}-linux-amd64.tar.gz"
+          echo "${K6_SHA256}  /tmp/k6.tar.gz" | sha256sum --check -
+          tar -xzf /tmp/k6.tar.gz -C /tmp
+          sudo install "/tmp/k6-${K6_VERSION}-linux-amd64/k6" /usr/local/bin/k6
+      - name: Jalankan API
+        run: |
+          key="$(openssl rand -base64 32)"
+          echo "::add-mask::${key}"
+          APP_SECRET_KEY="${key}" FILE_STORE_ROOT="${RUNNER_TEMP}/files" backend/target/release/app-api > /tmp/api.log 2>&1 &
+          curl --fail --silent --retry 60 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/api/v1/health
+      - name: k6 (50 permintaan/detik selama 30 detik)
+        env:
+          K6_NO_USAGE_REPORT: "true"
+        run: k6 run --summary-export /tmp/k6-summary.json -e API=http://127.0.0.1:8080/api/v1 tools/perf/k6-catalog.js
+      - name: Log server saat gagal
+        if: failure()
+        run: tail -n 50 /tmp/api.log || true
 
   # Migrasi dari database kosong dan data kueri offline SQLx (SPEC-004, Req 8.3 dan 8.4).
   # "Migrasi dari rilis sebelumnya" baru bermakna setelah ada rilis (SPEC-041) dan masih ditunda.
@@ -507,6 +653,8 @@ jobs:
       - gate-resilience
       - gate-openapi
       - gate-e2e
+      - gate-lighthouse-bundle
+      - gate-k6
       - frontend-check
       - frontend-test
       - frontend-security

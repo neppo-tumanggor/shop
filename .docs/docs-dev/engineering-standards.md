@@ -143,7 +143,7 @@ Aturan pembaruan:
 - Warna, jarak, dan tipografi hanya dari token desain (`ui-ux-design.md` bagian 3); tidak ada warna hex lepas di komponen. **WAJIB**
 - Setiap elemen interaktif bisa dipakai dengan keyboard dan punya nama yang bisa dibaca pembaca layar. **WAJIB** (Q-13)
 - Gambar lewat `next/image` dengan `width`/`height` atau `sizes`; ikon Lucide diimpor per ikon. **WAJIB**
-- Anggaran per halaman: JS awal < 120 KB gzip, LCP < 1,2 s (dicek Lighthouse CI). **WAJIB** (Q-03, Q-06)
+- Anggaran per halaman toko: JS awal ≤ 170 KB gzip, LCP < 1,2 s pada profil 4G (dicek `gate-lighthouse-bundle`). Jangan memasukkan komponen `components/ui` berbasis Base UI ke tata letak toko tanpa mengukur ulang. **WAJIB** (Q-03, Q-06)
 - Teks UI dalam bahasa Indonesia, dari berkas pesan terpusat, mengikuti `ui-ux-design.md` bagian 9.
 
 ## 4. API
@@ -222,8 +222,8 @@ Semua **WAJIB** lulus sebelum merge ke `main`:
 | Uji arsitektur | Uji `cargo metadata` + awalan tabel | 0 pelanggaran | `context-map` 5.3 |
 | Kontrak API | OpenAPI terbaru = hasil generate; klien TS sinkron | Tidak ada selisih | Q-11 |
 | E2E + aksesibilitas | Playwright + axe | 100 % lulus, 0 pelanggaran serius | Q-13 |
-| Kinerja ringkas | Lighthouse CI (3 halaman), k6 singkat | Skor ≥ 95, p95 < 20 ms | Q-02, Q-14 |
-| Ukuran bundel | `next build --analyze` | JS awal < 120 KB | Q-06 |
+| Kinerja ringkas | `gate-lighthouse-bundle` (3 halaman, median 3 pengukuran), `gate-k6` (50 req/detik, 30 detik) | Skor ≥ 95, CLS < 0,05, p95 < 20 ms | Q-02, Q-14 |
+| Ukuran bundel | `tools/report-js-size.mjs` pada HTML yang disajikan | JS awal ≤ 170 KB | Q-06 |
 | Keamanan | `cargo audit`, `cargo deny`, `pnpm audit`, gitleaks | 0 temuan sedang ke atas | Q-18 |
 | Migrasi | Jalankan dari nol + dari rilis sebelumnya | Berhasil | Q-25 |
 | Waktu CI | — | < 10 menit | Q-23 |
@@ -291,3 +291,4 @@ Pengecualian terhadap aturan **WAJIB** hanya boleh dengan: komentar alasan di ko
 | 0.2 | 2026-12-20 | Versi teknologi acuan Desember 2026 (Rust 1.100, SQLx 0.9, Tokio LTS, Next 16, Node 26, Tailwind 4, PostgreSQL 18) dan konfigurasi lint workspace | Neppo, Claude |
 | 0.3 | 2026-12-20 | Isolasi kegagalan ala Erlang/OTP (ADR-014) | Neppo, Claude |
 | 0.4 | 2026-12-20 | Alur spec-driven: implementasi hanya dari spec yang disetujui | Neppo, Claude |
+| 0.5 | 2026-12-25 | SPEC-013: anggaran JavaScript 170 KB, gerbang kinerja aktif | Claude |

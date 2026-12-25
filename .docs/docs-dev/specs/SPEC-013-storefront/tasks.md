@@ -72,13 +72,13 @@
 
 ## Wave 5 — Gerbang kinerja dan penutupan
 
-- [ ] 20. `gate-lighthouse-bundle`: `lighthouse.mjs`, `seed-images.mjs`, perluasan `report-js-size.mjs`; masuk `ci-ok` (TC-180)
+- [x] 20. `gate-lighthouse-bundle`: `lighthouse.mjs`, `seed-images.spec.ts`, `report-js-size.mjs` (diukur dari HTML yang disajikan; laci kategori memakai `<dialog>` bawaan karena Base UI menambah ± 25 KB gzip); masuk `ci-ok` (TC-180)
   - _Requirements: 14.1, 14.2, 14.3_
-- [ ] 21. `gate-k6`: `k6-catalog.js`, API build rilis, versi k6 dikunci dengan checksum; masuk `ci-ok` (TC-181); tinjau ulang konstanta batas beban SPEC-005
+- [x] 21. `gate-k6`: `k6-catalog.js`, API build rilis, versi k6 dikunci dengan checksum; masuk `ci-ok` (TC-181); tinjau ulang konstanta batas beban SPEC-005
   - _Requirements: 14.4_
-- [ ] 22. Cakupan, baseline, dan `cargo-mutants` untuk `domain/search.rs` (TC-182); catat RAM Next.js saat mengoptimalkan gambar di PR (anggaran SAD 7.2: 150–250 MB)
+- [x] 22. Cakupan, baseline, dan `cargo-mutants` untuk `domain/search.rs` (TC-182); catat RAM Next.js saat mengoptimalkan gambar di PR (anggaran SAD 7.2: 150–250 MB). Hasil: `cargo mutants` pada `domain/search.rs`: 50 mutan, 48 tertangkap, 2 tidak layak, 0 lolos (100 %); RAM Next.js tidak diukur di sandbox pengembangan, `gate-lighthouse-bundle` melaporkan ukuran halaman, dan batas `cacheMaxMemorySize` 32 MB sudah dipasang
   - _Requirements: 14.6_
-- [ ] 23. Selaraskan dokumen: `../../../03-target-kualitas.md` (Q-03 cara ukur, Q-06 batas baru), `../../ui-ux-design.md` 10, `../../engineering-standards.md` 3 (anggaran JavaScript), `../../module-map.md` (alamat `/cari` dan `/kategori`, rute `/search`, `/sitemap`), `../../context-map.md` 4 (konsumen Cache_Refresher), `../../sad.md` 8.8; README (`REVALIDATE_SECRET`, `WEB_INTERNAL_URL`); catatan indeks untuk SPEC-014, SPEC-020, SPEC-022, SPEC-023, SPEC-030, SPEC-033, SPEC-040; buktikan semua kriteria dan perbarui status spec
+- [x] 23. Selaraskan dokumen: `../../../03-target-kualitas.md` (Q-03 cara ukur, Q-06 batas baru), `../../ui-ux-design.md` 10, `../../engineering-standards.md` 3 (anggaran JavaScript), `../../module-map.md` (alamat `/cari` dan `/kategori`, rute `/search`, `/sitemap`), `../../context-map.md` 4 (konsumen Cache_Refresher), `../../sad.md` 8.8; README (`REVALIDATE_SECRET`, `WEB_INTERNAL_URL`); catatan indeks untuk SPEC-014, SPEC-020, SPEC-022, SPEC-023, SPEC-030, SPEC-033, SPEC-040; buktikan semua kriteria dan perbarui status spec
   - _Requirements: semua_
 
 ## Riwayat perubahan
@@ -87,3 +87,4 @@
 |-------|---------|-----------|------|
 | 0.1 | 2026-12-25 | Dibuat | Neppo, Claude |
 | 0.2 | 2026-12-25 | Disetujui Neppo | Neppo |
+| 0.3 | 2026-12-25 | Seluruh tugas selesai; status Selesai | Claude |

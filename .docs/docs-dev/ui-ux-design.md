@@ -203,7 +203,7 @@ Setiap halaman dan komponen data harus punya:
 |-------|-------|---------|
 | LCP ponsel | < 1,2 detik | Q-03 |
 | INP / CLS | < 100 ms / < 0,05 | Q-05 |
-| JavaScript awal per halaman | < 120 KB gzip | Q-06 |
+| JavaScript awal per halaman | ≤ 170 KB gzip (dijaga `gate-lighthouse-bundle`; laci kategori memakai `<dialog>` bawaan agar pustaka dialog tidak masuk bundel toko) | Q-06 |
 | Gambar | WebP/AVIF lewat `next/image`, ukuran sesuai layar, lazy-load di bawah lipatan | Q-03 |
 | Font | 1 keluarga, maks. 4 bobot, dimuat sendiri | Q-03 |
 | Halaman toko | Render di server; JavaScript klien hanya untuk bagian interaktif | Q-03, Q-06 |
@@ -230,3 +230,4 @@ Setiap halaman dan komponen data harus punya:
 | 0.1 | 2026-12-20 | Dibuat | Neppo, Claude |
 | 0.2 | 2026-12-20 | Ongkir: tarif tetap per wilayah otomatis saat checkout, manual sebagai cadangan | Neppo, Claude |
 | 0.3 | 2026-12-20 | Token desain lewat @theme Tailwind CSS 4 | Neppo, Claude |
+| 0.4 | 2026-12-25 | SPEC-013: anggaran JavaScript 170 KB gzip | Claude |

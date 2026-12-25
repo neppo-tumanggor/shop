@@ -171,3 +171,29 @@ describe("SearchBox", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });
+
+describe("CategoryDrawer", () => {
+  it("opens_a_native_dialog_lists_categories_and_closes_on_link_click", async () => {
+    const { CategoryDrawer } = await import("@/features/store-shell/category-drawer");
+    const showModal = vi.fn();
+    const close = vi.fn();
+    HTMLDialogElement.prototype.showModal = showModal;
+    HTMLDialogElement.prototype.close = close;
+    const user = userEvent.setup();
+    render(
+      <CategoryDrawer
+        categories={[{ name: "Kaos", slug: "kaos", children: [{ name: "Polo", slug: "polo" }] }]}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Buka daftar kategori" }));
+    expect(showModal).toHaveBeenCalled();
+    const polo = screen.getByRole("link", { name: "Polo", hidden: true });
+    expect(polo).toHaveAttribute("href", "/c/polo");
+    await user.click(polo);
+    expect(close).toHaveBeenCalled();
+    expect(screen.getByRole("link", { name: "Semua kategori", hidden: true })).toHaveAttribute(
+      "href",
+      "/kategori",
+    );
+  });
+});

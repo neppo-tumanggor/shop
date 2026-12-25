@@ -14,10 +14,10 @@ Target tingkat tinggi untuk satu toko di VPS 2 vCPU, 2 GB RAM. Diukur dengan kat
 |----|---------------|-------------------|--------|--------|-----------|
 | Q-01 | Kesesuaian fungsional | Kelengkapan, kebenaran | FR "Wajib" lulus uji penerimaan; perhitungan total pesanan benar | 100%; 0 selisih | Uji penerimaan, uji berbasis properti |
 | Q-02 | Efisiensi kinerja | Waktu respons API | p95 / p99 waktu respons API (di server) | < 20 ms / < 50 ms | Uji beban k6 |
-| Q-03 | Efisiensi kinerja | Waktu muat halaman | LCP di ponsel (4G) | < 1,2 detik | Lighthouse, PageSpeed |
+| Q-03 | Efisiensi kinerja | Waktu muat halaman | LCP median 3 pengukuran di ponsel pada profil "4G" (RTT 70 ms, 9 Mbps, CPU 4× lebih lambat); angka profil slow 4G bawaan dilaporkan | < 1,2 detik | `gate-lighthouse-bundle` (`tools/perf/lighthouse.mjs`), PageSpeed |
 | Q-04 | Efisiensi kinerja | Waktu muat halaman | TTFB halaman toko | < 150 ms | Uji beban, RUM |
 | Q-05 | Efisiensi kinerja | Responsivitas | INP / CLS | < 100 ms / < 0,05 | Lighthouse, RUM |
-| Q-06 | Efisiensi kinerja | Ukuran unduhan | JavaScript awal per halaman (gzip) | < 120 KB | Laporan build Next.js |
+| Q-06 | Efisiensi kinerja | Ukuran unduhan | JavaScript awal per halaman (gzip, tanpa skrip `noModule`) | ≤ 170 KB (kerangka Next.js dan React sudah ± 129 KB; batas 120 KB tidak tercapai oleh fitur apa pun, disetujui Neppo di SPEC-013) | `gate-lighthouse-bundle` (`tools/report-js-size.mjs`) |
 | Q-07 | Efisiensi kinerja | Kapasitas | Throughput API baca tanpa error; pengguna bersamaan | >= 3.000 req/detik; >= 1.000 pengguna | Uji beban |
 | Q-08 | Efisiensi kinerja | Pemakaian sumber daya | RAM backend Rust saat diam / saat beban puncak | < 30 MB / < 80 MB | Monitoring |
 | Q-09 | Efisiensi kinerja | Pemakaian sumber daya | RAM total (backend + Next.js + PostgreSQL + Caddy) saat beban puncak | < 700 MB | Monitoring |
@@ -120,3 +120,4 @@ Setiap sub-karakteristik dinilai relevansinya. Yang relevan memiliki target teru
 | 0.1 | 2026-12-20 | Draf awal dengan angka usulan | Neppo, Claude |
 | 0.2 | 2026-12-20 | Target diperketat ke tingkat tinggi | Neppo, Claude |
 | 0.3 | 2026-12-20 | Cakupan semua sub-karakteristik ISO 25010:2023, kualitas penggunaan, metode ukur | Neppo, Claude |
+| 0.4 | 2026-12-25 | Q-03 dan Q-06 diukur oleh `gate-lighthouse-bundle`; Q-06 menjadi 170 KB (SPEC-013) | Claude |

@@ -224,7 +224,7 @@ Aturan validasi formulir didefinisikan sekali di backend dan diekspos lewat Open
 - Pengaturan toko (tema, rekening, SMTP, batas waktu) di basis data (`domain-store`), diubah lewat admin.
 
 ### 8.8 Cache
-- Next.js: cache halaman toko 60 detik, invalidasi lewat endpoint revalidasi yang dipanggil worker saat `ProdukDiubah`/`PengaturanDiubah`.
+- Next.js: satu tag cache `catalog`; halaman pertama tanpa filter di-cache 60 detik, pencarian dan filter tidak di-cache. Konsumen outbox `Cache_Refresher` di worker memanggil `POST /internal/revalidate` (Bearer `REVALIDATE_SECRET`) saat `ProdukDiubah`, `KategoriDiubah`, `StokDiubah`, `StokMenipis` sehingga perubahan tampil dalam hitungan detik; kegagalan API dilempar sehingga halaman galat tidak ikut tersimpan. `PengaturanDiubah` ditambahkan SPEC-033.
 - app-api: pengaturan toko di memori, disegarkan saat berubah.
 - Tanpa cache terdistribusi di v1.0 (Valkey ditunda, ADR-008).
 
@@ -336,3 +336,4 @@ Lihat `domain-map.md` bagian 7 (bahasa bersama) dan `../02-srs.md` bagian 1.3.
 | 0.6 | 2026-12-20 | ADR-012 dan ADR-013 diterima; validasi tanpa crate validator (SPEC-005) | Neppo, Claude |
 | 0.7 | 2026-12-20 | ADR-015 diterima (SPEC-006) | Neppo, Claude |
 | 0.8 | 2026-12-21 | ADR-016 diterima (SPEC-007) | Neppo, Claude |
+| 0.9 | 2026-12-25 | SPEC-013: 8.8 cache bertag dan Cache_Refresher | Claude |

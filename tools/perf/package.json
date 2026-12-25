@@ -1,0 +1,10 @@
+{
+  "name": "shop-perf-tools",
+  "private": true,
+  "description": "Alat ukur kinerja SPEC-013 (gate-lighthouse-bundle); terpisah dari frontend agar bundel dan audit toko tidak ikut.",
+  "type": "module",
+  "dependencies": {
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.9.1"
+  }
+}
