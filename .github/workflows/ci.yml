@@ -326,8 +326,6 @@ jobs:
       # `/api/v1/*` diteruskan Next.js ke API (di produksi oleh Caddy, SPEC-040).
       API_DEV_REWRITE: "1"
       APP_CLI_BIN: ${{ github.workspace }}/backend/target/debug/app-cli
-      # Gambar produk yang diunggah E2E (SPEC-013); folder bawaan tidak dapat ditulis di runner.
-      FILE_STORE_ROOT: ${{ runner.temp }}/files
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -374,6 +372,9 @@ jobs:
           revalidate="$(openssl rand -hex 24)"
           echo "::add-mask::${revalidate}"
           echo "REVALIDATE_SECRET=${revalidate}" >> "$GITHUB_ENV"
+          # Gambar produk yang diunggah E2E (SPEC-013); folder bawaan tidak dapat ditulis di runner.
+          mkdir -p "${RUNNER_TEMP}/files"
+          echo "FILE_STORE_ROOT=${RUNNER_TEMP}/files" >> "$GITHUB_ENV"
       - name: Jalankan API, worker, dan Next.js
         run: |
           backend/target/debug/app-api > /tmp/api.log 2>&1 &
