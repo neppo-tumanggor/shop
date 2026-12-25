@@ -5023,27 +5023,27 @@ export interface operations {
   };
   searchProducts: {
     parameters: {
-      query?: never;
-      header?: never;
-      path: {
+      query?: {
         /**
          * @description Kata kunci, 2 sampai 80 karakter dan paling banyak 8 kata; setiap kata harus muncul di nama
          *     produk, kategori, atau kategori induknya.
          */
-        q: string | null;
+        q?: string;
         /** @description Slug kategori; kategori utama mencakup subkategori aktifnya. */
-        category: string | null;
+        category?: string;
         /** @description Harga terendah (rupiah bulat ≥ 0, inklusif). */
-        price_min: string | null;
+        price_min?: string;
         /** @description Harga tertinggi (rupiah bulat ≥ 0, inklusif). */
-        price_max: string | null;
+        price_max?: string;
         /** @description `relevance` (bawaan), `newest`, `price_asc`, atau `price_desc`. */
-        sort: string | null;
+        sort?: string;
         /** @description Jumlah per halaman (bawaan 24, maksimal 60). */
-        limit: number | null;
+        limit?: number;
         /** @description Kursor dari `next_cursor`; hanya berlaku untuk `sort` yang sama. */
-        cursor: string | null;
+        cursor?: string;
       };
+      header?: never;
+      path?: never;
       cookie?: never;
     };
     requestBody?: never;
@@ -5131,12 +5131,12 @@ export interface operations {
   };
   suggestSearch: {
     parameters: {
-      query?: never;
-      header?: never;
-      path: {
+      query?: {
         /** @description Kata kunci dengan aturan yang sama seperti pencarian. */
-        q: string | null;
+        q?: string;
       };
+      header?: never;
+      path?: never;
       cookie?: never;
     };
     requestBody?: never;
