@@ -11,10 +11,14 @@ publish.workspace = true
 domain-admin-access = { workspace = true }
 domain-catalog = { workspace = true }
 file-store = { workspace = true }
+http-body-util = { workspace = true }
+hyper = { workspace = true }
+hyper-util = { workspace = true }
 outbox = { workspace = true }
 shared-kernel = { workspace = true }
 sqlx = { workspace = true }
 supervisor = { workspace = true }
+bytes = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true, features = ["rt-multi-thread", "signal", "macros", "time"] }
 tokio-util = { workspace = true }

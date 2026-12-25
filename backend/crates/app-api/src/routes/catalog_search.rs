@@ -19,6 +19,7 @@ use crate::state::AppState;
 /// Parameter kueri pencarian.
 #[derive(Debug, Deserialize, ToSchema, utoipa::IntoParams)]
 #[serde(deny_unknown_fields)]
+#[into_params(parameter_in = Query)]
 pub struct SearchQueryParams {
     /// Kata kunci, 2 sampai 80 karakter dan paling banyak 8 kata; setiap kata harus muncul di nama
     /// produk, kategori, atau kategori induknya.
@@ -48,6 +49,7 @@ impl Validate for SearchQueryParams {
 /// Parameter kueri saran.
 #[derive(Debug, Deserialize, ToSchema, utoipa::IntoParams)]
 #[serde(deny_unknown_fields)]
+#[into_params(parameter_in = Query)]
 pub struct SuggestQueryParams {
     /// Kata kunci dengan aturan yang sama seperti pencarian.
     pub q: Option<String>,

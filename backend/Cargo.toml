@@ -46,6 +46,8 @@ getrandom = "0.4"
 hmac = "0.13"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }  # gambar produk (SPEC-011); tanpa gif/avif/tiff
 http-body-util = "0.1"
+hyper = { version = "1", default-features = false, features = ["client", "http1"] }  # klien loopback Cache_Refresher (SPEC-013); crate yang sama sudah di Cargo.lock lewat axum
+hyper-util = { version = "0.1", default-features = false, features = ["client-legacy", "http1", "tokio"] }
 domain-admin-access = { path = "crates/domain-admin-access", version = "0.0.0" }
 file-store = { path = "crates/file-store", version = "0.0.0" }
 domain-catalog = { path = "crates/domain-catalog", version = "0.0.0" }

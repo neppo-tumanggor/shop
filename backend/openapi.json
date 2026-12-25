@@ -4227,88 +4227,67 @@
         "parameters": [
           {
             "name": "q",
-            "in": "path",
+            "in": "query",
             "description": "Kata kunci, 2 sampai 80 karakter dan paling banyak 8 kata; setiap kata harus muncul di nama\nproduk, kategori, atau kategori induknya.",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": [
-                "string",
-                "null"
-              ]
+              "type": "string"
             }
           },
           {
             "name": "category",
-            "in": "path",
+            "in": "query",
             "description": "Slug kategori; kategori utama mencakup subkategori aktifnya.",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": [
-                "string",
-                "null"
-              ]
+              "type": "string"
             }
           },
           {
             "name": "price_min",
-            "in": "path",
+            "in": "query",
             "description": "Harga terendah (rupiah bulat ≥ 0, inklusif).",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": [
-                "string",
-                "null"
-              ]
+              "type": "string"
             }
           },
           {
             "name": "price_max",
-            "in": "path",
+            "in": "query",
             "description": "Harga tertinggi (rupiah bulat ≥ 0, inklusif).",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": [
-                "string",
-                "null"
-              ]
+              "type": "string"
             }
           },
           {
             "name": "sort",
-            "in": "path",
+            "in": "query",
             "description": "`relevance` (bawaan), `newest`, `price_asc`, atau `price_desc`.",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": [
-                "string",
-                "null"
-              ]
+              "type": "string"
             }
           },
           {
             "name": "limit",
-            "in": "path",
+            "in": "query",
             "description": "Jumlah per halaman (bawaan 24, maksimal 60).",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": [
-                "integer",
-                "null"
-              ],
+              "type": "integer",
               "format": "int32",
               "minimum": 0
             }
           },
           {
             "name": "cursor",
-            "in": "path",
+            "in": "query",
             "description": "Kursor dari `next_cursor`; hanya berlaku untuk `sort` yang sama.",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": [
-                "string",
-                "null"
-              ]
+              "type": "string"
             }
           }
         ],
@@ -4410,14 +4389,11 @@
         "parameters": [
           {
             "name": "q",
-            "in": "path",
+            "in": "query",
             "description": "Kata kunci dengan aturan yang sama seperti pencarian.",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": [
-                "string",
-                "null"
-              ]
+              "type": "string"
             }
           }
         ],

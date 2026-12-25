@@ -9,6 +9,7 @@ use sqlx::PgPool;
 use supervisor::{JobError, RestartPolicy, SupervisorHandle, spawn_supervised};
 
 use crate::WorkerError;
+use crate::consumers::cache_refresher::CacheRefresher;
 use crate::scheduler::periodic;
 
 /// Nama job pengantar (berjalan terus).
@@ -20,11 +21,11 @@ pub const CLEANUP_EVERY: Duration = Duration::from_hours(24);
 /// Retensi Event yang sudah diproses.
 pub const RETENTION: Duration = Duration::from_hours(30 * 24);
 
-/// Daftar Consumer yang dipasang di Dispatcher. Kosong sampai SPEC-034 (Notifikasi) dan
-/// SPEC-035 (Audit) selesai; Worker tetap berjalan dan Event tanpa pelanggan ditandai diproses.
+/// Daftar Consumer yang dipasang di Dispatcher: `cache_refresher` (SPEC-013). SPEC-034 (Notifikasi)
+/// dan SPEC-035 (Audit) menambah miliknya; Event tanpa pelanggan ditandai diproses.
 #[must_use]
-pub fn consumers() -> Vec<Arc<dyn EventConsumer>> {
-    Vec::new()
+pub fn consumers(refresher: CacheRefresher) -> Vec<Arc<dyn EventConsumer>> {
+    vec![Arc::new(refresher)]
 }
 
 /// Mendaftarkan `outbox_dispatch` dan `outbox_cleanup` dengan kebijakan restart bawaan.

@@ -7,6 +7,10 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 // Dependensi pustaka dan binary tidak dipakai langsung oleh uji proses.
+use bytes as _;
+use http_body_util as _;
+use hyper as _;
+use hyper_util as _;
 use outbox as _;
 use shared_kernel as _;
 use sqlx as _;
@@ -18,6 +22,8 @@ use tracing as _;
 use tracing_subscriber as _;
 
 const BIN: &str = env!("CARGO_BIN_EXE_app-worker");
+/// Rahasia uji untuk `Cache_Refresher` (minimal 32 karakter).
+const SECRET: &str = "uji-uji-uji-uji-uji-uji-uji-uji-";
 
 fn wait_exit(child: &mut std::process::Child, limit: Duration) -> std::process::ExitStatus {
     let start = Instant::now();
@@ -37,6 +43,7 @@ fn wait_exit(child: &mut std::process::Child, limit: Duration) -> std::process::
 #[test]
 fn resilience_default_log_level_without_rust_log_still_starts() {
     let mut child = Command::new(BIN)
+        .env("REVALIDATE_SECRET", SECRET)
         .env_remove("RUST_LOG")
         .stdout(Stdio::piped())
         .spawn()
@@ -61,6 +68,7 @@ fn resilience_default_log_level_without_rust_log_still_starts() {
 fn resilience_sigterm_exits_with_code_zero() {
     for signal in ["-TERM", "-INT"] {
         let mut child = Command::new(BIN)
+            .env("REVALIDATE_SECRET", SECRET)
             .env("RUST_LOG", "info")
             .stdout(Stdio::piped())
             .spawn()
@@ -121,4 +129,31 @@ fn startup_with_unreachable_database_fails_without_printing_the_password() {
     );
     assert!(all.contains("startup gagal"), "{all}");
     assert!(!all.contains("KataSandiRahasia"), "kata sandi bocor: {all}");
+}
+
+#[test]
+fn startup_without_a_valid_revalidate_secret_exits_non_zero_without_printing_it() {
+    for value in [None, Some("pendek-sekali-RAHASIA")] {
+        let mut command = Command::new(BIN);
+        command
+            .env("RUST_LOG", "info")
+            .env(
+                "DATABASE_URL",
+                std::env::var("DATABASE_URL").unwrap_or_default(),
+            )
+            .env_remove("REVALIDATE_SECRET");
+        if let Some(value) = value {
+            command.env("REVALIDATE_SECRET", value);
+        }
+        let output = command.output().unwrap();
+        assert_ne!(output.status.code(), Some(0));
+        let all = format!(
+            "{}{}",
+            String::from_utf8_lossy(&output.stderr),
+            String::from_utf8_lossy(&output.stdout)
+        );
+        assert!(all.contains("startup gagal"), "{all}");
+        assert!(all.contains("REVALIDATE_SECRET"), "{all}");
+        assert!(!all.contains("RAHASIA"), "{all}");
+    }
 }
