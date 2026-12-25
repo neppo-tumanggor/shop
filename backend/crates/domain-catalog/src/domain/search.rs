@@ -241,6 +241,25 @@ mod tests {
     }
 
     #[test]
+    fn price_range_is_empty_only_without_any_bound() {
+        assert!(PriceRange::new(None, None).unwrap().is_empty());
+        assert!(!PriceRange::new(Some(1), None).unwrap().is_empty());
+        assert!(!PriceRange::new(None, Some(1)).unwrap().is_empty());
+        assert!(!PriceRange::new(Some(1), Some(2)).unwrap().is_empty());
+    }
+
+    #[test]
+    fn parse_allows_exactly_the_maximum_number_of_words() {
+        let eight = "a1 b2 c3 d4 e5 f6 g7 h8";
+        assert_eq!(SearchQuery::parse(eight).unwrap().words().len(), WORDS_MAX);
+        let nine = format!("{eight} i9");
+        assert_eq!(
+            SearchQuery::parse(&nine).unwrap_err().fields[0].code,
+            "OUT_OF_RANGE"
+        );
+    }
+
+    #[test]
     fn relevance_groups() {
         let q = SearchQuery::parse("kaos pol").unwrap();
         assert_eq!(relevance("Kaos Polos", &q), 2);
