@@ -337,9 +337,9 @@ jobs:
           workspaces: backend
       - run: cargo fetch --locked || cargo fetch --locked
         working-directory: backend
-      - name: Bangun API dan CLI
+      - name: Bangun API, worker, dan CLI
         working-directory: backend
-        run: cargo build --locked -p app-api -p app-cli
+        run: cargo build --locked -p app-api -p app-worker -p app-cli
       - name: Terapkan migrasi
         working-directory: backend
         run: |
@@ -363,24 +363,30 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         run: pnpm build
-      - name: Kunci rahasia acak untuk API dan CLI
+      - name: Kunci rahasia acak untuk API, worker, dan Next.js
         run: |
           key="$(openssl rand -base64 32)"
           echo "::add-mask::${key}"
           echo "APP_SECRET_KEY=${key}" >> "$GITHUB_ENV"
-      - name: Jalankan API dan Next.js
+          # Rahasia pengosongan cache toko dibagi worker dan Next.js (SPEC-013, R10.2).
+          revalidate="$(openssl rand -hex 24)"
+          echo "::add-mask::${revalidate}"
+          echo "REVALIDATE_SECRET=${revalidate}" >> "$GITHUB_ENV"
+      - name: Jalankan API, worker, dan Next.js
         run: |
           backend/target/debug/app-api > /tmp/api.log 2>&1 &
+          backend/target/debug/app-worker > /tmp/worker.log 2>&1 &
           (cd frontend && pnpm start > /tmp/next.log 2>&1 &)
           curl --fail --silent --retry 60 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/api/v1/health
           curl --fail --silent --retry 60 --retry-connrefused --retry-delay 1 --output /dev/null http://localhost:3000/
-      - name: Playwright (alur login nyata, 6 lebar layar, axe)
+      - name: Playwright (login nyata, etalase, kesegaran, 6 lebar layar, axe)
         working-directory: frontend
         run: pnpm test:e2e
       - name: Log server saat gagal
         if: failure()
         run: |
           echo "--- api ---"; tail -n 50 /tmp/api.log || true
+          echo "--- worker ---"; tail -n 50 /tmp/worker.log || true
           echo "--- next ---"; tail -n 50 /tmp/next.log || true
 
   gate-lighthouse-bundle:
