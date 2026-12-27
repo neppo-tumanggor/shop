@@ -84,7 +84,7 @@ supervisor = { path = "crates/supervisor", version = "0.0.0" }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["std", "fmt", "json", "env-filter", "registry"] }
 unicode-normalization = "0.1"
-utoipa = { version = "5", features = ["axum_extras", "uuid", "time"] }
+utoipa = { version = "6", features = ["axum_extras", "uuid", "time"] }
 utoipa-axum = "0.2"
 uuid = { version = "1", features = ["v7"] }
 
