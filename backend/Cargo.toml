@@ -79,7 +79,7 @@ rpassword = "7.5"  # baca kata sandi dari TTY tanpa gema (CLI create-owner)
 tokio = "1.53" # jalur LTS (sampai Sep 2027); jangan naik ke 1.54+ tanpa ADR
 tokio-util = "0.7"
 tower = "0.5"
-tower-http = { version = "0.6", default-features = false }
+tower-http = { version = "0.7", default-features = false }
 supervisor = { path = "crates/supervisor", version = "0.0.0" }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["std", "fmt", "json", "env-filter", "registry"] }
